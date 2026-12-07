@@ -4,7 +4,7 @@
 **Status:** Proposed execution baseline  
 **Owner metadata in source files:** hasanzadeh  
 **Project version baseline:** 0.1.0 (proposed)  
-**Python target:** 3.11.x provisional; final pin is blocked on compatibility verification.
+**Python target:** 3.13.17 (owner-specified); Windows MetaTrader5 wheel compatibility remains a mandatory verification gate.
 
 ## 1. Delivery contract
 
@@ -12,19 +12,19 @@ The project is implemented in dependency order. Each production batch contains 1
 
 No stage is considered complete merely because files exist. A batch cannot merge with failing tests, unresolved review findings, missing ownership, unapproved dependencies, or unverified behavior. The final batch may contain fewer than ten files if the production inventory ends with a remainder.
 
-The exact production file allocation is in [FILE_MANIFEST.md](FILE_MANIFEST.md). The README tree remains the canonical proposed repository layout.
+The revised production inventory is 188 files in 19 dependency-ordered batches (18 full batches and a final batch of 8). The exact allocation is in [FILE_MANIFEST.md](FILE_MANIFEST.md). The chart-native visual analyst and live data-source policy are normative requirements. The README tree remains the canonical proposed repository layout.
 
 ## 2. Stage 0 — Engineering foundation (before production Batch 01)
 
 Create and verify the support layer:
-- `pyproject.toml`: package metadata, version 0.1.0, Python target constraint, dependency groups, lint/type/test settings.
+- `pyproject.toml`: package metadata, version 0.1.0, Python ==3.13.17 target constraint, dependency groups, lint/type/test settings.
 - `.gitignore`: generated files, caches, local terminal data and secret files.
 - `.env.example`: names and safe placeholders only.
 - `.github/workflows/ci.yml`: supported Python matrix, lint, type-check, tests, dependency-boundary check and secret scanning.
 - test package roots and `tests/conftest.py`.
 - architecture enforcement configuration (import-linter or equivalent) matching DEPENDENCY_RULES.
 - file-header validation test.
-- pin and verify the MetaTrader5 package only after confirming Windows wheel support for the chosen Python version.
+- verify official MetaTrader5 package compatibility with Python 3.13.17 on the supported Windows runtime before pinning the chosen Python version.
 
 **Gate 0:** CI runs on the branch; Python version and dependencies resolve; no secrets are present; import boundaries are executable; test discovery works. No claim of live MT5 verification at this gate.
 
@@ -130,3 +130,18 @@ A batch is complete only when all its production files are implemented, tested, 
 ## 10. Current status
 
 At the time this roadmap is proposed, the repository contains governance documentation only. No production implementation, test suite, Python project configuration, MQL5 implementation, or CI enforcement is claimed as present. All manifest entries remain planned until evidence proves otherwise.
+
+
+## 11. Chart-native analyst acceptance gate
+
+Before the first implementation batch that touches chart analysis or drawing, the supporting contract/test layer must establish:
+- selected-chart identity, symbol, timeframe, visible range and immutable snapshot contracts;
+- explicit provisional versus confirmed swing/structure annotations;
+- measurable trend-strength/weakness criteria with explainable evidence;
+- support/resistance, trendline, BOS/CHoCH, entry/invalidation/stop/target DTOs;
+- drawing commands with stable IDs, ownership namespace, evidence references and idempotent reconciliation;
+- preservation of user-created chart objects;
+- actual Windows MT5 integration evidence that drawings appear and update on the intended chart;
+- proof that live analysis has no external market-price fallback.
+
+A chart rendering test with mocks is necessary but insufficient for native MT5 acceptance. No claim of human-equivalent judgment or guaranteed trading performance is permitted; acceptance is based on explicit rules, observable behavior and evidence.
