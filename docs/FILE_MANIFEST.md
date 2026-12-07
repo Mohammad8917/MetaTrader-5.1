@@ -1,21 +1,22 @@
 # File Implementation Manifest
 
 **Repository:** Mohammad8917/MetaTrader-5.1  
-**Status:** Approved planning proposal; implementation has not started  
+**Status:** Revised planning proposal; implementation has not started  
 **Project version baseline:** 0.1.0 (proposed)  
-**Python target:** 3.11.x (provisional; must pass Windows + MetaTrader5 wheel compatibility gate before pinning)  
+**Python target:** 3.13.17 (owner-specified target; Windows MetaTrader5 package compatibility remains a mandatory verification gate)  
 **Required author metadata:** hasanzadeh
 
-## Counting rules
+## Counting and ordering rules
 
-- A batch contains exactly 10 production implementation files, except the final batch which may contain fewer if the final production-file count is not divisible by ten.
-- Test files, configuration, CI, documentation, fixtures and generated artifacts are supporting files and are not counted among the 10 production files.
-- No placeholder or empty production modules are accepted as completed implementation.
-- Existing README paths are the source inventory. A new production path requires an approved manifest update before implementation.
-- Batch 01 is fixed below. Remaining production paths follow the existing dependency-oriented README order.
-- MQL5 and SQL files count as production files. Test files do not.
+- The production inventory contains 188 unique planned files.
+- Each batch contains exactly 10 production files, except the final batch which contains the remaining files.
+- Tests, fixtures, configuration, CI, documentation and generated artifacts are supporting files and are not counted.
+- Batch order is dependency-oriented: core contracts, MT5 access and chart context, native chart/bridge adapters, pure analysis, decision/risk, chart rendering, then supporting runtime subsystems.
+- No production file is considered implemented because it appears in this manifest.
+- Existing capabilities and paths are preserved. Additions do not authorize deletion, merging, renaming or relocation.
+- Any future README tree change must be reconciled against this manifest before implementation.
 
-## Batch 01 — Core contracts and first MT5 adapter
+## Fixed Batch 01 — Core contracts and first MT5 adapter
 
 | # | Path | Sole responsibility |
 |---:|---|---|
@@ -30,11 +31,11 @@
 | 9 | `mt5/connection/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
 | 10 | `mt5/connection/client.py` | آداپتور فراخوانی MT5 |
 
-**Dependencies:** standard library only for Core; MT5 adapter may depend on the approved Core public contracts and the official MetaTrader5 package behind a narrow adapter boundary. Core must never import MT5.
+**Dependencies:** Core uses only standard-library primitives. The first MT5 adapter may consume Core public contracts but must keep the official MetaTrader5 package behind the adapter boundary.
 
-## Complete production-file allocation
+## Revised production allocation
 
-### Batch 01 — Core and connection foundation
+### Batch 01 — dependency sequence 1
 
 | Slot | Production file | Primary responsibility |
 |---:|---|---|
@@ -49,7 +50,7 @@
 | 9 | `mt5/connection/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
 | 10 | `mt5/connection/client.py` | آداپتور فراخوانی MT5 |
 
-### Batch 02 — Dependency sequence 2
+### Batch 02 — dependency sequence 2
 
 | Slot | Production file | Primary responsibility |
 |---:|---|---|
@@ -64,7 +65,7 @@
 | 9 | `mt5/terminal/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
 | 10 | `mt5/terminal/terminal_info.py` | مسئولیت محدود به قابلیت terminal info |
 
-### Batch 03 — Dependency sequence 3
+### Batch 03 — dependency sequence 3
 
 | Slot | Production file | Primary responsibility |
 |---:|---|---|
@@ -79,7 +80,7 @@
 | 9 | `mt5/market_data/candles.py` | دریافت کندل |
 | 10 | `mt5/market_data/ticks.py` | دریافت Tick |
 
-### Batch 04 — Dependency sequence 4
+### Batch 04 — dependency sequence 4
 
 | Slot | Production file | Primary responsibility |
 |---:|---|---|
@@ -94,7 +95,7 @@
 | 9 | `mt5/market_depth/subscription.py` | مسئولیت محدود به قابلیت subscription |
 | 10 | `mt5/market_depth/order_book.py` | مسئولیت محدود به قابلیت order book |
 
-### Batch 05 — Dependency sequence 5
+### Batch 05 — dependency sequence 5
 
 | Slot | Production file | Primary responsibility |
 |---:|---|---|
@@ -105,146 +106,176 @@
 | 5 | `mt5/indicators/custom.py` | مسئولیت محدود به قابلیت custom |
 | 6 | `mt5/indicators/handles.py` | مسئولیت محدود به قابلیت handles |
 | 7 | `mt5/indicators/values.py` | مسئولیت محدود به قابلیت values |
-| 8 | `mt5/chart_tools/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
-| 9 | `mt5/chart_tools/chart_manager.py` | مسئولیت محدود به قابلیت chart manager |
-| 10 | `mt5/chart_tools/chart_properties.py` | مسئولیت محدود به قابلیت chart properties |
+| 8 | `mt5/chart_context/__init__.py` | مرز عمومی قرارداد زمینه چارت |
+| 9 | `mt5/chart_context/active_chart.py` | شناسایی و مالکیت چارت فعال |
+| 10 | `mt5/chart_context/chart_snapshot.py` | ساخت Snapshot سازگار از وضعیت چارت |
 
-### Batch 06 — Dependency sequence 6
-
-| Slot | Production file | Primary responsibility |
-|---:|---|---|
-| 1 | `mt5/chart_tools/templates.py` | مسئولیت محدود به قابلیت templates |
-| 2 | `mt5/chart_tools/profiles.py` | مسئولیت محدود به قابلیت profiles |
-| 3 | `mt5/chart_tools/timeframes.py` | شناسه و نگاشت تایم‌فریم |
-| 4 | `mt5/graphical_objects/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
-| 5 | `mt5/graphical_objects/object_manager.py` | مسئولیت محدود به قابلیت object manager |
-| 6 | `mt5/graphical_objects/lines.py` | مسئولیت محدود به قابلیت lines |
-| 7 | `mt5/graphical_objects/channels.py` | مسئولیت محدود به قابلیت channels |
-| 8 | `mt5/graphical_objects/fibonacci.py` | مسئولیت محدود به قابلیت fibonacci |
-| 9 | `mt5/graphical_objects/gann.py` | مسئولیت محدود به قابلیت gann |
-| 10 | `mt5/graphical_objects/elliott.py` | مسئولیت محدود به قابلیت elliott |
-
-### Batch 07 — Dependency sequence 7
+### Batch 06 — dependency sequence 6
 
 | Slot | Production file | Primary responsibility |
 |---:|---|---|
-| 1 | `mt5/graphical_objects/shapes.py` | مسئولیت محدود به قابلیت shapes |
-| 2 | `mt5/graphical_objects/arrows.py` | مسئولیت محدود به قابلیت arrows |
-| 3 | `mt5/graphical_objects/labels.py` | مسئولیت محدود به قابلیت labels |
-| 4 | `mt5/economic_calendar/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
-| 5 | `mt5/economic_calendar/events.py` | Envelope و قرارداد رویداد |
-| 6 | `mt5/economic_calendar/currencies.py` | مسئولیت محدود به قابلیت currencies |
-| 7 | `mt5/economic_calendar/importance.py` | مسئولیت محدود به قابلیت importance |
-| 8 | `mt5/account_info/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
-| 9 | `mt5/account_info/account.py` | مسئولیت محدود به قابلیت account |
-| 10 | `mt5/account_info/permissions.py` | مسئولیت محدود به قابلیت permissions |
+| 1 | `mt5/chart_context/visible_range.py` | خواندن محدوده زمانی و قیمتی قابل مشاهده |
+| 2 | `mt5/chart_context/chart_events.py` | تبدیل تغییرات چارت به رویدادهای قراردادی |
+| 3 | `mt5/chart_tools/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
+| 4 | `mt5/chart_tools/chart_manager.py` | مسئولیت محدود به قابلیت chart manager |
+| 5 | `mt5/chart_tools/chart_properties.py` | مسئولیت محدود به قابلیت chart properties |
+| 6 | `mt5/chart_tools/templates.py` | مسئولیت محدود به قابلیت templates |
+| 7 | `mt5/chart_tools/profiles.py` | مسئولیت محدود به قابلیت profiles |
+| 8 | `mt5/chart_tools/timeframes.py` | شناسه و نگاشت تایم‌فریم |
+| 9 | `mt5/graphical_objects/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
+| 10 | `mt5/graphical_objects/object_manager.py` | مسئولیت محدود به قابلیت object manager |
 
-### Batch 08 — Dependency sequence 8
-
-| Slot | Production file | Primary responsibility |
-|---:|---|---|
-| 1 | `mt5/account_info/margin.py` | مسئولیت محدود به قابلیت margin |
-| 2 | `mt5/history/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
-| 3 | `mt5/history/orders.py` | مسئولیت محدود به قابلیت orders |
-| 4 | `mt5/history/deals.py` | مسئولیت محدود به قابلیت deals |
-| 5 | `mt5/history/transactions.py` | مسئولیت محدود به قابلیت transactions |
-| 6 | `mt5/terminal_bridge/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
-| 7 | `mt5/terminal_bridge/bridge_client.py` | مسئولیت محدود به قابلیت bridge client |
-| 8 | `mt5/terminal_bridge/event_receiver.py` | مسئولیت محدود به قابلیت event receiver |
-| 9 | `mt5/terminal_bridge/chart_controller.py` | مسئولیت محدود به قابلیت chart controller |
-| 10 | `mt5/terminal_bridge/indicator_controller.py` | مسئولیت محدود به قابلیت indicator controller |
-
-### Batch 09 — Dependency sequence 9
+### Batch 07 — dependency sequence 7
 
 | Slot | Production file | Primary responsibility |
 |---:|---|---|
-| 1 | `mt5/terminal_bridge/object_controller.py` | مسئولیت محدود به قابلیت object controller |
-| 2 | `mql5/Experts/MT5IntelligenceBridge.mq5` | نقطه ورود Expert Advisor |
-| 3 | `mql5/Experts/Modules/TerminalEvents.mqh` | مسئولیت محدود به قابلیت TerminalEvents |
-| 4 | `mql5/Experts/Modules/ChartToolsBridge.mqh` | مسئولیت محدود به قابلیت ChartToolsBridge |
-| 5 | `mql5/Experts/Modules/IndicatorBridge.mqh` | مسئولیت محدود به قابلیت IndicatorBridge |
-| 6 | `mql5/Experts/Modules/ObjectBridge.mqh` | مسئولیت محدود به قابلیت ObjectBridge |
-| 7 | `mql5/Include/Bridge.mqh` | مسئولیت محدود به قابلیت Bridge |
-| 8 | `mql5/Include/ChartObjects.mqh` | مسئولیت محدود به قابلیت ChartObjects |
-| 9 | `mql5/Include/TerminalEvents.mqh` | مسئولیت محدود به قابلیت TerminalEvents |
-| 10 | `mql5/Include/IndicatorBridge.mqh` | مسئولیت محدود به قابلیت IndicatorBridge |
+| 1 | `mt5/graphical_objects/lines.py` | مسئولیت محدود به قابلیت lines |
+| 2 | `mt5/graphical_objects/channels.py` | مسئولیت محدود به قابلیت channels |
+| 3 | `mt5/graphical_objects/fibonacci.py` | مسئولیت محدود به قابلیت fibonacci |
+| 4 | `mt5/graphical_objects/gann.py` | مسئولیت محدود به قابلیت gann |
+| 5 | `mt5/graphical_objects/elliott.py` | مسئولیت محدود به قابلیت elliott |
+| 6 | `mt5/graphical_objects/shapes.py` | مسئولیت محدود به قابلیت shapes |
+| 7 | `mt5/graphical_objects/arrows.py` | مسئولیت محدود به قابلیت arrows |
+| 8 | `mt5/graphical_objects/labels.py` | مسئولیت محدود به قابلیت labels |
+| 9 | `mt5/economic_calendar/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
+| 10 | `mt5/economic_calendar/events.py` | Envelope و قرارداد رویداد |
 
-### Batch 10 — Dependency sequence 10
-
-| Slot | Production file | Primary responsibility |
-|---:|---|---|
-| 1 | `mql5/Include/ObjectBridge.mqh` | مسئولیت محدود به قابلیت ObjectBridge |
-| 2 | `mql5/Include/MarketDepthBridge.mqh` | مسئولیت محدود به قابلیت MarketDepthBridge |
-| 3 | `analysis/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
-| 4 | `analysis/common/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
-| 5 | `analysis/common/atr.py` | مسئولیت محدود به قابلیت atr |
-| 6 | `analysis/common/indicators.py` | مسئولیت محدود به قابلیت indicators |
-| 7 | `analysis/swings/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
-| 8 | `analysis/swings/pivots.py` | مسئولیت محدود به قابلیت pivots |
-| 9 | `analysis/structure/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
-| 10 | `analysis/structure/trend.py` | مسئولیت محدود به قابلیت trend |
-
-### Batch 11 — Dependency sequence 11
+### Batch 08 — dependency sequence 8
 
 | Slot | Production file | Primary responsibility |
 |---:|---|---|
-| 1 | `analysis/structure/bos_choch.py` | مسئولیت محدود به قابلیت bos choch |
-| 2 | `analysis/levels/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
-| 3 | `analysis/levels/clustering.py` | مسئولیت محدود به قابلیت clustering |
-| 4 | `analysis/levels/touches.py` | مسئولیت محدود به قابلیت touches |
-| 5 | `analysis/levels/zones.py` | مسئولیت محدود به قابلیت zones |
-| 6 | `analysis/levels/breakouts.py` | مسئولیت محدود به قابلیت breakouts |
-| 7 | `analysis/levels/reference_levels.py` | مسئولیت محدود به قابلیت reference levels |
-| 8 | `analysis/trendlines/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
-| 9 | `analysis/trendlines/trendline.py` | مسئولیت محدود به قابلیت trendline |
-| 10 | `analysis/trendlines/channel.py` | مسئولیت محدود به قابلیت channel |
+| 1 | `mt5/economic_calendar/currencies.py` | مسئولیت محدود به قابلیت currencies |
+| 2 | `mt5/economic_calendar/importance.py` | مسئولیت محدود به قابلیت importance |
+| 3 | `mt5/account_info/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
+| 4 | `mt5/account_info/account.py` | مسئولیت محدود به قابلیت account |
+| 5 | `mt5/account_info/permissions.py` | مسئولیت محدود به قابلیت permissions |
+| 6 | `mt5/account_info/margin.py` | مسئولیت محدود به قابلیت margin |
+| 7 | `mt5/history/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
+| 8 | `mt5/history/orders.py` | مسئولیت محدود به قابلیت orders |
+| 9 | `mt5/history/deals.py` | مسئولیت محدود به قابلیت deals |
+| 10 | `mt5/history/transactions.py` | مسئولیت محدود به قابلیت transactions |
 
-### Batch 12 — Dependency sequence 12
-
-| Slot | Production file | Primary responsibility |
-|---:|---|---|
-| 1 | `analysis/liquidity/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
-| 2 | `analysis/liquidity/equal_levels.py` | مسئولیت محدود به قابلیت equal levels |
-| 3 | `analysis/liquidity/sweeps.py` | مسئولیت محدود به قابلیت sweeps |
-| 4 | `analysis/order_blocks/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
-| 5 | `analysis/order_blocks/detector.py` | مسئولیت محدود به قابلیت detector |
-| 6 | `analysis/fair_value_gaps/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
-| 7 | `analysis/fair_value_gaps/detector.py` | مسئولیت محدود به قابلیت detector |
-| 8 | `analysis/momentum/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
-| 9 | `analysis/momentum/candle_strength.py` | مسئولیت محدود به قابلیت candle strength |
-| 10 | `analysis/multi_timeframe/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
-
-### Batch 13 — Dependency sequence 13
+### Batch 09 — dependency sequence 9
 
 | Slot | Production file | Primary responsibility |
 |---:|---|---|
-| 1 | `analysis/multi_timeframe/alignment.py` | مسئولیت محدود به قابلیت alignment |
-| 2 | `analysis/regime/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
-| 3 | `analysis/regime/detector.py` | مسئولیت محدود به قابلیت detector |
-| 4 | `analysis/regime/tool_selector.py` | مسئولیت محدود به قابلیت tool selector |
-| 5 | `analysis/evidence/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
-| 6 | `analysis/evidence/registry.py` | مسئولیت محدود به قابلیت registry |
-| 7 | `analysis/evidence/graph.py` | مسئولیت محدود به قابلیت graph |
-| 8 | `analysis/evidence/provenance.py` | مسئولیت محدود به قابلیت provenance |
-| 9 | `signals/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
-| 10 | `signals/entry_paths.py` | مسئولیت محدود به قابلیت entry paths |
+| 1 | `mt5/terminal_bridge/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
+| 2 | `mt5/terminal_bridge/bridge_client.py` | مسئولیت محدود به قابلیت bridge client |
+| 3 | `mt5/terminal_bridge/event_receiver.py` | مسئولیت محدود به قابلیت event receiver |
+| 4 | `mt5/terminal_bridge/chart_controller.py` | مسئولیت محدود به قابلیت chart controller |
+| 5 | `mt5/terminal_bridge/indicator_controller.py` | مسئولیت محدود به قابلیت indicator controller |
+| 6 | `mt5/terminal_bridge/object_controller.py` | مسئولیت محدود به قابلیت object controller |
+| 7 | `mql5/Experts/MT5IntelligenceBridge.mq5` | نقطه ورود Expert Advisor |
+| 8 | `mql5/Experts/Modules/TerminalEvents.mqh` | مسئولیت محدود به قابلیت TerminalEvents |
+| 9 | `mql5/Experts/Modules/ChartToolsBridge.mqh` | مسئولیت محدود به قابلیت ChartToolsBridge |
+| 10 | `mql5/Experts/Modules/IndicatorBridge.mqh` | مسئولیت محدود به قابلیت IndicatorBridge |
 
-### Batch 14 — Dependency sequence 14
+### Batch 10 — dependency sequence 10
 
 | Slot | Production file | Primary responsibility |
 |---:|---|---|
-| 1 | `signals/scoring.py` | مسئولیت محدود به قابلیت scoring |
-| 2 | `signals/late_entry.py` | مسئولیت محدود به قابلیت late entry |
-| 3 | `signals/validation.py` | مسئولیت محدود به قابلیت validation |
-| 4 | `signals/engine.py` | مسئولیت محدود به قابلیت engine |
-| 5 | `signals/lifecycle.py` | مسئولیت محدود به قابلیت lifecycle |
-| 6 | `signals/decision_trace.py` | مسئولیت محدود به قابلیت decision trace |
-| 7 | `chart/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
-| 8 | `chart/adapter.py` | مسئولیت محدود به قابلیت adapter |
-| 9 | `chart/object_ids.py` | مسئولیت محدود به قابلیت object ids |
-| 10 | `chart/layers.py` | مسئولیت محدود به قابلیت layers |
+| 1 | `mql5/Experts/Modules/ObjectBridge.mqh` | مسئولیت محدود به قابلیت ObjectBridge |
+| 2 | `mql5/Include/Bridge.mqh` | مسئولیت محدود به قابلیت Bridge |
+| 3 | `mql5/Include/ChartObjects.mqh` | مسئولیت محدود به قابلیت ChartObjects |
+| 4 | `mql5/Include/TerminalEvents.mqh` | مسئولیت محدود به قابلیت TerminalEvents |
+| 5 | `mql5/Include/IndicatorBridge.mqh` | مسئولیت محدود به قابلیت IndicatorBridge |
+| 6 | `mql5/Include/ObjectBridge.mqh` | مسئولیت محدود به قابلیت ObjectBridge |
+| 7 | `mql5/Include/MarketDepthBridge.mqh` | مسئولیت محدود به قابلیت MarketDepthBridge |
+| 8 | `analysis/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
+| 9 | `analysis/common/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
+| 10 | `analysis/common/atr.py` | مسئولیت محدود به قابلیت atr |
 
-### Batch 15 — Dependency sequence 15
+### Batch 11 — dependency sequence 11
+
+| Slot | Production file | Primary responsibility |
+|---:|---|---|
+| 1 | `analysis/common/indicators.py` | مسئولیت محدود به قابلیت indicators |
+| 2 | `analysis/swings/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
+| 3 | `analysis/swings/pivots.py` | مسئولیت محدود به قابلیت pivots |
+| 4 | `analysis/structure/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
+| 5 | `analysis/structure/trend.py` | مسئولیت محدود به قابلیت trend |
+| 6 | `analysis/structure/bos_choch.py` | مسئولیت محدود به قابلیت bos choch |
+| 7 | `analysis/levels/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
+| 8 | `analysis/levels/clustering.py` | مسئولیت محدود به قابلیت clustering |
+| 9 | `analysis/levels/touches.py` | مسئولیت محدود به قابلیت touches |
+| 10 | `analysis/levels/zones.py` | مسئولیت محدود به قابلیت zones |
+
+### Batch 12 — dependency sequence 12
+
+| Slot | Production file | Primary responsibility |
+|---:|---|---|
+| 1 | `analysis/levels/breakouts.py` | مسئولیت محدود به قابلیت breakouts |
+| 2 | `analysis/levels/reference_levels.py` | مسئولیت محدود به قابلیت reference levels |
+| 3 | `analysis/trendlines/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
+| 4 | `analysis/trendlines/trendline.py` | مسئولیت محدود به قابلیت trendline |
+| 5 | `analysis/trendlines/channel.py` | مسئولیت محدود به قابلیت channel |
+| 6 | `analysis/liquidity/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
+| 7 | `analysis/liquidity/equal_levels.py` | مسئولیت محدود به قابلیت equal levels |
+| 8 | `analysis/liquidity/sweeps.py` | مسئولیت محدود به قابلیت sweeps |
+| 9 | `analysis/order_blocks/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
+| 10 | `analysis/order_blocks/detector.py` | مسئولیت محدود به قابلیت detector |
+
+### Batch 13 — dependency sequence 13
+
+| Slot | Production file | Primary responsibility |
+|---:|---|---|
+| 1 | `analysis/fair_value_gaps/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
+| 2 | `analysis/fair_value_gaps/detector.py` | مسئولیت محدود به قابلیت detector |
+| 3 | `analysis/momentum/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
+| 4 | `analysis/momentum/candle_strength.py` | مسئولیت محدود به قابلیت candle strength |
+| 5 | `analysis/trend_strength/__init__.py` | مرز عمومی ارزیابی قدرت روند |
+| 6 | `analysis/trend_strength/strength.py` | محاسبه شواهد قدرت روند |
+| 7 | `analysis/trend_strength/weakness.py` | تشخیص شواهد ضعف و فرسودگی روند |
+| 8 | `analysis/trend_strength/classification.py` | طبقه‌بندی ضعیف، متوسط و قوی با دلایل |
+| 9 | `analysis/multi_timeframe/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
+| 10 | `analysis/multi_timeframe/alignment.py` | مسئولیت محدود به قابلیت alignment |
+
+### Batch 14 — dependency sequence 14
+
+| Slot | Production file | Primary responsibility |
+|---:|---|---|
+| 1 | `analysis/regime/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
+| 2 | `analysis/regime/detector.py` | مسئولیت محدود به قابلیت detector |
+| 3 | `analysis/regime/tool_selector.py` | مسئولیت محدود به قابلیت tool selector |
+| 4 | `analysis/evidence/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
+| 5 | `analysis/evidence/registry.py` | مسئولیت محدود به قابلیت registry |
+| 6 | `analysis/evidence/graph.py` | مسئولیت محدود به قابلیت graph |
+| 7 | `analysis/evidence/provenance.py` | مسئولیت محدود به قابلیت provenance |
+| 8 | `analysis/entry_exit/__init__.py` | مرز عمومی مدل‌سازی سناریوی ورود و خروج |
+| 9 | `analysis/entry_exit/setup.py` | ساختاردهی شرایط و ناحیه ورود پیشنهادی |
+| 10 | `analysis/entry_exit/invalidation.py` | تعریف شروط ابطال سناریو و حدضرر تحلیلی |
+
+### Batch 15 — dependency sequence 15
+
+| Slot | Production file | Primary responsibility |
+|---:|---|---|
+| 1 | `analysis/entry_exit/targets.py` | محاسبه اهداف وخروج‌های مرحله‌ای |
+| 2 | `signals/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
+| 3 | `signals/entry_paths.py` | مسئولیت محدود به قابلیت entry paths |
+| 4 | `signals/scoring.py` | مسئولیت محدود به قابلیت scoring |
+| 5 | `signals/late_entry.py` | مسئولیت محدود به قابلیت late entry |
+| 6 | `signals/validation.py` | مسئولیت محدود به قابلیت validation |
+| 7 | `signals/engine.py` | مسئولیت محدود به قابلیت engine |
+| 8 | `signals/lifecycle.py` | مسئولیت محدود به قابلیت lifecycle |
+| 9 | `signals/decision_trace.py` | مسئولیت محدود به قابلیت decision trace |
+| 10 | `signals/risk_levels.py` | تجمیع سطوح ریسک و حدضرر از خروجی تحلیل |
+
+### Batch 16 — dependency sequence 16
+
+| Slot | Production file | Primary responsibility |
+|---:|---|---|
+| 1 | `signals/exit_paths.py` | مدیریت مسیرهای خروج و خروج جزئی |
+| 2 | `chart/__init__.py` | مرز بسته و API عمومی کنترل‌شده |
+| 3 | `chart/adapter.py` | مسئولیت محدود به قابلیت adapter |
+| 4 | `chart/object_ids.py` | مسئولیت محدود به قابلیت object ids |
+| 5 | `chart/layers.py` | مسئولیت محدود به قابلیت layers |
+| 6 | `chart/drawing_plan.py` | تبدیل شواهد تحلیل به نقشه ترسیم مستقل از MT5 |
+| 7 | `chart/drawing_executor.py` | هماهنگ‌سازی اجرای نقشه از طریق آداپتور عمومی |
+| 8 | `chart/annotation_manager.py` | چرخه عمر برچسب‌ها و توضیحات قابل مشاهده |
+| 9 | `chart/chart_reconciliation.py` | تطبیق ترسیمات مورد انتظار با اشیای واقعی چارت |
+| 10 | `chart/object_identity.py` | تولید شناسه پایدار و جلوگیری از ترسیم تکراری |
+
+### Batch 17 — dependency sequence 17
 
 | Slot | Production file | Primary responsibility |
 |---:|---|---|
@@ -259,7 +290,7 @@
 | 9 | `storage/repository.py` | مسئولیت محدود به قابلیت repository |
 | 10 | `storage/checkpoints.py` | مسئولیت محدود به قابلیت checkpoints |
 
-### Batch 16 — Dependency sequence 16
+### Batch 18 — dependency sequence 18
 
 | Slot | Production file | Primary responsibility |
 |---:|---|---|
@@ -274,7 +305,7 @@
 | 9 | `monitoring/alerting.py` | مسئولیت محدود به قابلیت alerting |
 | 10 | `monitoring/watchdog.py` | مسئولیت محدود به قابلیت watchdog |
 
-### Batch 17 — Dependency sequence 17
+### Batch 19 — dependency sequence 19
 
 | Slot | Production file | Primary responsibility |
 |---:|---|---|
@@ -289,38 +320,25 @@
 
 ## Required supporting files before Batch 01
 
-These are infrastructure/support files, not part of the 10 production-file count:
+These are not production-count files. They must be added to the tree and verified before Batch 01:
+- `pyproject.toml` — Python `==3.13.17` target, dependency groups, lint/type/test settings; pin the MetaTrader5 wheel only after Windows compatibility is proven.
+- `.gitignore`, `.env.example`, `.github/workflows/ci.yml`.
+- Test roots, contract/core/connection tests, file-header validation, dependency-boundary checks, and secret scanning.
+- Chart-context contract tests: active chart identity, symbol/timeframe changes, visible range, stale/incomplete snapshots, and chart event ordering.
+- Drawing contract tests: stable object identity, idempotent reconciliation, update/delete ownership, and no duplicate objects.
+- Analysis tests for swing structure, trend strength/weakness, support/resistance, entry invalidation, stop and target levels.
+- Windows terminal integration tests for native drawing and visible chart behavior. These cannot be replaced by mocks alone.
 
-- `pyproject.toml` — project metadata, Python constraint, dependencies, Ruff, pytest, mypy/pyright configuration.
-- `.gitignore` — Python, IDE, MT5 local data, secrets, generated artifacts.
-- `.env.example` — variable names only; no real credentials.
-- `.github/workflows/ci.yml` — lint, type checks, tests, dependency rules, secret scan.
-- `tests/__init__.py`
-- `tests/conftest.py`
-- `tests/contracts/__init__.py`
-- `tests/contracts/test_contract_conformance.py`
-- `tests/contracts/test_event_contracts.py`
-- `tests/core/test_errors.py`
-- `tests/core/test_status.py`
-- `tests/core/test_events.py`
-- `tests/core/test_bus.py`
-- `tests/core/test_dispatcher.py`
-- `tests/mt5/test_connection.py`
-- `tests/mt5/test_reconnect.py`
-
-If the current README does not yet list a support path above, add it to the tree before creating it. The tests must be written with the corresponding production behavior, not postponed until the end.
-
-## Mandatory per-file header
+## Mandatory per-file metadata
 
 Every Python production file must contain:
-
 ```python
 """
 Project: MetaTrader-5.1
 Module: <fully-qualified-module>
 Module-Version: 0.1.0
 Author: hasanzadeh
-Python: 3.11.x (project constraint is authoritative)
+Python: 3.13.17 (project target; compatibility gate applies)
 
 Responsibility:
     <one bounded responsibility>
@@ -334,6 +352,9 @@ Allowed Dependencies:
 Forbidden Dependencies:
     <explicit prohibited modules>
 
+Inputs and Outputs:
+    <typed inputs and outputs>
+
 Side Effects:
     <none, or precisely described>
 
@@ -345,33 +366,41 @@ Tests:
 """
 ```
 
-For MQL5, use a block comment with the same metadata fields and the protocol/compiler version. SQL files use leading SQL comments. The project version is authoritative; do not allow per-file version drift.
-
-## Acceptance state
-
-Every listed path is **planned**, not implemented. A file changes to **implemented** only when non-placeholder code exists; to **tested** only when its focused tests and relevant suite pass; to **verified** only when CI, dependency checks, contract tests and review evidence are attached; and to **merged** only after the PR is merged and the post-merge main commit is checked.
+MQL5 uses an equivalent leading block comment including protocol/compiler version. SQL uses leading SQL comments. The project version is authoritative.
 
 ## Per-file dependency inheritance
 
-The path's nearest owning package determines its default dependency policy. This is binding for every file listed above; an exception must be recorded explicitly in the manifest and approved before implementation.
-
 | File path prefix | Allowed dependencies | Forbidden dependencies |
 |---|---|---|
-| `core/**` | Python standard library; other `core` public modules only where needed | All domain packages, MT5 SDK, network, database, Telegram, chart, scripts, tests |
-| `mt5/**` | Python standard library, `core` public contracts, official MetaTrader5 adapter dependency, own package public/internal modules | `analysis`, `signals`, `storage` internals, `telegram`, scripts, tests |
-| `analysis/**` | Python standard library, `core` contracts, own analysis public APIs | MT5 SDK/adapters, network, filesystem persistence, database, Telegram, chart, signals |
-| `signals/**` | `core` contracts, documented `analysis` and `analysis.evidence` public APIs, own package | MT5 adapters, storage implementation, Telegram transport, chart rendering |
-| `chart/**` | `core` contracts, signal/analysis output DTOs, MT5 public chart/object adapter contracts | MT5 private internals, analysis algorithms, signal decisions, storage internals, Telegram |
-| `telegram/**` | `core` contracts, notification DTOs, approved signal presentation DTOs, Telegram SDK | MT5, analysis internals, signal engine internals, chart internals, storage internals |
-| `storage/**` | `core` persistence contracts, standard library, selected database driver, own package | Domain decision engines, MT5 SDK, Telegram, chart, monitoring internals |
-| `monitoring/**` | `core` status/event contracts, standard library, metrics/logging dependencies, notification request contract | Service lifecycle ownership, direct Telegram delivery, domain decision internals |
-| `backtesting/**` | `core` contracts, market-data public contracts, analysis/signal public APIs through explicit adapters, own package | Live MT5 connection ownership, Telegram delivery, hidden duplicate live business rules |
+| `core/**` | Standard library; Core public modules | All domain packages, MT5 SDK, network, database, Telegram, chart, scripts, tests |
+| `mt5/**` | Standard library, Core contracts, official MetaTrader5 adapter dependency, own package | Analysis, signals, storage internals, Telegram, scripts, tests |
+| `analysis/**` | Standard library, Core contracts, pure analysis public APIs | MT5 SDK/adapters, network, filesystem persistence, database, Telegram, chart, signals |
+| `signals/**` | Core contracts, documented Analysis public APIs, own package | MT5 adapters, storage implementation, Telegram transport, chart rendering |
+| `chart/**` | Core contracts, analysis/signal result DTOs, MT5 public chart/object adapter contracts | MT5 private internals, analysis algorithms, signal decisions, storage internals, Telegram |
+| `telegram/**` | Core contracts, notification DTOs, approved signal presentation DTOs, Telegram SDK | MT5, analysis internals, signal engine internals, chart internals, storage internals |
+| `storage/**` | Core persistence contracts, standard library, selected database driver, own package | Domain decision engines, MT5 SDK, Telegram, chart, monitoring internals |
+| `monitoring/**` | Core status/event contracts, standard library, metrics/logging dependencies | Service lifecycle ownership, direct Telegram delivery, domain decision internals |
+| `backtesting/**` | Core contracts, market-data public contracts, analysis/signal public APIs through explicit adapters | Live MT5 connection ownership, Telegram delivery, hidden duplicate live business rules |
 | `mql5/**` | MQL5 standard library and approved bridge protocol declarations/includes | Python implementation, Python package internals, undocumented wire fields |
-| `scripts/**` | Public APIs of modules, config loading and composition dependencies | Private domain implementation imports; business logic ownership |
-| `tests/**` | Public APIs and explicitly targeted internals of the unit under test; test utilities | Imports from production into tests; test-to-test hidden runtime coupling |
+| `scripts/**` | Public APIs and composition dependencies | Private domain implementation imports; business logic ownership |
+| `tests/**` | Public APIs and explicitly targeted internals of the unit under test; test utilities | Imports from production into tests; hidden test-to-test runtime coupling |
 
-For individual files, the exact allowed dependencies must be narrowed further in that file's mandatory header. The table above is an upper bound, not a blanket import permission. No file may import an entire peer package when a narrower public symbol or protocol suffices.
+### Chart-analysis boundary rules
 
-## File inventory integrity
+- `mt5.chart_context` owns acquisition of active-chart identity, symbol, timeframe, visible range, chart snapshot and chart-change events. It does not interpret market structure.
+- `analysis` owns pure interpretation of supplied chart/market snapshots. It must not import MT5, call network APIs, draw objects, or mutate chart state.
+- `analysis.trend_strength` owns measurable strength/weakness evidence and classification; no unexplained subjective score.
+- `analysis.entry_exit` produces scenario levels and invalidation evidence; `signals` owns signal lifecycle and risk/exit decision aggregation.
+- `chart` converts accepted analysis outputs into a deterministic drawing plan and reconciles stable object identities. It does not make market decisions.
+- `mt5.graphical_objects` owns native MetaTrader object creation/update/deletion. `mt5.chart_tools` owns chart presentation settings and native chart controls.
+- `mql5`/Bridge is the terminal-side execution path only where the Python package API cannot safely provide the required native chart operation. Protocol messages must be versioned and tested.
+- All drawn items must carry stable identity, source evidence reference, chart/symbol/timeframe scope, lifecycle status and deterministic update/delete policy. Re-analysis must be idempotent.
+- Historical confirmed annotations must not be silently rewritten as if they were known earlier. Provisional/live-bar annotations must be visibly distinguished from confirmed ones.
 
-The inventory above contains 168 planned production files derived from the README tree at planning time. The ten-file allocation tables repeat Batch 01 once for clarity; this does not increase the inventory count. Test/configuration/documentation files are tracked separately and do not count as production files. Any README tree change must be reconciled against this manifest before implementation proceeds.
+## Data-source policy
+
+The live technical-analysis input is the selected MT5 chart and data available through the connected MT5 terminal for that chart/context. No external market-data API, website, broker REST feed or third-party price feed may be used for live analysis. Any exception requires an explicit owner-approved ADR. Historical backtesting may use recorded/exported data only when its provenance is explicit and it is not silently mixed with live chart data. Economic-calendar data is not chart-price data and must be treated as a separate optional capability, never as an implicit market-analysis feed.
+
+## Inventory and acceptance state
+
+The inventory has 188 unique planned production files in 19 batches (18 full batches and a final batch of 8). The first ten remain the fixed Batch 01 listed above. All paths are planned, not implemented. A file becomes implemented only with non-placeholder code; tested only after focused tests pass; verified only after CI, dependency checks, contract tests and review evidence; merged only after the PR merge and post-merge main verification.
