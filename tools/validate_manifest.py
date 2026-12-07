@@ -39,6 +39,8 @@ REQUIRED_SUPPORT = [
     "docs/BRANCH_PROTECTION_POLICY.md",
     "docs/LEGACY_INVENTORY.md",
     "docs/IMPLEMENTATION_STATUS.json",
+    "contracts/__init__.py",
+    "contracts/drawing_port.py",
     "tools/__init__.py",
     "tools/check_architecture.py",
     "tools/validate_manifest.py",

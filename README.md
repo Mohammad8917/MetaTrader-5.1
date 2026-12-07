@@ -24,6 +24,10 @@
 - [Manifest کامل فایل‌ها و شماره بسته‌های ده‌فایلی](docs/FILE_MANIFEST.md)
 - هر بسته شامل ۱۰ فایل تولیدی است، به‌جز بسته پایانی؛ موجودی بازنگری‌شده ۱۸۹ فایل در ۱۹ بسته است. تست‌ها و تنظیمات پشتیبان جداگانه شمرده می‌شوند.
 
+## قرارداد خنثی Drawing Port
+
+مالک یگانه قرارداد رسم `contracts.drawing_port` است. هر دو مصرف‌کننده آینده (`chart` و `mt5.graphical_objects`) فقط به این قرارداد وابسته می‌شوند؛ هیچ‌کدام مجاز به import مستقیم دیگری نیستند. این بسته صرفاً قرارداد و DTO است و وجود Adapter یا عملکرد واقعی رسم MT5 را اثبات نمی‌کند. جزئیات و معیارهای پذیرش در [سند معماری](docs/ARCHITECTURE.md) و [قواعد وابستگی](docs/DEPENDENCY_RULES.md) ثبت شده‌اند.
+
 ## ساختار مخزن
 
 ```text
@@ -69,6 +73,10 @@ MetaTrader-5.1/
 │   ├── DATA_SOURCE_POLICY.md
 │   ├── FILE_MANIFEST.md
 │   └── IMPLEMENTATION_STATUS.json
+│
+├── contracts/                     # قرارداد خنثی Drawing Port؛ بدون Adapter یا I/O
+│   ├── __init__.py
+│   └── drawing_port.py
 │
 ├── schemas/
 │   └── bridge/

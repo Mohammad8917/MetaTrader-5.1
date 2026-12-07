@@ -142,8 +142,9 @@ The product includes a visible, chart-operating technical analyst. It is not lim
 - `analysis`: pure analysis of supplied snapshots. It owns swings, structure, levels, trendlines, liquidity, imbalance, momentum, regime, trend strength/weakness and evidence. It does not import MT5 or draw.
 - `analysis.entry_exit`: candidate setup, invalidation and target calculations. It does not execute orders.
 - `signals`: combines validated analysis outputs into signal/risk/exit lifecycle decisions. Signal output is not an order-placement command.
-- `chart`: converts accepted analysis/decision DTOs into a deterministic drawing plan, stable IDs, annotation lifecycle and reconciliation intent. It does not infer market structure.
-- `mt5.graphical_objects`: native graphical object lifecycle (create/update/delete/readback) and object-property adaptation behind a narrow injectable port. The concrete terminal-side execution may be supplied by the approved MQL5 bridge adapter.
+- `contracts.drawing_port`: canonical neutral owner of immutable drawing DTOs, lifecycle requests/results, typed errors and the `DrawingPort` Protocol. It imports only Python standard-library types and owns no business decisions or native execution.
+- `chart`: converts accepted analysis/decision DTOs into a deterministic drawing plan, stable IDs, annotation lifecycle and reconciliation intent. It consumes the injected `DrawingPort`; it must not import `mt5`.
+- `mt5.graphical_objects`: native graphical object lifecycle (create/update/delete/readback) and native-property adaptation. It implements the same `DrawingPort` contract and must not import `chart`.
 - `mt5.chart_tools`: chart-level controls, display properties, templates and profiles.
 - `mql5` and `mt5.terminal_bridge`: versioned terminal-side bridge only for operations that cannot be safely or reliably performed through the official Python package. `mt5.chart_context` and `mt5.graphical_objects` must remain independently testable against their declared ports before the concrete transport batch exists. No undocumented wire messages.
 
@@ -162,19 +163,43 @@ The visual analyst does not imply autonomous order execution. Drawing an entry, 
 
 ## 11. Bridge dependency sequencing
 
-The Python chart-context and native-object packages may be implemented against complete, typed ports and deterministic fake adapters before the concrete MQL5 transport exists. This is not permission to ship a fake runtime adapter or claim live chart functionality. The concrete Bridge batch must later provide conforming adapters and Windows integration evidence. No package may import a not-yet-built implementation module; dependency injection is the only allowed forward integration point. The transport ADR and `BRIDGE_PROTOCOL.md` conformance suite are mandatory prerequisites for implementing the concrete Bridge transport.
+The Python chart-context and native-object packages may be implemented against complete, typed ports and deterministic fake adapters before the concrete MQL5 transport exists. The consumer-facing drawing contract is canonically owned by `contracts.drawing_port`; `chart` and `mt5.graphical_objects` depend inward on it, and only the composition root wires the concrete adapter into the chart-facing consumer. This is not permission to ship a fake runtime adapter or claim live chart functionality. The concrete Bridge batch must later provide conforming adapters and Windows integration evidence. No package may import a not-yet-built implementation module; dependency injection is the only allowed forward integration point. The transport ADR and `BRIDGE_PROTOCOL.md` conformance suite are mandatory prerequisites for implementing the concrete Bridge transport.
 
 
-## 12.6 Drawing-port decision record — unresolved, no option preselected
+## 12.6 Approved Drawing Port decision — Option B
 
-The consumer-facing drawing contract has one unresolved ownership decision. The following alternatives are recorded for an explicit project-owner decision; none is approved by this document.
+**Decision ID:** `ARCH-FIX-001`  
+**Decision status:** OPTION B APPROVED BY PROJECT OWNER; CONTRACT BASELINE IMPLEMENTED; ADAPTER/INTEGRATION EVIDENCE OPEN  
+**Canonical contract owner:** `contracts.drawing_port`
 
-| Option | Canonical contract owner | Dependency direction | Benefits | Risks / obligations |
-|---|---|---|---|---|
-| A — consumer-owned port | `chart` | `chart` defines the protocol; `mt5.graphical_objects` implements it through composition-root injection | Consumer controls the minimum API; no chart-to-MT5 import | Must keep port free of MT5-specific types; adapter must not import chart implementation internals; protocol package placement and ownership must be unambiguous |
-| B — neutral shared contract | A dedicated neutral contract package under an owner-approved location | `chart` and `mt5.graphical_objects` depend inward on the same contract | Symmetric contract reuse and explicit versioning | Adds a package and ownership surface; must prove it remains neutral and does not become a dumping ground |
-| C — versioned message boundary | Versioned drawing request/response contract | `chart` emits requests; adapter/bridge consumes and reports results | Strong isolation and potential process boundary | Adds serialization, correlation, timeout, ordering, idempotency and failure-recovery obligations; likely excessive if in-process calls suffice |
+The owner selected **Option B — neutral shared contract package**.
 
-Before selecting, the owner must compare actual consumers, lifecycle operations (create/update/delete/readback), stable identity, ownership namespace, idempotency, partial failure, retry semantics, cancellation, chart/symbol/timeframe scope, user-object preservation and testability. The decision must identify one canonical contract owner, one adapter owner, allowed imports, DI wiring, compatibility/versioning and contract/integration test owners.
+- `chart` imports the public DTOs and `DrawingPort` Protocol from `contracts.drawing_port`; it never imports `mt5`.
+- `mt5.graphical_objects` imports and implements the same contract; it never imports `chart`.
+- The composition root alone imports/wires both sides and injects the concrete adapter into the chart-facing consumer.
+- `contracts.drawing_port` imports only standard-library types. It must not import `chart`, `mt5`, analysis, signals, transport, or I/O.
 
-**Current decision:** OPEN / OWNER DECISION REQUIRED. No production drawing implementation, duplicate port, direct `chart -> mt5` import or mock-based runtime claim is permitted until the decision and tests are approved.
+### Canonical API
+
+`contracts/drawing_port.py` defines immutable chart scope, coordinates, style, object specification/readback, lifecycle, create/update/delete/readback requests, result/status and error DTOs, plus the structural `DrawingPort` Protocol. This contract-only Stage 0 artifact is not a production adapter, does not count as an accepted production Batch, and does not change the 189-file/19-Batch manifest. The `chart` and `mt5.graphical_objects` packages are absent from the current tree; their integration belongs in their planned batches, not in placeholder code.
+
+### Required semantics
+
+1. **Stable identity:** `(chart_id, symbol, timeframe, owner_namespace, object_key)`; keys remain stable across redraws.
+2. **Ownership isolation:** mutations are scoped to the application namespace. User-created and foreign objects must never be overwritten or deleted. Unknown ownership is not permission to mutate.
+3. **Lifecycle:** create/update/delete/readback are distinct. Update of a missing object returns `NOT_FOUND`, never implicit create. Deleting an already absent application-owned object is idempotent success. Readback of an absent object returns `NOT_FOUND`.
+4. **Idempotency:** mutations require an idempotency key. Same key + same request returns the same logical outcome; same key + different request returns `CONFLICT`. Each adapter documents and tests its retention window.
+5. **Concurrency:** update requires an expected revision; delete may use one. Stale revisions return `CONFLICT`.
+6. **Failure:** typed statuses are `SUCCESS`, `NOT_FOUND`, `CONFLICT`, `INVALID_REQUEST`, `UNAVAILABLE`, `FAILED`. Missing adapter fails closed as `UNAVAILABLE`; no fake-success fallback.
+7. **Traceability:** each object carries schema version, source evidence ID, lifecycle state and change reason. Readback carries revision and timestamps.
+8. **Neutrality:** coordinates are time/price or pixel pairs; style vocabulary is vendor-neutral. Native MT5 property names/types remain adapter-private.
+9. **Compatibility:** schema changes require an explicit compatibility decision and contract tests.
+
+### Verification and remaining acceptance conditions
+
+- Static checks allow `chart -> contracts` and `mt5.graphical_objects -> contracts`, while rejecting `chart -> mt5`, `mt5.graphical_objects -> chart`, and `contracts -> product modules/I/O`.
+- Contract tests cover immutable DTOs, valid/invalid coordinates, identity/evidence, idempotency-key presence and typed failures.
+- Adapter contract/integration tests must prove revision conflicts, idempotent retries, scoped deletion, preservation of user objects, readback consistency and fail-closed unavailable behavior.
+- Real Windows MT5 terminal tests must verify native create/update/delete/readback and user-object preservation. A fake adapter or wheel import is not native-runtime evidence.
+
+**Current ARCH-FIX-001 state:** decision approved; neutral contract/static tests are being added in this PR. The finding remains **IN_PROGRESS** until exact-head CI and planned adapter, DI, integration and native-terminal evidence are complete.

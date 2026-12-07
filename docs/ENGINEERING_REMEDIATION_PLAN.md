@@ -10,7 +10,7 @@
 |---|---|---|---|
 | GOV-FIX-001 | Exact SHA / CI evidence chain | Record the latest successful run only with its exact `head_sha`; preserve historical runs as history; distinguish the last verified SHA from the current unverified candidate; update PR narrative only after new CI completes. Never claim the commit containing an embedded run ID is verified by a run that did not test that commit. | GitHub PR head SHA, successful run head SHA and all required jobs match exactly; status register clearly states its last verified SHA. |
 | GOV-FIX-002 | Non-transferable debt enforcement | Structured finding lifecycle with stable ID, owner, scope, severity, resolving commit, tests and independent verification; evaluator blocks open debt, failed/missing checks, missing review and owner acceptance. | Adversarial tests prove every rejection path; formal closure command returns ELIGIBLE only with complete evidence; independent owner/reviewer evidence exists. |
-| ARCH-FIX-001 | Drawing Port canonical ownership | Compare consumer-owned port, neutral shared contract and versioned message boundary. No option is preselected. Record the owner's decision, dependency direction, DI, lifecycle, errors, identity, idempotency and user-object preservation. | Approved ADR and consistent architecture/dependency rules/static allowlist/contract and integration tests. |
+| ARCH-FIX-001 | Drawing Port canonical ownership | Option B approved by the owner. Implement neutral `contracts.drawing_port` DTOs/Protocol, static import rules, lifecycle/error semantics, stable identity, idempotency, revisions and user-object preservation. Wire concrete chart and MT5 adapter only in their planned production batches. | Contract/static tests pass on exact SHA; later adapter/DI/integration tests and real Windows MT5 user-object-preservation evidence pass before affected Batch acceptance. |
 | BUILD-FIX-001 | Reproducible dependency resolution | Generate a complete Python 3.13.17 lock including transitive dependencies and hashes in a clean supported environment; pin the installer/lock generator; use the lock in Ubuntu and Windows CI; verify clean installs and pyproject/lock consistency. | Repeated clean installs resolve identical artifacts on supported OSes; CI consumes the lock; no unpinned transitive dependency remains. |
 | GOV-FIX-003 | GitHub merge enforcement / independent review | Owner/Admin configures main ruleset requiring PR, independent approval, stale-review dismissal, resolved conversations, exact required checks, up-to-date branch, no force push/delete and no bypass; a reviewer other than author reviews full diff. | Live ruleset settings and negative enforcement test are evidenced; independent approval is recorded on the final exact diff. |
 
@@ -37,3 +37,15 @@ Preparation may be parallelized only where no decision or output is consumed pre
 ## Preservation constraints
 
 No production file is added or removed by this remediation plan. No legacy branch, PR, artifact or test is deleted. Existing planned features and module boundaries remain intact.
+
+## ARCH-FIX-001 — Option B execution record
+
+**Owner decision:** Option B (neutral shared contract package) approved on 2026-12-07.  
+**Canonical path:** `contracts/drawing_port.py`.  
+**Permitted dependency graph:** `chart -> contracts.drawing_port`; `mt5.graphical_objects -> contracts.drawing_port`; composition root injects the adapter.
+
+The contract module is a Stage 0 supporting architecture artifact and is deliberately excluded from the 189 production paths / 19 Batch allocation. It contains no adapter, terminal calls, drawing planner, fallback, or fake runtime. The current repository has no `chart` or `mt5.graphical_objects` implementation package, so their wiring is a future planned-batch obligation, not a completed claim.
+
+The contract defines chart/symbol/timeframe scope; namespace + stable object key; typed time/price or pixel coordinates; create/update/delete/readback; immutable request/result DTOs; typed status/error; required mutation idempotency keys; optimistic revision checks; source evidence/lifecycle/change reason; and fail-closed `UNAVAILABLE`. Adapters must prove scoped ownership and never mutate user-created or foreign objects.
+
+**Current state:** decision approved; neutral contract/static tests implemented in this PR; exact-head CI pending until the final commit is known; concrete adapters, composition-root injection, native object semantics and real Windows terminal evidence remain OPEN. ARCH-FIX-001 therefore remains IN_PROGRESS.

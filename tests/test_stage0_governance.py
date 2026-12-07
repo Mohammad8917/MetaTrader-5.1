@@ -9,6 +9,7 @@ import tomllib
 from pathlib import Path
 
 import pytest
+from contracts.drawing_port import DrawingObjectSpec
 from tools.check_architecture import (
     check_python_architecture,
     dynamic_imports,
@@ -104,6 +105,8 @@ def test_stage0_support_files_are_present() -> None:
         "docs/LEGACY_INVENTORY.md",
         "docs/IMPLEMENTATION_STATUS.json",
         "docs/ENGINEERING_REMEDIATION_PLAN.md",
+        "contracts/__init__.py",
+        "contracts/drawing_port.py",
         "tools/__init__.py",
         "tools/check_architecture.py",
         "tools/governance.py",
@@ -427,3 +430,124 @@ def test_zero_carryover_rejects_duplicate_finding_ids() -> None:
 
     errors = validate_finding_registry([_finding(), _finding()])
     assert any("duplicate id TEST-001" in error for error in errors)
+
+
+
+def _drawing_spec() -> DrawingObjectSpec:
+    from decimal import Decimal
+
+    from contracts.drawing_port import (
+        ChartScope,
+        DrawingLifecycle,
+        DrawingObjectKind,
+        DrawingPoint,
+        DrawingStyle,
+    )
+
+    return DrawingObjectSpec(
+        scope=ChartScope(chart_id="chart-1", symbol="EURUSD", timeframe="M5"),
+        owner_namespace="mt5-intelligence",
+        object_key="swing-high:EURUSD:M5:bar-1700000000000",
+        kind=DrawingObjectKind.TREND_LINE,
+        points=(
+            DrawingPoint(time_unix_ms=1_700_000_000_000, price=Decimal("1.08500")),
+            DrawingPoint(time_unix_ms=1_700_000_300_000, price=Decimal("1.08750")),
+        ),
+        style=DrawingStyle(color="#336699", width_px=2),
+        lifecycle=DrawingLifecycle.CONFIRMED,
+        source_evidence_id="analysis-evidence-42",
+        change_reason="confirmed swing trendline",
+    )
+
+
+def test_drawing_port_contract_is_neutral_typed_and_immutable() -> None:
+    from dataclasses import FrozenInstanceError
+
+    from contracts.drawing_port import CreateDrawingRequest, DrawingPort, DrawingStatus
+
+    spec = _drawing_spec()
+    request = CreateDrawingRequest(drawing=spec, idempotency_key="create-42")
+    assert request.drawing.scope.symbol == "EURUSD"
+    assert DrawingStatus.SUCCESS.value == "SUCCESS"
+    assert isinstance(DrawingPort, type)
+    with pytest.raises(FrozenInstanceError):
+        spec.object_key = "mutated"  # type: ignore[misc]
+
+
+def test_drawing_point_rejects_partial_or_mixed_coordinates() -> None:
+    from decimal import Decimal
+
+    from contracts.drawing_port import DrawingPoint
+
+    with pytest.raises(ValueError, match="exactly one complete pair"):
+        DrawingPoint(time_unix_ms=100, price=None)
+    with pytest.raises(ValueError, match="exactly one complete pair"):
+        DrawingPoint(time_unix_ms=100, price=Decimal("1.2"), x_pixel=10, y_pixel=20)
+    with pytest.raises(ValueError, match="finite"):
+        DrawingPoint(time_unix_ms=100, price=Decimal("NaN"))
+
+
+def test_drawing_request_rejects_missing_idempotency_and_identity() -> None:
+    from contracts.drawing_port import CreateDrawingRequest, DeleteDrawingRequest
+
+    spec = _drawing_spec()
+    with pytest.raises(ValueError, match="idempotency_key"):
+        CreateDrawingRequest(drawing=spec, idempotency_key=" ")
+    with pytest.raises(ValueError, match="owner_namespace"):
+        DeleteDrawingRequest(
+            scope=spec.scope,
+            owner_namespace=" ",
+            object_key=spec.object_key,
+            expected_revision=None,
+            idempotency_key="delete-42",
+        )
+
+
+def test_drawing_port_dependency_direction_is_allowed_and_reverse_edges_are_rejected(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import tools.check_architecture as checker
+
+    sources = {
+        "contracts/__init__.py": "",
+        "contracts/drawing_port.py": "from dataclasses import dataclass\\n",
+        "chart/__init__.py": "",
+        "chart/planner.py": "from contracts.drawing_port import DrawingPort\\n",
+        "mt5/__init__.py": "",
+        "mt5/graphical_objects/__init__.py": "",
+        "mt5/graphical_objects/adapter.py": "from contracts.drawing_port import DrawingPort\\n",
+    }
+    paths = []
+    for relative, content in sources.items():
+        path = tmp_path / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+        paths.append(path)
+
+    monkeypatch.setattr(checker, "ROOT", tmp_path)
+    assert checker.check_python_architecture(paths) == []
+
+    (tmp_path / "chart/planner.py").write_text(
+        "from mt5.graphical_objects import adapter\\n", encoding="utf-8"
+    )
+    (tmp_path / "mt5/graphical_objects/adapter.py").write_text(
+        "from chart.planner import DrawingPlan\\n", encoding="utf-8"
+    )
+    failures = checker.check_python_architecture(paths)
+    assert any("chart" in item and "forbidden dependency 'mt5" in item for item in failures)
+    assert any("mt5" in item and "forbidden dependency 'chart" in item for item in failures)
+
+
+def test_drawing_contract_package_cannot_depend_on_product_modules(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import tools.check_architecture as checker
+
+    contract = tmp_path / "contracts" / "drawing_port.py"
+    chart = tmp_path / "chart.py"
+    contract.parent.mkdir(parents=True)
+    contract.write_text("from chart import DrawingPlan\\n", encoding="utf-8")
+    chart.write_text("class DrawingPlan: ...\\n", encoding="utf-8")
+    monkeypatch.setattr(checker, "ROOT", tmp_path)
+    failures = checker.check_python_architecture([contract, chart])
+    assert any("contracts" in item and "forbidden dependency 'chart" in item for item in failures)

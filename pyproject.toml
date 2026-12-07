@@ -27,6 +27,7 @@ mt5 = [
 where = ["."]
 include = [
   "core*",
+  "contracts*",
   "mt5*",
   "mql5*",
   "analysis*",

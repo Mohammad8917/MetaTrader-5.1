@@ -21,7 +21,8 @@
     "legacy_regression_suite": "NO_EXECUTABLE_LEGACY_TESTS_FOUND",
     "legacy_cleanup": "PENDING_FINAL_OWNER_APPROVAL",
     "independent_pr_3_review": "NOT_RECORDED_REVIEWER_ACTION_REQUIRED",
-    "final_legacy_regression_and_cleanup": "BLOCKED_PENDING_RULESET_AND_INDEPENDENT_PR_3_REVIEW"
+    "final_legacy_regression_and_cleanup": "BLOCKED_PENDING_RULESET_AND_INDEPENDENT_PR_3_REVIEW",
+    "drawing_port_contract_and_static_boundary": "IMPLEMENTED_PENDING_EXACT_HEAD_CI"
   },
   "open_blockers": [
     "main is not protected and the repository has no active ruleset; Owner/Admin must configure and verify the required PR, independent review, required status checks, no-force-push and no-delete rules.",
@@ -31,9 +32,9 @@
     "A real MT5 terminal is not available in generic CI; native chart behavior requires separate Windows terminal evidence.",
     "The legacy governance branch has two unique documentation commits and is 28 commits behind main; preserve it until final owner review and cleanup disposition.",
     "GOV-FIX-002: machine-enforced non-transferable debt lifecycle is being implemented; policy remains documented but is not yet a mandatory phase-closure command.",
-    "ARCH-FIX-001: canonical consumer-facing drawing-port ownership remains OPEN; no option is selected and affected production batches remain blocked.",
     "BUILD-FIX-001: full transitive dependency lock with hashes and pinned installer is not yet generated or verified; current direct pins do not prove reproducible resolution.",
-    "GOV-FIX-003: main protection/rulesets remain unconfigured; independent review remains unrecorded."
+    "GOV-FIX-003: main protection/rulesets remain unconfigured; independent review remains unrecorded.",
+    "ARCH-FIX-001: Option B is owner-approved and the neutral contract baseline is being implemented under contracts/drawing_port.py; chart and mt5.graphical_objects packages are absent, so concrete DI, adapter lifecycle/integration tests, and real Windows MT5 user-object-preservation evidence remain required before affected production batches."
   ],
   "last_verified_commit": "ccedd7e38d58f2422b571bbd4c6271f2444ad7fd",
   "evidence": [
@@ -303,15 +304,27 @@
   "open_architecture_decisions": [
     {
       "topic": "chart_drawing_port_ownership",
-      "status": "OPEN_OWNER_DECISION_REQUIRED_BEFORE_CHART_DRAWING_OR_GRAPHICAL_OBJECT_BATCH",
-      "conflict": "mt5.graphical_objects owns native-object adapter lifecycle while chart is described as consuming a public drawing port; the static dependency checker currently prohibits chart importing mt5.",
-      "required_resolution": [
-        "Select one canonical consumer-facing port owner and exact dependency direction.",
-        "Define adapter implementation/injection relationship and lifecycle/error semantics.",
-        "Update architecture, dependency matrix, executable allowlist and tests consistently.",
-        "Add contract and integration tests; real Windows MT5 terminal evidence remains separately required."
+      "status": "OPTION_B_APPROVED_CONTRACT_BASELINE_IN_PROGRESS",
+      "decision_date": "2026-12-07",
+      "canonical_contract_owner": "contracts.drawing_port",
+      "permitted_dependencies": [
+        "chart -> contracts.drawing_port",
+        "mt5.graphical_objects -> contracts.drawing_port",
+        "composition_root -> chart + concrete adapter"
       ],
-      "current_rule": "Do not add a direct chart-to-mt5 import or duplicate port definitions before the decision is approved."
+      "forbidden_dependencies": [
+        "chart -> mt5",
+        "mt5.graphical_objects -> chart",
+        "contracts.drawing_port -> product modules or I/O"
+      ],
+      "implementation_state": "Neutral DTOs and DrawingPort Protocol added as Stage 0 supporting architecture artifact; static boundary enforcement and tests added.",
+      "remaining_requirements": [
+        "Exact-head CI success for final PR candidate.",
+        "Concrete chart consumer and mt5.graphical_objects adapter in planned production batches.",
+        "Composition-root dependency injection with fail-closed UNAVAILABLE when no adapter exists.",
+        "Adapter tests for create/update/delete/readback, idempotent retries, expected-revision conflicts, namespace scoping and user-object preservation.",
+        "Real Windows MT5 terminal integration evidence; wheel import or fake adapter is insufficient."
+      ]
     }
   ],
   "non_transferable_phase_debt_gate": {
@@ -370,8 +383,8 @@
       },
       {
         "id": "ARCH-FIX-001",
-        "status": "OPEN_OWNER_DECISION_REQUIRED",
-        "note": "Decision alternatives documented; no architecture option selected."
+        "status": "IN_PROGRESS_OPTION_B_APPROVED_CONTRACT_BASELINE_IMPLEMENTED",
+        "note": "Owner approved Option B on 2026-12-07. Neutral DTOs/Protocol and static boundary tests are added in contracts/drawing_port.py. Exact-head CI is pending; concrete chart/MT5 adapter, DI, native integration and user-object-preservation evidence remain open."
       },
       {
         "id": "BUILD-FIX-001",
@@ -406,12 +419,12 @@
     },
     {
       "id": "ARCH-FIX-001",
-      "status": "OPEN",
+      "status": "IN_PROGRESS",
       "severity": "HIGH",
       "owner": "project-owner",
       "scope": "Chart drawing and graphical-object integration batches",
-      "description": "Canonical consumer-facing drawing port owner and dependency direction remain unresolved.",
-      "acceptance": "Owner-approved architecture decision plus consistent static, contract and integration tests."
+      "description": "Option B is approved. The neutral shared Drawing Port DTOs/Protocol are being implemented in contracts.drawing_port.py; chart and mt5.graphical_objects production packages are not yet present, so concrete adapter/DI/native integration obligations remain open.",
+      "acceptance": "Exact-head CI and static/contract tests pass; planned chart consumer and MT5 adapter implement the same contract through composition-root injection; idempotency, revision, namespace isolation, failure and real Windows user-object-preservation evidence pass."
     },
     {
       "id": "BUILD-FIX-001",
@@ -444,6 +457,17 @@
   "evidence_semantics": {
     "last_verified_commit": "SHA of the most recent candidate for which all three required CI jobs were observed successful.",
     "current_head_rule": "Any descendant commit is UNVERIFIED until a workflow run on that exact head SHA completes successfully. The live PR head and Actions run are the source of truth for the current candidate.",
-    "self_reference_rule": "Do not claim that a commit is verified by a CI run whose result was written into that same commit; record the prior last-verified SHA and keep current-head verification in GitHub PR/Actions metadata."
-  }
+    "self_reference_rule": "Do not claim that a commit is verified by a CI run whose result was written into that same commit; record the prior last-verified SHA and keep current-head verification in GitHub PR/Actions metadata.",
+    "drawing_port_scope": "contracts/drawing_port.py is a Stage 0 supporting architecture contract, not an accepted production Batch and not evidence of native MT5 drawing."
+  },
+  "stage0_contract_artifacts": [
+    {
+      "path": "contracts/drawing_port.py",
+      "purpose": "Neutral shared Drawing Port DTOs and Protocol",
+      "classification": "STAGE_0_SUPPORTING_ARCHITECTURE_CONTRACT_NOT_PRODUCTION_BATCH",
+      "production_manifest_counted": false,
+      "adapter_implemented": false
+    }
+  ],
+  "candidate_verification_status": "UNVERIFIED_UNTIL_EXACT_HEAD_CI; consult live PR #3 head and Actions run."
 }

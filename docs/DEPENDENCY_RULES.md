@@ -183,31 +183,35 @@ A module is not implementation-complete because its directory or file exists. Ac
 - `analysis` consumes immutable chart/market snapshot contracts and pure calculation inputs only. It must not import `mt5`, `chart`, `signals`, network clients or persistence adapters.
 - `analysis.trend_strength` and `analysis.entry_exit` depend only on analysis public contracts/pure helpers and Core value contracts. No chart object or terminal API is permitted.
 - `signals` may consume documented Analysis DTOs and owns signal/risk/exit aggregation. It must not draw chart objects or call MT5.
-- `chart` may consume analysis/signal presentation DTOs and the public drawing port. It owns drawing plans, stable object identities, annotations and reconciliation; it must not calculate market structure or access the MT5 SDK directly.
-- `mt5.graphical_objects` owns the native-object adapter port and only application-namespaced objects. Concrete terminal execution is injected behind that port; the package must not import chart presentation or analysis internals. The later bridge adapter conforms to the port without creating a reverse dependency.
+- `contracts.drawing_port` is the sole canonical owner of neutral drawing DTOs, lifecycle requests/results, typed errors and the `DrawingPort` Protocol. It is standard-library-only and cannot import product modules, I/O, transport or MT5 SDK types.
+- `chart` may consume analysis/signal presentation DTOs and `contracts.drawing_port`; it owns drawing plans, stable object identities, annotations and reconciliation. It must not import `mt5` or access the MT5 SDK directly.
+- `mt5.graphical_objects` imports and implements `contracts.drawing_port.DrawingPort`; it owns native object execution and only application-namespaced objects. It must not import `chart` presentation or analysis internals.
+- Only the composition root may import both `chart` and the concrete `mt5.graphical_objects` adapter, then inject the adapter through the `DrawingPort` contract.
 - `mt5.chart_tools` owns native chart controls/properties; it does not own analysis or drawing-plan decisions.
 - `mql5`/Bridge messages must use versioned contracts. Bridge fallback is permitted only for documented operations unavailable or unsafe through the Python adapter.
 - The composition root injects concrete adapters into `mt5.chart_context` and `mt5.graphical_objects`, then wires `mt5.chart_context -> analysis -> signals/chart`. No module may import a future concrete adapter to bypass dependency injection.
 - Network access is prohibited for live market-price acquisition and analysis. Any exception requires an explicit owner-approved ADR and a source-provenance test.
 
-### 12.2 Open decision — chart drawing port ownership
+### 12.2 Approved neutral Drawing Port boundary — Option B
 
-The current architecture assigns native-object lifecycle and the terminal adapter boundary to `mt5.graphical_objects`, while this section also describes `chart` as consuming a public drawing port. The executable dependency checker currently prohibits a direct `chart -> mt5` import. These statements do not yet identify one canonical owner for the consumer-facing drawing port.
+The project owner approved Option B. `contracts.drawing_port` is the one canonical contract owner. It defines immutable vendor-neutral DTOs, stable identity, lifecycle requests, typed results/errors and the `DrawingPort` Protocol. It owns no business decisions, native execution, transport or I/O.
 
-Before the first production batch implementing chart drawing or graphical-object integration, an owner-approved architecture decision must choose and document one coherent arrangement (for example, a consumer-owned port with an injected MT5 adapter, a neutral shared contract, or a versioned message/event boundary). The decision must specify the single public contract owner, allowed import direction, adapter implementation relationship, lifecycle/error semantics and corresponding static plus integration tests.
+The only permitted dependency direction is inward: `chart -> contracts.drawing_port` and `mt5.graphical_objects -> contracts.drawing_port`. Direct `chart -> mt5`, `mt5.graphical_objects -> chart`, and `contracts.drawing_port -> any product module` imports are forbidden. The composition root alone may import both concrete sides and inject the adapter. No duplicate DrawingPort definition is allowed.
 
-Until that decision is approved, do not add a direct `chart -> mt5` dependency, duplicate competing port definitions, or treat a mock as proof of native MT5 drawing behavior. This is an explicit pre-implementation blocker for the affected batches, not permission to change the current dependency graph implicitly.
+The contract distinguishes create/update/delete/readback, scopes every object by chart/symbol/timeframe/application namespace/stable key, uses optimistic revisions for updates, requires idempotency keys for mutations, defines typed failure statuses, and requires preservation of user-created/foreign objects. Adapters document idempotency retention and native limitations. A missing concrete adapter fails closed with `UNAVAILABLE`.
+
+The contract-only package is a Stage 0 supporting architecture artifact, not an accepted production Batch and not evidence that chart or native MT5 drawing is implemented. Affected production batches remain blocked until concrete adapter/DI/integration tests and real Windows terminal evidence pass.
 
 ### 12.1 Required automated boundary checks
 
-CI must reject imports from `analysis` to `mt5`/network/chart/signals; from `chart` to analysis implementation internals or MT5 private internals; from `signals` to MT5 adapters; and from `mt5` adapters into analysis. Runtime tests must also prove object ownership, idempotent redraw, and preservation of user-created objects.
+CI must reject imports from `analysis` to `mt5`/network/chart/signals; from `chart` to MT5; from `mt5.graphical_objects` to `chart`; from `contracts` to any product module or I/O; and from `signals` to MT5 adapters. It must allow both `chart` and `mt5.graphical_objects` to depend on neutral `contracts.drawing_port`. Runtime tests must also prove object ownership, idempotent redraw, and preservation of user-created objects.
 
 The Stage 0 static denylist also rejects known network, database and native-process entry points from `core`, `analysis`, `signals` and `chart`, including common HTTP/socket clients, FTP/SMTP/Telnet/XML-RPC clients, WebSocket/gRPC/ZeroMQ/SSH clients, database drivers/ORMs, `subprocess` and `ctypes`. This is a conservative known-import denylist, not a sandbox or proof against indirect calls, aliases hidden behind third-party wrappers, reflection, or runtime dependency injection. Any new I/O-capable dependency requires explicit architecture review and a regression test; static success never replaces runtime and provenance tests.
 
 
 ## 13. Port-first delivery and forward dependencies
 
-A package may be delivered before its concrete external adapter only when its public port, DTOs, failure semantics, lifecycle, and deterministic contract tests are complete. No placeholder/no-op adapter may be exposed as a live implementation. The composition root must fail closed with a typed `UNAVAILABLE` result when the concrete adapter is not configured. This permits bottom-up independent development without importing future modules or pretending that an unimplemented capability is operational.
+A package may be delivered before its concrete external adapter only when its public port, DTOs, failure semantics, lifecycle, and deterministic contract tests are complete. The neutral drawing contract is delivered at `contracts.drawing_port`; it is not a second port owned by either consumer or adapter. No placeholder/no-op adapter may be exposed as a live implementation. The composition root must fail closed with a typed `UNAVAILABLE` result when the concrete adapter is not configured. This permits bottom-up independent development without importing future modules or pretending that an unimplemented capability is operational.
 
 ### 13.1 Object-ID boundary
 

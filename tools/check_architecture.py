@@ -12,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PYTHON_ROOTS = {
     "core",
+    "contracts",
     "mt5",
     "analysis",
     "signals",
@@ -24,10 +25,11 @@ PYTHON_ROOTS = {
 }
 ALLOWED = {
     "core": {"core"},
-    "mt5": {"core", "mt5"},
+    "contracts": {"contracts"},
+    "mt5": {"core", "contracts", "mt5"},
     "analysis": {"core", "analysis"},
     "signals": {"core", "analysis", "signals"},
-    "chart": {"core", "analysis", "signals", "chart"},
+    "chart": {"core", "contracts", "analysis", "signals", "chart"},
     "telegram": {"core", "signals", "telegram"},
     "storage": {"core", "storage"},
     "monitoring": {"core", "monitoring"},
@@ -69,6 +71,7 @@ FORBIDDEN_IO_IMPORTS = {
 }
 FORBIDDEN_EXTERNAL_IMPORTS = {
     "core": FORBIDDEN_IO_IMPORTS,
+    "contracts": FORBIDDEN_IO_IMPORTS | {"MetaTrader5"},
     "analysis": FORBIDDEN_IO_IMPORTS | {"MetaTrader5"},
     "signals": FORBIDDEN_IO_IMPORTS | {"MetaTrader5"},
     "chart": FORBIDDEN_IO_IMPORTS | {"MetaTrader5"},
