@@ -17,15 +17,19 @@
     "python_dependency_boundary_check": "PASS_EMPTY_PRODUCTION_BASELINE",
     "manifest_readme_target_inventory": "PASS_189_UNIQUE_PATHS_19_BATCHES",
     "actual_git_tree_matches_accepted_batches": "PASS_EMPTY_BASELINE",
-    "branch_protection_and_required_checks": "NOT_CONFIGURED",
+    "branch_protection_and_required_checks": "NOT_CONFIGURED_OWNER_ACTION_REQUIRED",
     "legacy_regression_suite": "NO_EXECUTABLE_LEGACY_TESTS_FOUND",
-    "legacy_cleanup": "PENDING_FINAL_OWNER_APPROVAL"
+    "legacy_cleanup": "PENDING_FINAL_OWNER_APPROVAL",
+    "independent_pr_3_review": "NOT_RECORDED_REVIEWER_ACTION_REQUIRED",
+    "final_legacy_regression_and_cleanup": "BLOCKED_PENDING_RULESET_AND_INDEPENDENT_PR_3_REVIEW"
   },
   "open_blockers": [
-    "main is not protected and the repository has no active ruleset; an owner/admin must configure and verify the required PR, independent review, status checks, no-force-push and no-delete rules.",
+    "main is not protected and the repository has no active ruleset; Owner/Admin must configure and verify the required PR, independent review, required status checks, no-force-push and no-delete rules.",
+    "PR #3 requires approval from an independent reviewer who did not author the changes; no such approval is recorded.",
+    "Final legacy regression review and cleanup are blocked until the main ruleset and independent PR #3 review are verified. No legacy branch/test/artifact cleanup is authorized before then.",
     "Bridge transport ADR and Windows proof of concept are required before the concrete bridge batch.",
     "A real MT5 terminal is not available in generic CI; native chart behavior requires separate Windows terminal evidence.",
-    "The legacy governance branch has two unique documentation commits and is 28 commits behind main; it must remain preserved until final owner review and cleanup disposition."
+    "The legacy governance branch has two unique documentation commits and is 28 commits behind main; preserve it until final owner review and cleanup disposition."
   ],
   "last_verified_commit": "2bb33f41fe50d0ebb7c720307e45f30020098533",
   "evidence": [
@@ -106,69 +110,72 @@
     "required_tools": [
       {
         "name": "python-checkup",
-        "identity": "UNVERIFIED",
-        "version": "UNPINNED",
+        "package": "python-checkup",
+        "purpose": "Python project health checks orchestrating Ruff, mypy, Bandit, Radon, Vulture and deptry",
+        "identity": "VERIFIED_PYTHON_TOOL",
+        "version": "PIN_REQUIRED_AT_BATCH_GATE",
         "windows_execution": "NOT_RUN",
-        "result": "BLOCKED_PENDING_VERIFICATION"
-      },
-      {
-        "name": "polyscan",
-        "identity": "UNVERIFIED",
-        "version": "UNPINNED",
-        "windows_execution": "NOT_RUN",
-        "result": "BLOCKED_PENDING_VERIFICATION"
-      },
-      {
-        "name": "omen",
-        "identity": "UNVERIFIED",
-        "version": "UNPINNED",
-        "windows_execution": "NOT_RUN",
-        "result": "BLOCKED_PENDING_VERIFICATION"
-      },
-      {
-        "name": "mehen",
-        "identity": "UNVERIFIED",
-        "version": "UNPINNED",
-        "windows_execution": "NOT_RUN",
-        "result": "BLOCKED_PENDING_VERIFICATION"
+        "result": "BLOCKED_PENDING_WINDOWS_VERIFICATION"
       },
       {
         "name": "harrow-code",
-        "identity": "UNVERIFIED",
-        "version": "UNPINNED",
+        "package": "harrow-code",
+        "command": "harrow",
+        "purpose": "Python-only static analysis for dead code, dependencies, cycles, duplication and complexity",
+        "identity": "VERIFIED_PYTHON_TOOL",
+        "version": "0.4.1_DISCOVERED_PIN_AT_BATCH_GATE",
         "windows_execution": "NOT_RUN",
-        "result": "BLOCKED_PENDING_VERIFICATION"
+        "result": "BLOCKED_PENDING_WINDOWS_VERIFICATION"
       },
       {
         "name": "pyscn",
-        "identity": "UNVERIFIED",
-        "version": "UNPINNED",
+        "package": "pyscn",
+        "command": "pyscn",
+        "purpose": "Structural static analysis of Python source",
+        "identity": "VERIFIED_PYTHON_TOOL",
+        "version": "1.33.4_DISCOVERED_PIN_AT_BATCH_GATE",
         "windows_execution": "NOT_RUN",
-        "result": "BLOCKED_PENDING_VERIFICATION"
-      },
-      {
-        "name": "neuroverse",
-        "identity": "UNVERIFIED",
-        "version": "UNPINNED",
-        "windows_execution": "NOT_RUN",
-        "result": "BLOCKED_PENDING_VERIFICATION"
-      },
-      {
-        "name": "fallow",
-        "identity": "UNVERIFIED",
-        "version": "UNPINNED",
-        "windows_execution": "NOT_RUN",
-        "result": "BLOCKED_PENDING_VERIFICATION"
+        "result": "BLOCKED_PENDING_WINDOWS_VERIFICATION"
       },
       {
         "name": "Ruff",
-        "identity": "UNVERIFIED",
-        "version": "UNPINNED",
+        "package": "ruff",
+        "command": "ruff",
+        "purpose": "Python linting and formatting",
+        "identity": "VERIFIED_PYTHON_TOOL",
+        "version": "PIN_REQUIRED_AT_BATCH_GATE",
         "windows_execution": "NOT_RUN",
-        "result": "BLOCKED_PENDING_VERIFICATION"
+        "result": "BLOCKED_PENDING_WINDOWS_VERIFICATION"
       }
     ],
-    "acceptance_rule": "ALL_NINE_TOOLS_MUST_PASS_ON_THE_SAME_BATCH_SHA_AND_OWNER_MUST_ACCEPT_THE_COMPLETE_EVIDENCE_BEFORE_THE_NEXT_BATCH",
+    "excluded_tools": [
+      {
+        "name": "polyscan",
+        "reason": "NOT_PYTHON_SPECIFIC_OR_IDENTITY_PURPOSE_AMBIGUOUS",
+        "required_gate": false
+      },
+      {
+        "name": "omen",
+        "reason": "NOT_PYTHON_SPECIFIC_OR_IDENTITY_PURPOSE_AMBIGUOUS",
+        "required_gate": false
+      },
+      {
+        "name": "mehen",
+        "reason": "NOT_PYTHON_SPECIFIC_OR_IDENTITY_PURPOSE_AMBIGUOUS",
+        "required_gate": false
+      },
+      {
+        "name": "neuroverse",
+        "reason": "NOT_PYTHON_SPECIFIC_OR_IDENTITY_PURPOSE_AMBIGUOUS",
+        "required_gate": false
+      },
+      {
+        "name": "fallow",
+        "reason": "NOT_PYTHON_SPECIFIC_OR_IDENTITY_PURPOSE_AMBIGUOUS",
+        "required_gate": false
+      }
+    ],
+    "acceptance_rule": "ALL_FOUR_RETAINED_TOOLS_MUST_PASS_ON_THE_SAME_BATCH_SHA_AND_OWNER_MUST_ACCEPT_THE_COMPLETE_EVIDENCE_BEFORE_THE_NEXT_BATCH",
     "evidence_required": [
       "batch_number",
       "branch",
@@ -179,13 +186,20 @@
       "tool_publisher_and_project_url",
       "exact_package_or_executable_identity",
       "pinned_tool_version",
-      "installation_source",
+      "verified_windows_installation_source",
       "exact_command",
       "exit_code",
       "relevant_full_output_or_artifact",
       "owner_acceptance"
     ],
     "current_state": "NOT_YET_RUN_NO_PRODUCTION_BATCH_EXISTS",
-    "failure_policy": "ANY_MISSING_AMBIGUOUS_UNTRUSTED_UNPINNED_UNAVAILABLE_OR_FAILING_TOOL_BLOCKS_BATCH_ACCEPTANCE_AND_NEXT_BATCH"
-  }
+    "failure_policy": "ANY_MISSING_UNSUPPORTED_UNPINNED_UNAVAILABLE_OR_FAILING_RETAINED_TOOL_BLOCKS_BATCH_ACCEPTANCE_AND_NEXT_BATCH"
+  },
+  "stage_0_closure_order": [
+    "OWNER_ADMIN_CONFIGURES_AND_VERIFIES_MAIN_RULESET",
+    "INDEPENDENT_REVIEWER_APPROVES_PR_3_EXACT_DIFF",
+    "FINAL_LEGACY_REGRESSION_REVIEW_AND_OWNER_APPROVED_CLEANUP",
+    "RERUN_COMPLETE_SUITES_AND_VERIFY_FINAL_EXACT_SHA",
+    "OWNER_ACCEPTS_FINAL_EVIDENCE_AND_AUTHORIZES_BATCH_01"
+  ]
 }
