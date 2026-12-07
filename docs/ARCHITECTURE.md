@@ -1,0 +1,119 @@
+# MT5-INTELLIGENCE Architecture
+
+**Status:** Proposed normative architecture baseline  
+**Applies to:** All Python, MQL5, scripts, tests, configuration, and documentation in this repository  
+**Change policy:** No file, module, feature, or responsibility may be removed, merged, or relocated without explicit project-owner approval.
+
+## 1. Architectural objective
+
+The system is a modular, single-responsibility, contract-driven architecture with deliberately low coupling. Each module owns one bounded capability, performs that capability, publishes its result or status, and consumes other capabilities only through explicit public contracts.
+
+The goal is not zero communication. The goal is controlled communication without shared implementation ownership.
+
+## 2. Non-negotiable principles
+
+1. **Preserve capabilities:** a refactor must not silently remove, weaken, bypass, or replace an existing capability.
+2. **No unauthorized deletion or merging:** deleting, merging, renaming, or relocating a file/module requires explicit approval from the project owner. Apparent overlap is a reason to clarify boundaries, not to delete code.
+3. **Single responsibility:** each module has one primary responsibility and one accountable owner.
+4. **Single source of truth:** each business fact, state transition, and operation has one authoritative owner. Other modules may consume, project, cache, display, or report it, but must not independently redefine it.
+5. **Low coupling:** depend on stable contracts and narrow public interfaces, not another module's internal classes, data structures, or storage.
+6. **High cohesion:** code that changes for the same responsibility belongs together; unrelated responsibilities do not.
+7. **Explicit communication:** use typed request/response contracts for direct queries and versioned events for notifications or asynchronous facts.
+8. **Observable operation:** modules publish structured outcomes, health, correlation identifiers, and actionable errors without leaking secrets.
+9. **Independent verification:** each module has focused unit/contract tests; cross-module behavior is tested at integration boundaries.
+10. **Incremental delivery:** architecture does not authorize implementing all capabilities in one phase. The approved roadmap and phase gates remain authoritative.
+
+## 3. Module boundary model
+
+A module boundary consists of:
+- purpose and non-goals;
+- accountable owner;
+- public input contract;
+- public output contract;
+- events consumed and emitted;
+- state owned and state explicitly not owned;
+- permitted dependencies;
+- failure and recovery behavior;
+- security and observability obligations;
+- unit, contract, integration, and regression tests;
+- acceptance criteria and traceability to approved requirements/decisions.
+
+A module's public API is the only supported code-level entry point. Internal implementation details are private even if Python technically allows importing them.
+
+## 4. Responsibility versus collaboration
+
+Two modules may participate in the same end-to-end feature without overlapping ownership.
+
+Examples:
+- `mt5.graphical_objects` owns the lifecycle and execution of native MT5 chart objects. `chart` owns mapping analytical/display intent to presentation layers and stable display identifiers. The chart layer requests object operations through a narrow adapter/contract; it does not reimplement MT5 object operations.
+- `mt5.chart_tools` owns native chart configuration, templates, profiles, and chart properties. `chart` owns analytical presentation composition. Neither becomes the other's owner.
+- `mt5.indicators` owns invocation and lifecycle of MT5 indicator handles and native indicator values. `analysis.common` owns terminal-independent analytical calculations. Shared mathematical definitions must be specified once in a suitable contract/specification and implementations must have conformance tests; neither package may secretly call the other's internals.
+- `core.events` owns the canonical event envelope and common event metadata. `mt5.terminal.terminal_events` owns translation of terminal-specific observations into canonical events. It does not define a competing global event envelope.
+- `signals.lifecycle` owns signal state transitions. `storage.checkpoints` owns durable checkpoint persistence and recovery mechanics. Storage persists lifecycle snapshots; it does not decide signal transitions.
+- `monitoring.alerting` owns alert policy and alert state. `telegram.notifier` owns delivery through Telegram. Monitoring requests delivery through a notification contract; Telegram does not decide whether a system condition is an alert.
+- `mt5.market_data.timeframes` owns MT5 data retrieval timeframe identifiers/mapping. `mt5.chart_tools.timeframes` owns chart UI timeframe operations. Both use a shared canonical timeframe contract where needed; they do not duplicate conversion policy.
+
+## 5. Communication model
+
+### 5.1 Request/response
+Use a narrow, typed public interface when a caller needs a result before proceeding. The caller depends on a protocol/contract, not the concrete implementation. The provider owns validation and semantics of its response.
+
+### 5.2 Events
+Use events to announce a fact that has occurred or a state change. Events are immutable messages with a versioned schema. The producer owns the meaning and correctness of the fact; the bus transports it; consumers decide their own reaction.
+
+### 5.3 Bus and dispatcher
+- `core.events`: canonical event envelope, metadata, and compatibility rules.
+- `core.bus`: transport/subscription mechanics only.
+- `core.dispatcher`: routing and handler invocation only.
+- None of these components may contain market, signal, chart, storage, or Telegram business rules.
+- A module must not bypass the bus/contract boundary by importing another module's private event handler.
+
+### 5.4 Reporting
+Every module reports operation outcomes through a common result/status contract and emits relevant lifecycle events. Reporting is not permission to mutate another module's state.
+
+## 6. State ownership
+
+Each stateful concept has one owner:
+- MT5 connection state: `mt5.connection`.
+- terminal facts/state projection: `mt5.terminal`.
+- broker symbol metadata and discovery: `mt5.symbol_metadata`.
+- normalized market-data validity and retrieval results: `mt5.market_data`.
+- analysis findings and evidence provenance: `analysis` submodules and `analysis.evidence` within their bounded responsibilities.
+- signal decision and lifecycle: `signals`.
+- native MT5 chart-object state: `mt5.graphical_objects`.
+- presentation layer composition: `chart`.
+- Telegram delivery/outbox state: `telegram`.
+- durable storage mechanics, schema, migrations, integrity and checkpoints: `storage`.
+- operational health and metrics: `monitoring`.
+
+Persistence does not transfer domain ownership to storage. Storage is the durable mechanism; the owning domain defines the meaning and valid transitions of its data.
+
+## 7. Composition and runtime orchestration
+
+Entry points (`scripts/run_live.py` and `scripts/run_backtest.py`) are composition roots: they assemble implementations, configuration, adapters, and runtime lifecycle. They may wire modules together but must not become alternative owners of domain logic.
+
+If orchestration grows beyond a small composition responsibility, propose a dedicated orchestration module through an architecture decision before adding it. Do not hide orchestration in unrelated modules.
+
+## 8. MQL5/Python boundary
+
+- `mql5/Include` contains reusable MQL5-side protocol/library declarations and helpers.
+- `mql5/Experts/MT5IntelligenceBridge.mq5` is the Expert Advisor entry point.
+- `mql5/Experts/Modules` contains bounded EA-side bridge adapters/event producers.
+- `mt5/terminal_bridge` owns Python-side bridge transport, reception, and command adapters.
+- `docs/BRIDGE_PROTOCOL.md` is the authoritative wire-protocol specification.
+- Python and MQL5 implementations must conform to the same versioned message schemas and compatibility rules. Neither side may invent private incompatible fields.
+
+## 9. Architecture change control
+
+Before adding or changing a module boundary:
+1. identify the requirement or approved decision;
+2. state why the existing owner cannot safely own the responsibility;
+3. define the proposed single responsibility and non-goals;
+4. map inputs, outputs, events, state, and dependencies;
+5. assess existing consumers and feature preservation;
+6. update the responsibility matrix and dependency rules;
+7. add/update contract and regression tests;
+8. document migration and compatibility behavior;
+9. obtain required approval before destructive or structural changes.
+
+A directory tree is a plan, not proof that code exists or is complete. A module is accepted only when implementation, contracts, tests, evidence, and phase authorization are verified.
