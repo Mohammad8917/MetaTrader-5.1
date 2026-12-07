@@ -24,6 +24,8 @@ The protocol is transport-independent at this revision. A separate owner-approve
 
 ## 3. Message envelope
 
+Every message is a UTF-8 JSON object conforming to the normative machine-readable envelope schema at `schemas/bridge/envelope.schema.json`. Payload-specific schemas are versioned separately by command family. The schema is normative; the table below explains the meaning of each field.
+
 Every message is a UTF-8 JSON object with these required top-level fields:
 
 | Field | Type | Meaning |
