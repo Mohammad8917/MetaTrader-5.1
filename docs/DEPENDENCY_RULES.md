@@ -190,6 +190,14 @@ A module is not implementation-complete because its directory or file exists. Ac
 - The composition root injects concrete adapters into `mt5.chart_context` and `mt5.graphical_objects`, then wires `mt5.chart_context -> analysis -> signals/chart`. No module may import a future concrete adapter to bypass dependency injection.
 - Network access is prohibited for live market-price acquisition and analysis. Any exception requires an explicit owner-approved ADR and a source-provenance test.
 
+### 12.2 Open decision — chart drawing port ownership
+
+The current architecture assigns native-object lifecycle and the terminal adapter boundary to `mt5.graphical_objects`, while this section also describes `chart` as consuming a public drawing port. The executable dependency checker currently prohibits a direct `chart -> mt5` import. These statements do not yet identify one canonical owner for the consumer-facing drawing port.
+
+Before the first production batch implementing chart drawing or graphical-object integration, an owner-approved architecture decision must choose and document one coherent arrangement (for example, a consumer-owned port with an injected MT5 adapter, a neutral shared contract, or a versioned message/event boundary). The decision must specify the single public contract owner, allowed import direction, adapter implementation relationship, lifecycle/error semantics and corresponding static plus integration tests.
+
+Until that decision is approved, do not add a direct `chart -> mt5` dependency, duplicate competing port definitions, or treat a mock as proof of native MT5 drawing behavior. This is an explicit pre-implementation blocker for the affected batches, not permission to change the current dependency graph implicitly.
+
 ### 12.1 Required automated boundary checks
 
 CI must reject imports from `analysis` to `mt5`/network/chart/signals; from `chart` to analysis implementation internals or MT5 private internals; from `signals` to MT5 adapters; and from `mt5` adapters into analysis. Runtime tests must also prove object ownership, idempotent redraw, and preservation of user-created objects.
