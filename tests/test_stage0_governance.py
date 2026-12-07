@@ -1,0 +1,87 @@
+"""Executable checks for the Stage 0 engineering baseline."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_project_targets_exact_python_patch() -> None:
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    assert project["project"]["requires-python"] == "==3.13.17"
+    assert project["project"]["version"] == "0.1.0"
+
+
+def test_status_register_blocks_production_batches() -> None:
+    status = json.loads(
+        (ROOT / "docs/IMPLEMENTATION_STATUS.json").read_text(encoding="utf-8")
+    )
+    assert status["stage"] == "STAGE_0_ENGINEERING_FOUNDATION"
+    assert status["accepted_batches"] == []
+    assert status["active_production_batch"] is None
+    assert status["production_implementation_started"] is False
+
+
+def test_bridge_contract_distinguishes_all_identifiers() -> None:
+    text = (ROOT / "docs/BRIDGE_PROTOCOL.md").read_text(encoding="utf-8")
+    for field in (
+        "message_id", "request_id", "correlation_id", "session_id", "batch_id",
+        "sequence", "protocol_version", "schema_version",
+    ):
+        assert field in text
+    assert "transport ADR" in text
+    assert "No exactly-once claim" in text
+
+
+def test_environment_template_has_no_live_credentials() -> None:
+    text = (ROOT / ".env.example").read_text(encoding="utf-8")
+    forbidden_values = ("your_token", "your_password", "123456", "ghp_")
+    assert not any(value in text.lower() for value in forbidden_values)
+    assert "TELEGRAM_BOT_TOKEN=" in text
+    assert "MT5_PASSWORD=" in text
+    ignore = (ROOT / ".gitignore").read_text(encoding="utf-8")
+    assert ".env" in ignore
+    assert "!.env.example" in ignore
+
+
+def test_manifest_and_repository_inventory_validator() -> None:
+    result = subprocess.run(
+        [sys.executable, "tools/validate_manifest.py"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_architecture_import_boundary_checker() -> None:
+    result = subprocess.run(
+        [sys.executable, "tools/check_architecture.py"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_stage0_support_files_are_present() -> None:
+    required = (
+        "pyproject.toml",
+        ".gitignore",
+        ".env.example",
+        ".github/workflows/ci.yml",
+        "docs/BRIDGE_PROTOCOL.md",
+        "docs/TEST_STRATEGY.md",
+        "docs/IMPLEMENTATION_STATUS.json",
+        "tools/check_architecture.py",
+        "tools/validate_manifest.py",
+    )
+    for relative in required:
+        assert (ROOT / relative).is_file(), relative
