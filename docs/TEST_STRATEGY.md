@@ -44,23 +44,20 @@ Each production file must have focused tests for normal, boundary, invalid, and 
 Test names must state the behavior under test. Avoid tests that only assert an object exists, a function returns a non-null value, or a mock was called without checking the contract result.
 
 
-### Mandatory Windows toolchain gate after every ten-file production batch
+### Mandatory Windows Python toolchain gate after every ten-file production batch
 
-After exactly ten production files in a full batch have been implemented, the batch MUST be validated on a real Windows environment before it can be accepted or the next batch can begin. The required toolchain is the complete list below; no item may be silently skipped:
+After exactly ten production files in a full batch have been implemented, the batch MUST be validated on a real Windows environment before it can be accepted or the next batch can begin. The required Python-specific toolchain is exactly:
 
-- `python-checkup`
-- `polyscan`
-- `omen`
-- `mehen`
-- `harrow-code`
-- `pyscn`
-- `neuroverse`
-- `fallow`
-- `Ruff`
+- `python-checkup` — Python project health checks (Ruff, mypy, Bandit, Radon, Vulture and deptry).
+- `harrow-code` — Python-only static analysis; invoke its documented `harrow` command.
+- `pyscn` — structural static analysis of Python source.
+- `Ruff` — Python linting and formatting.
 
-For every tool, record its verified publisher/project URL, exact package or executable identity, pinned version, installation source, exact invocation, exit code, and complete relevant output. Tool names alone are not sufficient to identify a trusted package: do not install a similarly named package from an unverified source. If a tool's identity, supported Windows installation, invocation, or result cannot be independently established, mark the batch gate **BLOCKED** and stop. Ruff must be run on Windows as part of this gate even if it also runs in CI.
+The following previously proposed tools are explicitly excluded from this gate because they are not Python-specific or their identity/purpose was ambiguous for this project: `polyscan`, `omen`, `mehen`, `neuroverse`, and `fallow`. They must not be installed or invoked as part of this required gate.
 
-The evidence record for each batch must bind all nine results to the same batch number, Windows host/environment, CPython 3.13.17 environment, dependency lock, branch and exact commit SHA. A result from Linux, a different commit, a different batch, or an unpinned tool version does not satisfy this gate. All nine tools must complete successfully and the evidence must be reviewed and accepted by the owner before the next batch is authorized. A partial batch or the final nine-file remainder must follow an explicitly recorded owner-approved equivalent gate; it must never be treated as an automatic exception.
+For each retained tool, record its canonical project/publisher URL, exact package and executable identity, pinned version, verified Windows installation source, exact invocation, exit code, and complete relevant output. The current tool identity is sufficiently specific to retain it, but this does NOT mean its Windows execution has already been tested. If a retained tool's Windows support, install path, pinned version, invocation or result cannot be established, mark the batch gate **BLOCKED** and stop; do not silently skip it or substitute another package.
+
+The evidence record for each batch must bind all four results to the same batch number, Windows host/environment, CPython 3.13.17 environment, dependency lock, branch and exact commit SHA. A result from Linux, a different commit, a different batch, or an unpinned tool version does not satisfy this gate. All four tools must complete successfully and the evidence must be reviewed and accepted by the owner before the next batch is authorized. A partial batch or the final nine-file remainder must follow an explicitly recorded owner-approved equivalent gate; it must never be treated as an automatic exception.
 
 This requirement is additive to the unit, contract, integration, regression, architecture, security and CI checks above; it does not replace them. The Windows wheel install/import CI job is not a substitute for these per-batch tool runs.
 
