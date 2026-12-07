@@ -17,6 +17,7 @@ dev = [
   "pytest==8.3.5",
   "ruff==0.9.9",
   "mypy==1.14.1",
+  "jsonschema==4.25.1",
 ]
 mt5 = [
   "MetaTrader5==5.0.6231; sys_platform == 'win32'",
