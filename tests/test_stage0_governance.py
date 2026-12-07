@@ -286,7 +286,6 @@ def test_secret_scan_allowlist_is_exact_and_documented() -> None:
     assert "No detector rule is globally disabled" in policy
 
 
-
 def _finding(status: str = "OPEN") -> dict[str, object]:
     item: dict[str, object] = {
         "id": "TEST-001",
@@ -299,7 +298,18 @@ def _finding(status: str = "OPEN") -> dict[str, object]:
     if status == "CLOSED":
         item["resolution"] = {
             "commit": "a" * 40,
-            "tests": ["pytest tests/test_stage0_governance.py"],
+            "tests": [
+                {
+                    "command": "pytest tests/test_stage0_governance.py",
+                    "result": "PASS",
+                    "executed": True,
+                    "collected": 8,
+                    "skipped": 0,
+                    "xfailed": 0,
+                    "xpassed": 0,
+                    "flaky": 0,
+                }
+            ],
             "independent_verification": {
                 "verifier": "independent-reviewer",
                 "commit": "a" * 40,
@@ -396,3 +406,26 @@ def test_zero_carryover_allows_eligible_only_with_complete_evidence() -> None:
     )
     assert state == "ELIGIBLE"
     assert reasons == []
+
+
+
+def test_zero_carryover_rejects_skipped_or_vacuous_test_evidence() -> None:
+    from tools.governance import validate_finding_registry
+
+    finding = _finding("CLOSED")
+    resolution = finding["resolution"]
+    assert isinstance(resolution, dict)
+    test_evidence = resolution["tests"]
+    assert isinstance(test_evidence, list)
+    test_evidence[0]["skipped"] = 1
+    test_evidence[0]["collected"] = 0
+    errors = validate_finding_registry([finding])
+    assert any("skipped must be zero" in error for error in errors)
+    assert any("collected test count must be positive" in error for error in errors)
+
+
+def test_zero_carryover_rejects_duplicate_finding_ids() -> None:
+    from tools.governance import validate_finding_registry
+
+    errors = validate_finding_registry([_finding(), _finding()])
+    assert any("duplicate id TEST-001" in error for error in errors)

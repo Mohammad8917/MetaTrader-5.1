@@ -38,10 +38,23 @@ def validate_finding_registry(findings: Sequence[Mapping[str, Any]]) -> list[str
             if not isinstance(commit, str) or not _SHA.fullmatch(commit):
                 errors.append(f"{prefix}: invalid resolving commit SHA")
             tests = resolution.get("tests")
-            if not isinstance(tests, list) or not tests or any(
-                not isinstance(item, str) or not item.strip() for item in tests
-            ):
-                errors.append(f"{prefix}: CLOSED requires named passing test evidence")
+            if not isinstance(tests, list) or not tests:
+                errors.append(f"{prefix}: CLOSED requires test execution evidence")
+            else:
+                for test_index, test in enumerate(tests):
+                    test_prefix = f"{prefix}: tests[{test_index}]"
+                    if not isinstance(test, Mapping):
+                        errors.append(f"{test_prefix}: evidence must be an object")
+                        continue
+                    if not test.get("command"):
+                        errors.append(f"{test_prefix}: missing command")
+                    if test.get("result") != "PASS" or test.get("executed") is not True:
+                        errors.append(f"{test_prefix}: test must execute and PASS")
+                    if not isinstance(test.get("collected"), int) or test["collected"] < 1:
+                        errors.append(f"{test_prefix}: collected test count must be positive")
+                    for counter in ("skipped", "xfailed", "xpassed", "flaky"):
+                        if test.get(counter) != 0:
+                            errors.append(f"{test_prefix}: {counter} must be zero")
             verification = resolution.get("independent_verification")
             if not isinstance(verification, Mapping):
                 errors.append(f"{prefix}: CLOSED requires independent verification")
