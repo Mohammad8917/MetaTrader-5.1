@@ -98,5 +98,94 @@
     "ci_run_id": 47812716204,
     "ci_result": "SUCCESS",
     "pytest": "29 passed"
+  },
+  "per_batch_windows_tool_gate": {
+    "policy": "MANDATORY_AFTER_EACH_COMPLETED_TEN_FILE_PRODUCTION_BATCH",
+    "execution_environment": "REAL_WINDOWS_HOST",
+    "python_target": "3.13.17",
+    "required_tools": [
+      {
+        "name": "python-checkup",
+        "identity": "UNVERIFIED",
+        "version": "UNPINNED",
+        "windows_execution": "NOT_RUN",
+        "result": "BLOCKED_PENDING_VERIFICATION"
+      },
+      {
+        "name": "polyscan",
+        "identity": "UNVERIFIED",
+        "version": "UNPINNED",
+        "windows_execution": "NOT_RUN",
+        "result": "BLOCKED_PENDING_VERIFICATION"
+      },
+      {
+        "name": "omen",
+        "identity": "UNVERIFIED",
+        "version": "UNPINNED",
+        "windows_execution": "NOT_RUN",
+        "result": "BLOCKED_PENDING_VERIFICATION"
+      },
+      {
+        "name": "mehen",
+        "identity": "UNVERIFIED",
+        "version": "UNPINNED",
+        "windows_execution": "NOT_RUN",
+        "result": "BLOCKED_PENDING_VERIFICATION"
+      },
+      {
+        "name": "harrow-code",
+        "identity": "UNVERIFIED",
+        "version": "UNPINNED",
+        "windows_execution": "NOT_RUN",
+        "result": "BLOCKED_PENDING_VERIFICATION"
+      },
+      {
+        "name": "pyscn",
+        "identity": "UNVERIFIED",
+        "version": "UNPINNED",
+        "windows_execution": "NOT_RUN",
+        "result": "BLOCKED_PENDING_VERIFICATION"
+      },
+      {
+        "name": "neuroverse",
+        "identity": "UNVERIFIED",
+        "version": "UNPINNED",
+        "windows_execution": "NOT_RUN",
+        "result": "BLOCKED_PENDING_VERIFICATION"
+      },
+      {
+        "name": "fallow",
+        "identity": "UNVERIFIED",
+        "version": "UNPINNED",
+        "windows_execution": "NOT_RUN",
+        "result": "BLOCKED_PENDING_VERIFICATION"
+      },
+      {
+        "name": "Ruff",
+        "identity": "UNVERIFIED",
+        "version": "UNPINNED",
+        "windows_execution": "NOT_RUN",
+        "result": "BLOCKED_PENDING_VERIFICATION"
+      }
+    ],
+    "acceptance_rule": "ALL_NINE_TOOLS_MUST_PASS_ON_THE_SAME_BATCH_SHA_AND_OWNER_MUST_ACCEPT_THE_COMPLETE_EVIDENCE_BEFORE_THE_NEXT_BATCH",
+    "evidence_required": [
+      "batch_number",
+      "branch",
+      "exact_commit_sha",
+      "windows_host_and_os_version",
+      "python_version",
+      "dependency_lock_or_environment_fingerprint",
+      "tool_publisher_and_project_url",
+      "exact_package_or_executable_identity",
+      "pinned_tool_version",
+      "installation_source",
+      "exact_command",
+      "exit_code",
+      "relevant_full_output_or_artifact",
+      "owner_acceptance"
+    ],
+    "current_state": "NOT_YET_RUN_NO_PRODUCTION_BATCH_EXISTS",
+    "failure_policy": "ANY_MISSING_AMBIGUOUS_UNTRUSTED_UNPINNED_UNAVAILABLE_OR_FAILING_TOOL_BLOCKS_BATCH_ACCEPTANCE_AND_NEXT_BATCH"
   }
 }
