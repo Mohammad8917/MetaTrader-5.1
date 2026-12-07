@@ -340,7 +340,7 @@ These are not production-count files. They must be added to the tree and verifie
 - `.python-version` — exact interpreter patch shared by local tooling and CI.
 - `pyproject.toml` — Python `==3.13.17` target, dependency groups, lint/type/test settings; pin the MetaTrader5 wheel only after Windows install/import evidence.
 - `.gitignore`, `.env.example`, `.github/workflows/ci.yml`.
-- `docs/BRIDGE_PROTOCOL.md`, `schemas/bridge/envelope.schema.json`, `docs/TEST_STRATEGY.md`, and machine-readable `docs/IMPLEMENTATION_STATUS.json`.
+- `docs/BRIDGE_PROTOCOL.md`, the Bridge envelope and command-payload schemas under `schemas/bridge/`, `docs/TEST_STRATEGY.md`, and machine-readable `docs/IMPLEMENTATION_STATUS.json`.
 - `tools/check_architecture.py` and `tools/validate_manifest.py` as executable repository gates; `tests/test_bridge_schema.py` provides envelope conformance coverage.
 - Test roots, contract/core/connection tests, file-header validation, dependency-boundary checks, and secret scanning.
 - Chart-context contract tests: active chart identity, symbol/timeframe changes, visible range, stale/incomplete snapshots, and chart event ordering.

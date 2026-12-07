@@ -72,7 +72,8 @@
     },
     "sequence": {
       "type": "integer",
-      "minimum": 0
+      "minimum": 0,
+      "maximum": 9007199254740991
     },
     "sent_at_utc": {
       "type": "string",
@@ -123,7 +124,8 @@
       ]
     },
     "payload": {
-      "type": "object"
+      "type": "object",
+      "maxProperties": 64
     },
     "error": {
       "oneOf": [
@@ -169,7 +171,18 @@
               "type": "object",
               "maxProperties": 16,
               "propertyNames": {
-                "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                "enum": [
+                  "component",
+                  "operation",
+                  "field",
+                  "reason",
+                  "retry_after_ms",
+                  "sequence",
+                  "terminal_instance_id",
+                  "chart_id",
+                  "timeframe",
+                  "symbol"
+                ]
               },
               "additionalProperties": {
                 "oneOf": [
@@ -178,7 +191,9 @@
                     "maxLength": 256
                   },
                   {
-                    "type": "number"
+                    "type": "number",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
                   },
                   {
                     "type": "boolean"

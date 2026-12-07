@@ -52,6 +52,7 @@ def test_valid_envelope_conforms(validator: Draft202012Validator) -> None:
         ("sequence", -1),
         ("sent_at_utc", "2026-12-07T10:00:00+01:00"),
         ("status", "UNKNOWN"),
+        ("sequence", 9007199254740992),
     ],
 )
 def test_invalid_envelope_values_are_rejected(
@@ -112,3 +113,62 @@ def test_standard_error_object_is_accepted(
         },
     }
     assert list(validator.iter_errors(message)) == []
+
+
+def test_error_details_reject_unapproved_keys() -> None:
+    schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+    validator = Draft202012Validator(schema)
+    message = {
+        **VALID_ENVELOPE,
+        "message_type": "ERROR",
+        "status": "FAILED",
+        "error": {
+            "code": "INTERNAL_ERROR",
+            "category": "INTERNAL",
+            "message": "A sanitized failure occurred.",
+            "retryable": False,
+            "details": {"password": "must-not-cross-boundary"},
+        },
+    }
+    assert list(validator.iter_errors(message))
+
+
+def test_command_payload_effect_and_idempotency_contract() -> None:
+    schema_path = ROOT / "schemas/bridge/command_payload.schema.json"
+    validator = Draft202012Validator(json.loads(schema_path.read_text(encoding="utf-8")))
+    read_only = {
+        "operation": "chart.snapshot",
+        "payload_schema_version": "1.0",
+        "timeout_ms": 5000,
+        "effect": "READ_ONLY",
+        "idempotency_key": None,
+        "arguments": {"chart_id": "123"},
+    }
+    mutating = {
+        "operation": "chart.object.update",
+        "payload_schema_version": "1.0",
+        "timeout_ms": 5000,
+        "effect": "STATE_MUTATING",
+        "idempotency_key": "123e4567-e89b-42d3-a456-426614174003",
+        "arguments": {"object_id": "app:v1:trend:abc"},
+    }
+    assert list(validator.iter_errors(read_only)) == []
+    assert list(validator.iter_errors(mutating)) == []
+    assert list(validator.iter_errors({**read_only, "idempotency_key": mutating["idempotency_key"]}))
+    assert list(validator.iter_errors({**mutating, "idempotency_key": None}))
+
+
+def test_command_payload_rejects_bad_timeout_and_unknown_fields() -> None:
+    schema_path = ROOT / "schemas/bridge/command_payload.schema.json"
+    validator = Draft202012Validator(json.loads(schema_path.read_text(encoding="utf-8")))
+    valid = {
+        "operation": "chart.snapshot",
+        "payload_schema_version": "1.0",
+        "timeout_ms": 5000,
+        "effect": "READ_ONLY",
+        "idempotency_key": None,
+        "arguments": {},
+    }
+    assert list(validator.iter_errors({**valid, "timeout_ms": 0}))
+    assert list(validator.iter_errors({**valid, "timeout_ms": 600001}))
+    assert list(validator.iter_errors({**valid, "unreviewed": True}))

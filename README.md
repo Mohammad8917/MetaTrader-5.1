@@ -67,6 +67,7 @@ MetaTrader-5.1/
 │
 ├── schemas/
 │   └── bridge/
+│       ├── command_payload.schema.json
 │       └── envelope.schema.json
 │
 ├── scripts/

@@ -24,7 +24,7 @@ The protocol is transport-independent at this revision. A separate owner-approve
 
 ## 3. Message envelope
 
-Every message is a UTF-8 JSON object conforming to the normative machine-readable envelope schema at `schemas/bridge/envelope.schema.json`. Payload-specific schemas are versioned separately by command family. The schema is normative; the table below explains the meaning of each field.
+Every message is a UTF-8 JSON object conforming to the normative machine-readable envelope schema at `schemas/bridge/envelope.schema.json`. The common `COMMAND` payload conforms to `schemas/bridge/command_payload.schema.json`; each operation must additionally define its own versioned `arguments` and result schema before implementation. The schema is normative; the table below explains the meaning of each field.
 
 Every message is a UTF-8 JSON object with these required top-level fields:
 
@@ -52,17 +52,18 @@ The identifiers are deliberately distinct:
 - `session_id`: identity of one established connection session.
 - `batch_id`: identity of an explicitly grouped operation set.
 
-A receiver must reject malformed UUIDs, duplicate message IDs within its replay window, invalid sequence values, missing required fields, invalid enum values, and payloads that violate their schema.
+A receiver must reject malformed UUIDs, duplicate message IDs within its replay window, invalid sequence values, missing required fields, invalid enum values, and payloads that violate their schema. Sequence numbering starts at 1 independently in each direction for each newly negotiated session; reconnecting creates a new sequence space.
 
 ## 4. Handshake and session lifecycle
 
 1. Python and MQL5 exchange `HELLO` / `HELLO_ACK` before application commands.
-2. Handshake advertises protocol versions, supported schema versions, endpoint role, terminal instance identity, capabilities, and maximum payload size.
-3. The session becomes ACTIVE only after a mutually compatible version is selected.
-4. A terminal restart, transport reconnect, protocol reset, or endpoint identity change creates a new `session_id`.
-5. Requests from an old session are never silently replayed into a new session.
-6. On disconnect, outstanding requests become `UNAVAILABLE` unless their operation-specific idempotency/reconciliation policy proves safe recovery.
-7. `GOODBYE` is best-effort; correctness must not depend on receiving it.
+2. The initiator proposes a fresh UUID as the provisional `session_id` in `HELLO`; `HELLO_ACK` must echo it. The session is not ACTIVE merely because this identifier exists.
+3. Handshake advertises protocol versions, supported schema versions, endpoint role, stable terminal instance identity, capabilities, and maximum payload size.
+4. The session becomes ACTIVE only after a mutually compatible version is selected and the peer identity is authenticated.
+5. A terminal restart, transport reconnect, protocol reset, or endpoint identity change creates a new `session_id`.
+6. Requests from an old session are never silently replayed into a new session.
+7. On disconnect, outstanding requests become `UNAVAILABLE` unless their operation-specific idempotency/reconciliation policy proves safe recovery.
+8. `GOODBYE` is best-effort; correctness must not depend on receiving it.
 
 Session states: `DISCONNECTED` -> `CONNECTING` -> `NEGOTIATING` -> `ACTIVE` -> `DEGRADED` or `CLOSING` -> `DISCONNECTED`.
 
@@ -75,7 +76,7 @@ Session states: `DISCONNECTED` -> `CONNECTING` -> `NEGOTIATING` -> `ACTIVE` -> `
 - `CANCEL` requests cancellation. It does not guarantee cancellation if the operation has crossed a non-cancellable native boundary.
 - `HEARTBEAT` carries liveness and sequence information only; it is not proof that MT5 data is fresh.
 
-Commands must declare an operation name, payload schema version, deadline/timeout budget, and idempotency classification. No command in this protocol may place, modify, or close a trade. Native chart commands are presentation operations only.
+Every `COMMAND` payload must conform to `schemas/bridge/command_payload.schema.json`: it declares an allowlisted operation, payload schema version, bounded `timeout_ms`, effect (`READ_ONLY` or `STATE_MUTATING`), idempotency key and arguments. Read-only commands must set `idempotency_key` to null; state-mutating commands must provide a UUID key. The operation-specific schema validates `arguments` before dispatch. `COMMAND_RESULT` must repeat the operation, payload schema version, `request_id` and `correlation_id` of its initiating command; its operation-specific result schema is mandatory before that operation is implemented. No command in this protocol may place, modify, or close a trade. State-mutating operations are limited to explicitly authorized terminal/chart presentation capabilities.
 
 ## 6. Standard error object
 
@@ -91,9 +92,22 @@ Commands must declare an operation name, payload schema version, deadline/timeou
 }
 ```
 
-Required fields: `code`, `category`, `message`, `retryable`. Details are allowlisted, bounded, and sanitized. Raw exceptions, stack traces, passwords, account identifiers, tokens, local paths, and arbitrary terminal objects must not cross the bridge.
+Required fields: `code`, `category`, `message`, `retryable`. `details` keys are restricted by the envelope schema to an explicit allowlist; values are bounded scalar diagnostics only. Raw exceptions, stack traces, passwords, account identifiers, tokens, local paths, and arbitrary terminal objects must not cross the bridge.
 
 Stable categories: `VALIDATION`, `UNAVAILABLE`, `STALE`, `TIMEOUT`, `CANCELLED`, `CONFLICT`, `UNSUPPORTED`, `SECURITY`, `INTERNAL`.
+
+Status semantics are normative:
+
+| Status | Meaning |
+|---|---|
+| `OK` | Operation completed successfully; result is complete |
+| `ACCEPTED` | Request was validated and accepted, but is not yet complete |
+| `REJECTED` | Request was not executed because validation, authorization, capability or version checks failed |
+| `FAILED` | Execution was attempted but did not complete successfully; a standard error object is required |
+| `PARTIAL` | A valid partial result exists; payload must explicitly identify incompleteness and continuation/recovery semantics |
+| `CANCELLED` | Cancellation was confirmed; a cancellation request alone is not this status |
+| `UNAVAILABLE` | Required endpoint/dependency is unavailable; retryability is stated in the error object |
+| `STALE` | Referenced chart/market snapshot or session context is no longer current enough for the operation |
 
 ## 7. Time, market context and data provenance
 
@@ -106,10 +120,10 @@ Stable categories: `VALIDATION`, `UNAVAILABLE`, `STALE`, `TIMEOUT`, `CANCELLED`,
 
 ## 8. Idempotency, replay and ordering
 
-- Every side-effecting command must include an `idempotency_key` scoped to the terminal instance and operation.
+- Every `STATE_MUTATING` command must include a UUID `idempotency_key` scoped to the terminal instance and operation; read-only commands must not supply one.
 - The receiver stores/reports the outcome for the documented replay window. Repeating the same key and identical payload returns the prior outcome; same key with a different payload is rejected as `IDEMPOTENCY_CONFLICT`.
 - Read-only queries may be retried only within their deadline and session policy.
-- Sequence numbers are monotonic per sender direction and session. They do not imply global ordering across both directions.
+- Sequence numbers start at 1 and are monotonic per sender direction and session. They do not imply global ordering across both directions.
 - Event delivery is at-least-once unless a transport ADR and implementation evidence establish stronger semantics. Consumers must tolerate duplicates.
 - No exactly-once claim is permitted.
 
