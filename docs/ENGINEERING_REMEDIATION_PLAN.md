@@ -59,3 +59,13 @@ The status register must record the latest independently verified checkpoint ava
 The recorded checkpoint SHA and the live verified candidate SHA may differ by design. This difference is acceptable only when the exact relationship is externally verifiable and explicitly documented. A later commit does not inherit an earlier commit's CI result: each subsequent candidate head remains UNVERIFIED until its own exact-head run completes successfully.
 
 This clarification concerns GOV-FIX-001 only. Ruleset configuration, main-branch protection, independent review, and final Stage 0 acceptance remain governed by GOV-FIX-003 and the Stage 0 acceptance gates; they are not additional exit conditions for GOV-FIX-001.
+
+**Status: RESOLVED (2026-12-07; GOV-FIX-001 exact-SHA evidence scope only).**
+
+- Verified PR #3 HEAD: `72f228e5b090c4d2b80d77452512aab54ce73916`.
+- Exact-head GitHub Actions run: [47880488758](https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47880488758); its `head_sha` equals the PR HEAD exactly.
+- All three required jobs succeeded: `Python 3.13.17 quality (Ubuntu)`, `MetaTrader5 CPython 3.13 Windows wheel`, `Secret scanning`.
+- The prior status-register checkpoint was `68563e71dfed7f6797c9b2f37038e71926ecbde1`; GitHub commit metadata confirms it is the direct parent of the verified candidate `72f228e5b090c4d2b80d77452512aab54ce73916`. This checkpoint/candidate relationship is externally verifiable and is documented in the PR #3 narrative.
+- The resolution commit records `72f228e5b090c4d2b80d77452512aab54ce73916` as `last_verified_commit`, its verified parent. The resolution commit itself is **not** certified by this record and remains pending its own exact-head CI; no pending-candidate field was added.
+
+This resolution closes GOV-FIX-001 only. It does not close or alter GOV-FIX-002, ARCH-FIX-001, BUILD-FIX-001, or GOV-FIX-003, and it does not authorize Batch 01 or PR merge.
