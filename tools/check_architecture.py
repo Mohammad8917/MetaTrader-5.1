@@ -34,17 +34,21 @@ ALLOWED = {
     "backtesting": {"core", "analysis", "signals", "backtesting"},
     "scripts": PYTHON_ROOTS,
 }
-ANALYSIS_FORBIDDEN_IMPORTS = {
-    "MetaTrader5",
-    "socket",
-    "requests",
-    "httpx",
-    "aiohttp",
-    "urllib",
-    "sqlite3",
-    "sqlalchemy",
-    "psycopg",
-    "pymysql",
+FORBIDDEN_EXTERNAL_IMPORTS = {
+    "analysis": {
+        "MetaTrader5",
+        "socket",
+        "requests",
+        "httpx",
+        "aiohttp",
+        "urllib",
+        "sqlite3",
+        "sqlalchemy",
+        "psycopg",
+        "pymysql",
+    },
+    "signals": {"MetaTrader5"},
+    "chart": {"MetaTrader5"},
 }
 
 
@@ -197,7 +201,8 @@ def find_cycles(graph: dict[str, set[str]]) -> list[list[str]]:
 def forbidden_external_imports(
     owner: str, tree: ast.AST, dynamic_targets: set[str]
 ) -> list[str]:
-    if owner != "analysis":
+    forbidden_roots = FORBIDDEN_EXTERNAL_IMPORTS.get(owner, set())
+    if not forbidden_roots:
         return []
 
     imported: set[str] = set()
@@ -208,7 +213,7 @@ def forbidden_external_imports(
             imported.add(node.module.split(".", 1)[0])
     imported.update(target.split(".", 1)[0] for target in dynamic_targets)
 
-    return sorted(imported & ANALYSIS_FORBIDDEN_IMPORTS)
+    return sorted(imported & forbidden_roots)
 
 
 def check_python_architecture(files: list[Path]) -> list[str]:
@@ -247,11 +252,6 @@ def check_python_architecture(files: list[Path]) -> list[str]:
                 errors.append(
                     f"{relative}: forbidden dependency {imported!r} "
                     f"({owner} may import only {sorted(ALLOWED[owner])})"
-                )
-            if owner == "analysis" and imported_root in ANALYSIS_FORBIDDEN_IMPORTS:
-                errors.append(
-                    f"{relative}: analysis must remain terminal/network/persistence "
-                    f"independent: {imported}"
                 )
             parts = imported.split(".")
             if imported_root != owner and any(
