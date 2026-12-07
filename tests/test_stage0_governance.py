@@ -144,7 +144,7 @@ def test_all_tracked_production_files_have_required_metadata() -> None:
         "Tests:",
     )
     for path in tracked:
-        header = "\\n".join(path.read_text(encoding="utf-8").splitlines()[:80])
+        header = chr(10).join(path.read_text(encoding="utf-8").splitlines()[:80])
         for field in required_fields:
             assert field in header, f"{path} missing header field {field}"
         if path.suffix == ".py":
