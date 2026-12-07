@@ -29,10 +29,25 @@
     "Final legacy regression review and cleanup are blocked until the main ruleset and independent PR #3 review are verified. No legacy branch/test/artifact cleanup is authorized before then.",
     "Bridge transport ADR and Windows proof of concept are required before the concrete bridge batch.",
     "A real MT5 terminal is not available in generic CI; native chart behavior requires separate Windows terminal evidence.",
-    "The legacy governance branch has two unique documentation commits and is 28 commits behind main; preserve it until final owner review and cleanup disposition."
+    "The legacy governance branch has two unique documentation commits and is 28 commits behind main; preserve it until final owner review and cleanup disposition.",
+    "Chart drawing port ownership is unresolved; an owner-approved architecture decision and matching dependency/contract tests are required before the chart drawing or graphical-object production batch."
   ],
-  "last_verified_commit": "4d619e3f9204de3593dfb174cae363f99429b718",
+  "last_verified_commit": "658a3f202742880fc3ad77c20cb1983d9ba97ede",
   "evidence": [
+    {
+      "gate": "pr_ci_on_exact_candidate_sha",
+      "result": "SUCCESS",
+      "subject_sha": "658a3f202742880fc3ad77c20cb1983d9ba97ede",
+      "pull_request": 3,
+      "run_id": 47821262401,
+      "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47821262401",
+      "jobs": [
+        "Python 3.13.17 quality (Ubuntu)",
+        "MetaTrader5 CPython 3.13 Windows wheel",
+        "Secret scanning"
+      ],
+      "pytest": "34 passed"
+    },
     {
       "gate": "pr_ci_on_exact_candidate_sha",
       "result": "SUCCESS",
@@ -138,10 +153,10 @@
   ],
   "review_candidate": {
     "branch": "engineering/stage0-review-candidate-20261207",
-    "commit": "4d619e3f9204de3593dfb174cae363f99429b718",
+    "commit": "658a3f202742880fc3ad77c20cb1983d9ba97ede",
     "pull_request": 3,
     "draft": true,
-    "ci_run_id": 47820556125,
+    "ci_run_id": 47821262401,
     "ci_result": "SUCCESS",
     "pytest": "34 passed"
   },
@@ -245,10 +260,24 @@
     "OWNER_ACCEPTS_FINAL_EVIDENCE_AND_AUTHORIZES_BATCH_01"
   ],
   "latest_exact_head_ci": {
-    "subject_sha": "4d619e3f9204de3593dfb174cae363f99429b718",
-    "run_id": 47820556125,
-    "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47820556125",
+    "subject_sha": "658a3f202742880fc3ad77c20cb1983d9ba97ede",
+    "run_id": 47821262401,
+    "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47821262401",
     "result": "SUCCESS",
     "pytest": "34 passed"
-  }
+  },
+  "open_architecture_decisions": [
+    {
+      "topic": "chart_drawing_port_ownership",
+      "status": "OPEN_OWNER_DECISION_REQUIRED_BEFORE_CHART_DRAWING_OR_GRAPHICAL_OBJECT_BATCH",
+      "conflict": "mt5.graphical_objects owns native-object adapter lifecycle while chart is described as consuming a public drawing port; the static dependency checker currently prohibits chart importing mt5.",
+      "required_resolution": [
+        "Select one canonical consumer-facing port owner and exact dependency direction.",
+        "Define adapter implementation/injection relationship and lifecycle/error semantics.",
+        "Update architecture, dependency matrix, executable allowlist and tests consistently.",
+        "Add contract and integration tests; real Windows MT5 terminal evidence remains separately required."
+      ],
+      "current_rule": "Do not add a direct chart-to-mt5 import or duplicate port definitions before the decision is approved."
+    }
+  ]
 }
