@@ -7,7 +7,7 @@
 
 ## 1. Authoritative live source
 
-The selected chart in the connected MetaTrader 5 terminal is the authoritative live analysis context. The system may use price, bars, ticks, symbol metadata, timeframe and chart-visible context supplied by that terminal and the chart-context adapter.
+The selected chart in the connected MetaTrader 5 terminal is the primary visual context. The system may use its price, bars, ticks, symbol metadata, timeframe and chart-visible context. For multi-timeframe analysis, it may request additional bars/ticks only from the same connected MT5 terminal, retaining a separate symbol/timeframe/source identity for every context.
 
 ## 2. Prohibited live market-data sources
 
@@ -15,7 +15,7 @@ Live technical analysis must not obtain or merge market prices from external web
 
 ## 3. Chart identity and context
 
-Every analysis snapshot must identify chart ID, symbol, timeframe, source terminal/session, bar/tick time range, capture time, completeness and whether the current bar is provisional. A symbol or timeframe change invalidates incompatible cached context and triggers a new snapshot.
+Every analysis snapshot must identify chart ID (where applicable), symbol, timeframe, source terminal/session, bar/tick time range, capture time, completeness and whether the current bar is provisional. The active chart is the drawing target; supplementary timeframes are read-only analysis contexts unless a separate chart is explicitly selected. A symbol or timeframe change invalidates incompatible cached context and triggers a new snapshot.
 
 ## 4. Separate capabilities
 
@@ -31,7 +31,7 @@ If chart context is missing, stale, incomplete or inconsistent, the analysis mus
 
 ## 7. Verification
 
-Tests must prove that live analysis consumes only the selected chart/terminal adapter, source changes are rejected, stale data is surfaced, and no network client is reachable from analysis or live market-data paths. Windows integration tests must validate behavior against an actual MT5 terminal.
+Tests must prove that live analysis consumes only the selected chart and same-terminal timeframe adapters, source changes are rejected, stale data is surfaced, and no network client is reachable from analysis or live market-data paths. Windows integration tests must validate behavior against an actual MT5 terminal.
 
 ## 8. Change control
 
