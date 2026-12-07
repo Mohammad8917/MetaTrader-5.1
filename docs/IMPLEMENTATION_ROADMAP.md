@@ -113,11 +113,13 @@ A batch must provide all of the following before PR approval:
 12. For MT5 runtime claims, separate Windows terminal evidence; mocks do not prove live terminal behavior.
 
 
-### Mandatory Windows toolchain acceptance gate — every completed batch
+### Mandatory Windows Python toolchain acceptance gate — every completed batch
 
-When the ten production files allocated to a full Batch are complete, the batch MUST undergo a separate Windows verification gate before acceptance. The complete required toolchain is: `python-checkup`, `polyscan`, `omen`, `mehen`, `harrow-code`, `pyscn`, `neuroverse`, `fallow`, and `Ruff`.
+When the ten production files allocated to a full Batch are complete, the batch MUST undergo a separate Windows verification gate before acceptance. The complete required toolchain is exactly: `python-checkup`, `harrow-code` (command: `harrow`), `pyscn`, and `Ruff`. These are retained because their documented purpose is Python project health/static analysis or Python linting/formatting.
 
-For each tool, the evidence package must identify the trusted publisher/project, exact executable/package, pinned version, verified Windows installation source, invocation, exit code and relevant output. A name-only package guess is prohibited. An unavailable, ambiguous, untrusted, unpinned or failing tool is a hard BLOCKER; do not skip it or proceed on the strength of Linux CI. Run all nine against the same batch SHA in the Windows CPython 3.13.17 environment, retain the logs/artifacts, and obtain explicit owner acceptance of the complete evidence package. Only then may that batch be marked accepted and the next Batch be started.
+The previously proposed `polyscan`, `omen`, `mehen`, `neuroverse`, and `fallow` are excluded: they are not Python-specific for this gate or their identity/purpose was ambiguous. Do not install or run them as required project tools.
+
+For each retained tool, record the canonical publisher/project, exact package/executable, pinned version, verified Windows installation source, invocation, exit code and relevant output. A name-only package guess is prohibited. Although the tool identities are now specified, Windows execution remains unproven until actually run. An unavailable, unsupported, unpinned or failing tool is a hard BLOCKER; do not skip it or proceed on the strength of Linux CI. Run all four against the same batch SHA in the Windows CPython 3.13.17 environment, retain logs/artifacts, and obtain explicit owner acceptance of the complete evidence package. Only then may that batch be marked accepted and the next Batch be started.
 
 Ruff is required in this Windows gate in addition to any existing CI lint/format jobs. The toolchain gate supplements, and does not replace, focused tests, contract/integration/regression tests, architecture/dependency checks, secret scanning, independent review or exact-HEAD CI. For the final nine-file remainder, record an owner-approved equivalent scope and evidence; do not silently waive the gate.
 
@@ -175,6 +177,19 @@ A chart rendering test with mocks is necessary but insufficient for native MT5 a
 ## 12. Bridge transport prerequisite
 
 The logical message contract is defined in `docs/BRIDGE_PROTOCOL.md`. The concrete transport is deliberately not selected by implication. Before the bridge production batch, an owner-approved ADR must compare MQL5-compatible local TCP and OS-local IPC alternatives, define framing, authentication/key handling, loopback restriction, terminal allow-list setup, timeouts, backpressure, reconnect/replay behavior, and provide a working Windows proof of concept. The bridge batch is blocked until this ADR and its contract/security tests are accepted.
+
+
+### Stage 0 closure order — hard dependency sequence
+
+The next actions are strictly ordered and must not be bypassed:
+
+1. A repository Owner/Admin configures and verifies the `main` ruleset: pull requests required; at least one approval from someone other than the author; stale approvals dismissed; conversations resolved; strict up-to-date branch; all three named CI checks required; force-push and branch deletion blocked; no bypass actor.
+2. An independent reviewer (not the author) reviews the complete PR #3 diff and its exact-head CI/evidence. All review findings must be resolved and the approval must be recorded on PR #3.
+3. Only after steps 1 and 2 are verified may the final legacy regression review and cleanup stage begin. Inventory and execute relevant old tests, reconcile old branches/PRs and unique commits, classify failures, preserve unique evidence, and obtain explicit owner approval before any retirement/deletion.
+4. Re-run the complete new and relevant legacy regression suite after any approved cleanup, then verify the exact final candidate SHA, refs, PRs, repository tree, manifest, status register and CI.
+5. Only after the final evidence package is independently reviewed and owner-accepted may a decision be made to authorize Batch 01. No production batch may start before that authorization.
+
+Ruleset configuration and independent PR review are external owner/reviewer actions; documentation or a green CI run does not satisfy them. No branch, test, PR or history cleanup is authorized before step 3.
 
 ## 13. Final legacy regression and cleanup stage
 
