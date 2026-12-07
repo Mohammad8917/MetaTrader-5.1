@@ -78,3 +78,37 @@ def test_error_message_requires_standard_error_object(
         "error": {"code": "INTERNAL"},
     }
     assert list(validator.iter_errors(message))
+
+
+@pytest.mark.parametrize(
+    ("message_type", "status"),
+    [("ERROR", None), ("COMMAND_RESULT", "FAILED")],
+)
+def test_error_states_require_error_object(
+    validator: Draft202012Validator, message_type: str, status: str | None
+) -> None:
+    message = {
+        **VALID_ENVELOPE,
+        "message_type": message_type,
+        "status": status,
+        "error": None,
+    }
+    assert list(validator.iter_errors(message))
+
+
+def test_standard_error_object_is_accepted(
+    validator: Draft202012Validator,
+) -> None:
+    message = {
+        **VALID_ENVELOPE,
+        "message_type": "COMMAND_RESULT",
+        "status": "FAILED",
+        "error": {
+            "code": "CHART_CONTEXT_UNAVAILABLE",
+            "category": "UNAVAILABLE",
+            "message": "The selected chart is unavailable.",
+            "retryable": True,
+            "details": {"component": "chart_context"},
+        },
+    }
+    assert list(validator.iter_errors(message)) == []
