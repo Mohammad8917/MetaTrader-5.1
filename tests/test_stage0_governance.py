@@ -192,9 +192,10 @@ def test_architecture_checker_enforces_external_dependency_boundaries(
 
     files: list[Path] = []
     for owner, imported in (
-        ("analysis", "socket"),
+        ("core", "sqlite3"),
+        ("analysis", "http.client"),
+        ("signals", "requests"),
         ("chart", "MetaTrader5"),
-        ("signals", "MetaTrader5"),
     ):
         module_dir = tmp_path / owner
         module_dir.mkdir()
@@ -204,9 +205,10 @@ def test_architecture_checker_enforces_external_dependency_boundaries(
 
     monkeypatch.setattr(checker, "ROOT", tmp_path)
     failures = check_python_architecture(files)
-    assert any("analysis" in item and "socket" in item for item in failures)
+    assert any("core" in item and "sqlite3" in item for item in failures)
+    assert any("analysis" in item and "http" in item for item in failures)
     assert any("chart" in item and "MetaTrader5" in item for item in failures)
-    assert any("signals" in item and "MetaTrader5" in item for item in failures)
+    assert any("signals" in item and "requests" in item for item in failures)
 
 
 def test_chart_and_signals_reject_direct_mt5_sdk_imports() -> None:
