@@ -131,3 +131,27 @@ Every new module/file must be added to this matrix before implementation. Every 
 - a consumer bypassing the owner's public API;
 - undocumented dependencies;
 - a module whose responsibility cannot be stated in one clear sentence.
+
+
+## 10. Chart-native analyst ownership
+
+| Path | Sole primary responsibility | Owns | Explicitly does not own |
+|---|---|---|---|
+| `mt5/chart_context` | Acquire selected chart context | Chart identity, symbol/timeframe, visible range, snapshots, chart lifecycle events | Price-action interpretation, signal decisions, drawing plans |
+| `analysis/trend_strength` | Assess trend strength/weakness | Measurable evidence and explainable classification | MT5 access, drawing, order execution |
+| `analysis/entry_exit` | Produce analytical scenario levels | Candidate entry, invalidation, stop reference and targets | Signal lifecycle, order placement |
+| `signals/risk_levels.py` | Aggregate risk levels for a validated signal | Signal-scoped stop/risk references | Native chart rendering or order execution |
+| `signals/exit_paths.py` | Manage signal exit-path state | Partial/full exit conditions and lifecycle outputs | MT5 object operations or execution |
+| `chart/drawing_plan.py` | Build deterministic drawing plan | Mapping of approved analysis outputs to typed draw commands | Market analysis or native object calls |
+| `chart/drawing_executor.py` | Coordinate drawing-port execution | Ordered application of drawing commands and result collection | Native MT5 implementation details or analysis |
+| `chart/annotation_manager.py` | Manage explanatory annotations | Annotation lifecycle and evidence labels | Authoritative analysis decisions |
+| `chart/chart_reconciliation.py` | Reconcile desired vs owned chart objects | Idempotent update/delete plan and drift reporting | Deleting user-owned objects |
+| `chart/object_identity.py` | Generate stable drawing identities | Namespaced deterministic object keys | Market semantics or object execution |
+| `mt5.graphical_objects` | Execute native chart object lifecycle | Create/update/read/delete of app-owned MT5 objects | Analysis decisions and signal policy |
+| `mt5.chart_tools` | Control chart presentation | Chart properties, templates and profiles | Technical interpretation |
+
+### 10.1 Analysis-to-chart responsibility chain
+
+`mt5.chart_context` provides immutable chart context -> `analysis` produces typed findings and evidence -> `signals` validates signal/risk lifecycle where applicable -> `chart` builds a stable drawing plan -> `mt5.graphical_objects` executes native chart operations. The chain is one-way. A rendering failure must not mutate or invalidate the underlying analysis result.
+
+Every new file above must receive the mandatory per-file header and focused tests before its batch is accepted.
