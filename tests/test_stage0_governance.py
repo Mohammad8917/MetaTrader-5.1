@@ -19,9 +19,7 @@ def test_project_targets_exact_python_patch() -> None:
 
 
 def test_status_register_blocks_production_batches() -> None:
-    status = json.loads(
-        (ROOT / "docs/IMPLEMENTATION_STATUS.json").read_text(encoding="utf-8")
-    )
+    status = json.loads((ROOT / "docs/IMPLEMENTATION_STATUS.json").read_text(encoding="utf-8"))
     assert status["stage"] == "STAGE_0_ENGINEERING_FOUNDATION"
     assert status["accepted_batches"] == []
     assert status["active_production_batch"] is None
@@ -31,8 +29,14 @@ def test_status_register_blocks_production_batches() -> None:
 def test_bridge_contract_distinguishes_all_identifiers() -> None:
     text = (ROOT / "docs/BRIDGE_PROTOCOL.md").read_text(encoding="utf-8")
     for field in (
-        "message_id", "request_id", "correlation_id", "session_id", "batch_id",
-        "sequence", "protocol_version", "schema_version",
+        "message_id",
+        "request_id",
+        "correlation_id",
+        "session_id",
+        "batch_id",
+        "sequence",
+        "protocol_version",
+        "schema_version",
     ):
         assert field in text
     assert "transport ADR" in text
@@ -98,8 +102,17 @@ def test_all_tracked_production_files_have_required_metadata() -> None:
         check=True,
     )
     production_roots = {
-        "core", "mt5", "mql5", "analysis", "signals", "chart",
-        "telegram", "storage", "monitoring", "backtesting", "scripts",
+        "core",
+        "mt5",
+        "mql5",
+        "analysis",
+        "signals",
+        "chart",
+        "telegram",
+        "storage",
+        "monitoring",
+        "backtesting",
+        "scripts",
     }
     source_suffixes = {".py", ".mq5", ".mqh", ".sql"}
     tracked = [
