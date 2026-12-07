@@ -350,3 +350,28 @@ For MQL5, use a block comment with the same metadata fields and the protocol/com
 ## Acceptance state
 
 Every listed path is **planned**, not implemented. A file changes to **implemented** only when non-placeholder code exists; to **tested** only when its focused tests and relevant suite pass; to **verified** only when CI, dependency checks, contract tests and review evidence are attached; and to **merged** only after the PR is merged and the post-merge main commit is checked.
+
+## Per-file dependency inheritance
+
+The path's nearest owning package determines its default dependency policy. This is binding for every file listed above; an exception must be recorded explicitly in the manifest and approved before implementation.
+
+| File path prefix | Allowed dependencies | Forbidden dependencies |
+|---|---|---|
+| `core/**` | Python standard library; other `core` public modules only where needed | All domain packages, MT5 SDK, network, database, Telegram, chart, scripts, tests |
+| `mt5/**` | Python standard library, `core` public contracts, official MetaTrader5 adapter dependency, own package public/internal modules | `analysis`, `signals`, `storage` internals, `telegram`, scripts, tests |
+| `analysis/**` | Python standard library, `core` contracts, own analysis public APIs | MT5 SDK/adapters, network, filesystem persistence, database, Telegram, chart, signals |
+| `signals/**` | `core` contracts, documented `analysis` and `analysis.evidence` public APIs, own package | MT5 adapters, storage implementation, Telegram transport, chart rendering |
+| `chart/**` | `core` contracts, signal/analysis output DTOs, MT5 public chart/object adapter contracts | MT5 private internals, analysis algorithms, signal decisions, storage internals, Telegram |
+| `telegram/**` | `core` contracts, notification DTOs, approved signal presentation DTOs, Telegram SDK | MT5, analysis internals, signal engine internals, chart internals, storage internals |
+| `storage/**` | `core` persistence contracts, standard library, selected database driver, own package | Domain decision engines, MT5 SDK, Telegram, chart, monitoring internals |
+| `monitoring/**` | `core` status/event contracts, standard library, metrics/logging dependencies, notification request contract | Service lifecycle ownership, direct Telegram delivery, domain decision internals |
+| `backtesting/**` | `core` contracts, market-data public contracts, analysis/signal public APIs through explicit adapters, own package | Live MT5 connection ownership, Telegram delivery, hidden duplicate live business rules |
+| `mql5/**` | MQL5 standard library and approved bridge protocol declarations/includes | Python implementation, Python package internals, undocumented wire fields |
+| `scripts/**` | Public APIs of modules, config loading and composition dependencies | Private domain implementation imports; business logic ownership |
+| `tests/**` | Public APIs and explicitly targeted internals of the unit under test; test utilities | Imports from production into tests; test-to-test hidden runtime coupling |
+
+For individual files, the exact allowed dependencies must be narrowed further in that file's mandatory header. The table above is an upper bound, not a blanket import permission. No file may import an entire peer package when a narrower public symbol or protocol suffices.
+
+## File inventory integrity
+
+The inventory above contains 168 planned production files derived from the README tree at planning time. The ten-file allocation tables repeat Batch 01 once for clarity; this does not increase the inventory count. Test/configuration/documentation files are tracked separately and do not count as production files. Any README tree change must be reconciled against this manifest before implementation proceeds.
