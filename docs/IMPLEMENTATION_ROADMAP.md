@@ -12,7 +12,7 @@ The project is implemented in dependency order. Each production batch contains 1
 
 No stage is considered complete merely because files exist. A batch cannot merge with failing tests, unresolved review findings, missing ownership, unapproved dependencies, or unverified behavior. The final batch may contain fewer than ten files if the production inventory ends with a remainder.
 
-The revised production inventory is 188 files in 19 dependency-ordered batches (18 full batches and a final batch of 8). The exact allocation is in [FILE_MANIFEST.md](FILE_MANIFEST.md). The chart-native visual analyst and live data-source policy are normative requirements. The README tree remains the canonical proposed repository layout.
+The revised production inventory is 189 files in 19 dependency-ordered batches (18 full batches and a final batch of 9). The exact allocation is in [FILE_MANIFEST.md](FILE_MANIFEST.md). The chart-native visual analyst and live data-source policy are normative requirements. The README tree remains the canonical proposed repository layout.
 
 ## 2. Stage 0 — Engineering foundation (before production Batch 01)
 
