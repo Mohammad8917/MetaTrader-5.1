@@ -30,6 +30,7 @@
 MetaTrader-5.1/
 │
 ├── README.md
+├── .python-version
 ├── LICENSE
 ├── pyproject.toml
 ├── .gitignore
