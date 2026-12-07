@@ -146,7 +146,7 @@ def main() -> int:
             errors.append(f"Required Stage 0 supporting file missing: {path}")
 
     if errors:
-        print("\\n".join(f"ERROR: {error}" for error in errors), file=sys.stderr)
+        print(chr(10).join(f"ERROR: {error}" for error in errors), file=sys.stderr)
         return 1
     print(
         "Manifest validation passed: 189 unique planned files, 19 batches, "
