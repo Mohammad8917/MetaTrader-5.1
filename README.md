@@ -42,7 +42,9 @@ MetaTrader-5.1/
 │   ├── BRIDGE_PROTOCOL.md
 │   ├── TEST_STRATEGY.md
 │   ├── MODULE_RESPONSIBILITY_MATRIX.md
-│   └── DEPENDENCY_RULES.md
+│   ├── DEPENDENCY_RULES.md
+│   ├── IMPLEMENTATION_ROADMAP.md
+│   └── FILE_MANIFEST.md
 │
 ├── scripts/
 │   ├── probe_mt5.py
@@ -345,6 +347,14 @@ MetaTrader-5.1/
     │   ├── test_bridge_protocol.py
     │   ├── test_bridge_integration.py
     │   └── test_bridge_recovery.py
+    │
+    ├── core/
+    │   ├── __init__.py
+    │   ├── test_errors.py
+    │   ├── test_status.py
+    │   ├── test_events.py
+    │   ├── test_bus.py
+    │   └── test_dispatcher.py
     │
     ├── contracts/
     │   ├── __init__.py
