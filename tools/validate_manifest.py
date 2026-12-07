@@ -104,7 +104,8 @@ def main() -> int:
         errors.append(f"Expected batch sizes {expected_sizes}; found {actual_sizes}")
     if len(all_paths) != 189 or len(unique_paths) != 189:
         errors.append(
-            f"Expected 189 unique production paths; rows={len(all_paths)}, unique={len(unique_paths)}"
+            f"Expected 189 unique production paths; rows={len(all_paths)}, "
+            f"unique={len(unique_paths)}"
         )
     duplicates = sorted({path for path in all_paths if all_paths.count(path) > 1})
     if duplicates:
@@ -139,7 +140,9 @@ def main() -> int:
         )
     expected_started = bool(accepted or status.get("active_production_batch"))
     if status.get("production_implementation_started") != expected_started:
-        errors.append("production_implementation_started does not match accepted/active batch state.")
+        errors.append(
+            "production_implementation_started does not match accepted/active batch state."
+        )
 
     for path in REQUIRED_SUPPORT:
         if not (ROOT / path).is_file():
