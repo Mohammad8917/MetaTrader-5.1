@@ -112,6 +112,15 @@ A batch must provide all of the following before PR approval:
 11. CI green on the exact PR head SHA.
 12. For MT5 runtime claims, separate Windows terminal evidence; mocks do not prove live terminal behavior.
 
+
+### Mandatory Windows toolchain acceptance gate — every completed batch
+
+When the ten production files allocated to a full Batch are complete, the batch MUST undergo a separate Windows verification gate before acceptance. The complete required toolchain is: `python-checkup`, `polyscan`, `omen`, `mehen`, `harrow-code`, `pyscn`, `neuroverse`, `fallow`, and `Ruff`.
+
+For each tool, the evidence package must identify the trusted publisher/project, exact executable/package, pinned version, verified Windows installation source, invocation, exit code and relevant output. A name-only package guess is prohibited. An unavailable, ambiguous, untrusted, unpinned or failing tool is a hard BLOCKER; do not skip it or proceed on the strength of Linux CI. Run all nine against the same batch SHA in the Windows CPython 3.13.17 environment, retain the logs/artifacts, and obtain explicit owner acceptance of the complete evidence package. Only then may that batch be marked accepted and the next Batch be started.
+
+Ruff is required in this Windows gate in addition to any existing CI lint/format jobs. The toolchain gate supplements, and does not replace, focused tests, contract/integration/regression tests, architecture/dependency checks, secret scanning, independent review or exact-HEAD CI. For the final nine-file remainder, record an owner-approved equivalent scope and evidence; do not silently waive the gate.
+
 ## 7. Branch and merge lifecycle
 
 For each batch:
