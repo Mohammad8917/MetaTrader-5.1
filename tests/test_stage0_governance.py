@@ -8,6 +8,8 @@ import sys
 import tomllib
 from pathlib import Path
 
+import pytest
+
 from tools.check_architecture import (
     check_python_architecture,
     dynamic_imports,
@@ -185,7 +187,7 @@ def test_analysis_rejects_forbidden_external_imports() -> None:
 
 
 def test_architecture_checker_enforces_external_dependency_boundaries(
-    tmp_path: Path, monkeypatch: object
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     import tools.check_architecture as checker
 
