@@ -85,3 +85,50 @@ def test_stage0_support_files_are_present() -> None:
     )
     for relative in required:
         assert (ROOT / relative).is_file(), relative
+
+
+def test_all_tracked_production_files_have_required_metadata() -> None:
+    result = subprocess.run(
+        ["git", "ls-files"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    production_roots = {
+        "core", "mt5", "mql5", "analysis", "signals", "chart",
+        "telegram", "storage", "monitoring", "backtesting", "scripts",
+    }
+    source_suffixes = {".py", ".mq5", ".mqh", ".sql"}
+    tracked = [
+        ROOT / item
+        for item in result.stdout.splitlines()
+        if Path(item).parts
+        and Path(item).parts[0] in production_roots
+        and Path(item).suffix in source_suffixes
+    ]
+    status = json.loads(
+        (ROOT / "docs/IMPLEMENTATION_STATUS.json").read_text(encoding="utf-8")
+    )
+    if not tracked:
+        assert status["accepted_batches"] == []
+        return
+
+    required_fields = (
+        "Module-Version:",
+        "Author: hasanzadeh",
+        "Responsibility:",
+        "Public API:",
+        "Allowed Dependencies:",
+        "Forbidden Dependencies:",
+        "Inputs and Outputs:",
+        "Side Effects:",
+        "Failure Semantics:",
+        "Tests:",
+    )
+    for path in tracked:
+        header = "\\n".join(path.read_text(encoding="utf-8").splitlines()[:80])
+        for field in required_fields:
+            assert field in header, f"{path} missing header field {field}"
+        if path.suffix == ".py":
+            assert "Python: 3.13.17" in header, f"{path} missing Python target"
