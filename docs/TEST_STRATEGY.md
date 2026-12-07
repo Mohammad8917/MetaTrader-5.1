@@ -21,6 +21,7 @@ Mocks prove only the behavior of the code under test against the mock contract. 
 
 Stage 0 must prove:
 - project metadata parses and declares the exact Python target;
+- the Bridge envelope JSON Schema validates and rejects malformed/unknown envelope fields;
 - test discovery runs and does not pass vacuously;
 - lint, formatting and static type checks run on the support code;
 - Python dependency-boundary rules execute against all tracked production Python files;
