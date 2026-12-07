@@ -31,8 +31,22 @@
     "A real MT5 terminal is not available in generic CI; native chart behavior requires separate Windows terminal evidence.",
     "The legacy governance branch has two unique documentation commits and is 28 commits behind main; preserve it until final owner review and cleanup disposition."
   ],
-  "last_verified_commit": "cb99285852d4be137a1d17afdd597de0cd623ae3",
+  "last_verified_commit": "4d619e3f9204de3593dfb174cae363f99429b718",
   "evidence": [
+    {
+      "gate": "pr_ci_on_exact_candidate_sha",
+      "result": "SUCCESS",
+      "subject_sha": "4d619e3f9204de3593dfb174cae363f99429b718",
+      "pull_request": 3,
+      "run_id": 47820556125,
+      "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47820556125",
+      "jobs": [
+        "Python 3.13.17 quality (Ubuntu)",
+        "MetaTrader5 CPython 3.13 Windows wheel",
+        "Secret scanning"
+      ],
+      "pytest": "34 passed"
+    },
     {
       "gate": "pr_ci_on_exact_candidate_sha",
       "result": "SUCCESS",
@@ -124,10 +138,10 @@
   ],
   "review_candidate": {
     "branch": "engineering/stage0-review-candidate-20261207",
-    "commit": "cb99285852d4be137a1d17afdd597de0cd623ae3",
+    "commit": "4d619e3f9204de3593dfb174cae363f99429b718",
     "pull_request": 3,
     "draft": true,
-    "ci_run_id": 47820358279,
+    "ci_run_id": 47820556125,
     "ci_result": "SUCCESS",
     "pytest": "34 passed"
   },
@@ -231,9 +245,9 @@
     "OWNER_ACCEPTS_FINAL_EVIDENCE_AND_AUTHORIZES_BATCH_01"
   ],
   "latest_exact_head_ci": {
-    "subject_sha": "cb99285852d4be137a1d17afdd597de0cd623ae3",
-    "run_id": 47820358279,
-    "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47820358279",
+    "subject_sha": "4d619e3f9204de3593dfb174cae363f99429b718",
+    "run_id": 47820556125,
+    "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47820556125",
     "result": "SUCCESS",
     "pytest": "34 passed"
   }
