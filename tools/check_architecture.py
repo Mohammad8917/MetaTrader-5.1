@@ -124,7 +124,7 @@ def resolve_python_imports(
     return targets, errors
 
 
-def dynamic_import_errors(path: Path, tree: ast.AST) -> list[str]:
+def dynamic_imports(path: Path, tree: ast.AST) -> tuple[set[str], list[str]]:
     importlib_aliases = {"importlib"}
     import_module_aliases: set[str] = set()
     for node in ast.walk(tree):
@@ -137,6 +137,7 @@ def dynamic_import_errors(path: Path, tree: ast.AST) -> list[str]:
                 if alias.name == "import_module":
                     import_module_aliases.add(alias.asname or alias.name)
 
+    targets: set[str] = set()
     errors: list[str] = []
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call):
@@ -159,7 +160,9 @@ def dynamic_import_errors(path: Path, tree: ast.AST) -> list[str]:
                 f"{path.relative_to(ROOT)}:{node.lineno}: dynamic import target must be a "
                 "constant string or receive an explicit architecture review"
             )
-    return errors
+        else:
+            targets.add(node.args[0].value)
+    return targets, errors
 
 
 def find_cycles(graph: dict[str, set[str]]) -> list[list[str]]:
@@ -204,7 +207,16 @@ def check_python_architecture(files: list[Path]) -> list[str]:
 
         targets, import_errors = resolve_python_imports(path, tree, modules)
         errors.extend(import_errors)
-        errors.extend(dynamic_import_errors(path, tree))
+        dynamic_targets, dynamic_errors = dynamic_imports(path, tree)
+        errors.extend(dynamic_errors)
+        for dynamic_target in dynamic_targets:
+            resolved = longest_local_module(dynamic_target, modules)
+            if dynamic_target.split(".", 1)[0] in PYTHON_ROOTS and resolved is None:
+                errors.append(
+                    f"{relative}: unresolved dynamic internal import {dynamic_target!r}"
+                )
+            elif resolved:
+                targets.add(resolved)
         graph[python_module_name(path)].update(targets)
 
         for imported in targets:

@@ -8,7 +8,7 @@ import sys
 import tomllib
 from pathlib import Path
 
-from tools.check_architecture import find_cycles
+from tools.check_architecture import find_cycles, resolve_python_imports
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -170,3 +170,18 @@ def test_architecture_cycle_detector_accepts_acyclic_graph() -> None:
         "analysis.structure": {"core.contracts"},
     }
     assert find_cycles(graph) == []
+
+
+def test_architecture_resolves_relative_imports() -> None:
+    import ast
+
+    source = ROOT / "analysis" / "sample.py"
+    tree = ast.parse("from .swings import pivots")
+    modules = {
+        "analysis.sample",
+        "analysis.swings",
+        "analysis.swings.pivots",
+    }
+    targets, errors = resolve_python_imports(source, tree, modules)
+    assert targets == {"analysis.swings.pivots"}
+    assert errors == []
