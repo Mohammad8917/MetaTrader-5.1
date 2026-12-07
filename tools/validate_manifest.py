@@ -15,7 +15,7 @@ PRODUCTION_ROOTS = {
 }
 PRODUCTION_SUFFIXES = {".py", ".mq5", ".mqh", ".sql"}
 REQUIRED_SUPPORT = [
-    "pyproject.toml", ".gitignore", ".env.example",
+    ".python-version", "pyproject.toml", ".gitignore", ".env.example",
     ".github/workflows/ci.yml", "docs/BRIDGE_PROTOCOL.md",
     "docs/TEST_STRATEGY.md", "docs/IMPLEMENTATION_STATUS.json",
     "tools/check_architecture.py", "tools/validate_manifest.py",
