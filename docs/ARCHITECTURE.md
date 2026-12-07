@@ -202,4 +202,4 @@ The owner selected **Option B — neutral shared contract package**.
 - Adapter contract/integration tests must prove revision conflicts, idempotent retries, scoped deletion, preservation of user objects, readback consistency and fail-closed unavailable behavior.
 - Real Windows MT5 terminal tests must verify native create/update/delete/readback and user-object preservation. A fake adapter or wheel import is not native-runtime evidence.
 
-**Current ARCH-FIX-001 state:** decision approved; neutral contract/static tests are being added in this PR. The finding remains **IN_PROGRESS** until exact-head CI and planned adapter, DI, integration and native-terminal evidence are complete.
+**Current ARCH-FIX-001 state:** decision approved; neutral contract/static tests passed on exact candidate SHA `9428571cef0d8c852661c461c50581c0b7f2afbc` (CI run `47859642580`, all three jobs successful, 48 tests passed). The finding remains **IN_PROGRESS** until planned adapter, DI, integration and native-terminal evidence are complete.

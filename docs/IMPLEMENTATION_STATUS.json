@@ -12,9 +12,9 @@
   "stage_0_gates": {
     "python_3_13_17_environment": "PASS",
     "metatrader5_windows_wheel_install_and_import": "PASS",
-    "ci_on_exact_branch_head": "PASS_LAST_VERIFIED_SHA; NEWER_REGISTER_COMMIT_REQUIRES_FRESH_EXACT_HEAD_CI",
+    "ci_on_exact_branch_head": "PASS_ON_SHA_9428571; ANY_DESCENDANT_REQUIRES_ITS_OWN_EXACT_HEAD_CI",
     "secret_scan": "PASS_FULL_HISTORY_ALL_FETCHED_REFS",
-    "python_dependency_boundary_check": "PENDING_EXACT_HEAD_CI_FOR_NEUTRAL_CONTRACT_PACKAGE",
+    "python_dependency_boundary_check": "PASS_ON_SHA_9428571_NEUTRAL_CONTRACT_ROOT_SCANNED",
     "manifest_readme_target_inventory": "PASS_189_UNIQUE_PATHS_19_BATCHES",
     "actual_git_tree_matches_accepted_batches": "PASS_EMPTY_BASELINE",
     "branch_protection_and_required_checks": "NOT_CONFIGURED_OWNER_ACTION_REQUIRED",
@@ -22,7 +22,7 @@
     "legacy_cleanup": "PENDING_FINAL_OWNER_APPROVAL",
     "independent_pr_3_review": "NOT_RECORDED_REVIEWER_ACTION_REQUIRED",
     "final_legacy_regression_and_cleanup": "BLOCKED_PENDING_RULESET_AND_INDEPENDENT_PR_3_REVIEW",
-    "drawing_port_contract_and_static_boundary": "IMPLEMENTED_PENDING_EXACT_HEAD_CI"
+    "drawing_port_contract_and_static_boundary": "PASS_ON_SHA_9428571_CONTRACT_TESTS_AND_STATIC_RULES"
   },
   "open_blockers": [
     "main is not protected and the repository has no active ruleset; Owner/Admin must configure and verify the required PR, independent review, required status checks, no-force-push and no-delete rules.",
@@ -36,8 +36,22 @@
     "GOV-FIX-003: main protection/rulesets remain unconfigured; independent review remains unrecorded.",
     "ARCH-FIX-001: Option B is owner-approved and the neutral contract baseline is being implemented under contracts/drawing_port.py; chart and mt5.graphical_objects packages are absent, so concrete DI, adapter lifecycle/integration tests, and real Windows MT5 user-object-preservation evidence remain required before affected production batches."
   ],
-  "last_verified_commit": "ccedd7e38d58f2422b571bbd4c6271f2444ad7fd",
+  "last_verified_commit": "9428571cef0d8c852661c461c50581c0b7f2afbc",
   "evidence": [
+    {
+      "gate": "drawing_port_contract_and_static_boundary",
+      "result": "SUCCESS",
+      "subject_sha": "9428571cef0d8c852661c461c50581c0b7f2afbc",
+      "pull_request": 3,
+      "run_id": 47859642580,
+      "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47859642580",
+      "jobs": [
+        "Python 3.13.17 quality (Ubuntu)",
+        "MetaTrader5 CPython 3.13 Windows wheel",
+        "Secret scanning"
+      ],
+      "pytest": "48 passed"
+    },
     {
       "gate": "pr_ci_on_exact_candidate_sha",
       "result": "SUCCESS",
@@ -184,12 +198,12 @@
   ],
   "review_candidate": {
     "branch": "engineering/stage0-review-candidate-20261207",
-    "commit": "ccedd7e38d58f2422b571bbd4c6271f2444ad7fd",
+    "commit": "9428571cef0d8c852661c461c50581c0b7f2afbc",
     "pull_request": 3,
     "draft": true,
-    "ci_run_id": 47852783601,
+    "ci_run_id": 47859642580,
     "ci_result": "SUCCESS",
-    "pytest": "34 passed"
+    "pytest": "48 passed"
   },
   "per_batch_windows_tool_gate": {
     "policy": "MANDATORY_AFTER_EACH_COMPLETED_TEN_FILE_PRODUCTION_BATCH",
@@ -291,42 +305,18 @@
     "OWNER_ACCEPTS_FINAL_EVIDENCE_AND_AUTHORIZES_BATCH_01"
   ],
   "latest_exact_head_ci": {
-    "subject_sha": "ccedd7e38d58f2422b571bbd4c6271f2444ad7fd",
-    "run_id": 47852783601,
-    "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47852783601",
+    "subject_sha": "9428571cef0d8c852661c461c50581c0b7f2afbc",
+    "run_id": 47859642580,
+    "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47859642580",
     "result": "SUCCESS",
     "jobs": [
       "Python 3.13.17 quality (Ubuntu)",
       "MetaTrader5 CPython 3.13 Windows wheel",
       "Secret scanning"
-    ]
+    ],
+    "pytest": "48 passed"
   },
-  "open_architecture_decisions": [
-    {
-      "topic": "chart_drawing_port_ownership",
-      "status": "OPTION_B_APPROVED_CONTRACT_BASELINE_IN_PROGRESS",
-      "decision_date": "2026-12-07",
-      "canonical_contract_owner": "contracts.drawing_port",
-      "permitted_dependencies": [
-        "chart -> contracts.drawing_port",
-        "mt5.graphical_objects -> contracts.drawing_port",
-        "composition_root -> chart + concrete adapter"
-      ],
-      "forbidden_dependencies": [
-        "chart -> mt5",
-        "mt5.graphical_objects -> chart",
-        "contracts.drawing_port -> product modules or I/O"
-      ],
-      "implementation_state": "Neutral DTOs and DrawingPort Protocol added as Stage 0 supporting architecture artifact; static boundary enforcement and tests added.",
-      "remaining_requirements": [
-        "Exact-head CI success for final PR candidate.",
-        "Concrete chart consumer and mt5.graphical_objects adapter in planned production batches.",
-        "Composition-root dependency injection with fail-closed UNAVAILABLE when no adapter exists.",
-        "Adapter tests for create/update/delete/readback, idempotent retries, expected-revision conflicts, namespace scoping and user-object preservation.",
-        "Real Windows MT5 terminal integration evidence; wheel import or fake adapter is insufficient."
-      ]
-    }
-  ],
+  "open_architecture_decisions": [],
   "non_transferable_phase_debt_gate": {
     "policy_id": "GOV-ZERO-CARRYOVER-001",
     "policy": "NON_TRANSFERABLE_PHASE_DEBT",
@@ -384,7 +374,7 @@
       {
         "id": "ARCH-FIX-001",
         "status": "IN_PROGRESS_OPTION_B_APPROVED_CONTRACT_BASELINE_IMPLEMENTED",
-        "note": "Owner approved Option B on 2026-12-07. Neutral DTOs/Protocol and static boundary tests are added in contracts/drawing_port.py. Exact-head CI is pending; concrete chart/MT5 adapter, DI, native integration and user-object-preservation evidence remain open."
+        "note": "Option B owner-approved; neutral DTOs/Protocol and static boundary tests passed exact-head CI on SHA 9428571cef0d8c852661c461c50581c0b7f2afbc (run 47859642580; 48 tests). Concrete chart/MT5 adapter, DI, native integration and user-object-preservation evidence remain open."
       },
       {
         "id": "BUILD-FIX-001",
@@ -469,5 +459,31 @@
       "adapter_implemented": false
     }
   ],
-  "candidate_verification_status": "UNVERIFIED_UNTIL_EXACT_HEAD_CI; consult live PR #3 head and Actions run."
+  "candidate_verification_status": "The status register records the latest verified SHA at the time of this update. Always compare the live PR head SHA with GitHub Actions head_sha; a later commit is UNVERIFIED until its own exact-head workflow succeeds.",
+  "approved_architecture_decisions": [
+    {
+      "topic": "chart_drawing_port_ownership",
+      "status": "OPTION_B_APPROVED_CONTRACT_BASELINE_IN_PROGRESS",
+      "decision_date": "2026-12-07",
+      "canonical_contract_owner": "contracts.drawing_port",
+      "permitted_dependencies": [
+        "chart -> contracts.drawing_port",
+        "mt5.graphical_objects -> contracts.drawing_port",
+        "composition_root -> chart + concrete adapter"
+      ],
+      "forbidden_dependencies": [
+        "chart -> mt5",
+        "mt5.graphical_objects -> chart",
+        "contracts.drawing_port -> product modules or I/O"
+      ],
+      "implementation_state": "Neutral DTOs and DrawingPort Protocol added as Stage 0 supporting architecture artifact; static boundary enforcement and tests added.",
+      "remaining_requirements": [
+        "Exact-head CI success for final PR candidate.",
+        "Concrete chart consumer and mt5.graphical_objects adapter in planned production batches.",
+        "Composition-root dependency injection with fail-closed UNAVAILABLE when no adapter exists.",
+        "Adapter tests for create/update/delete/readback, idempotent retries, expected-revision conflicts, namespace scoping and user-object preservation.",
+        "Real Windows MT5 terminal integration evidence; wheel import or fake adapter is insufficient."
+      ]
+    }
+  ]
 }
