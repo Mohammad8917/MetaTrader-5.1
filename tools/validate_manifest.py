@@ -34,6 +34,7 @@ REQUIRED_SUPPORT = [
     "tests/test_bridge_schema.py",
     "docs/TEST_STRATEGY.md",
     "docs/IMPLEMENTATION_STATUS.json",
+    "tools/__init__.py",
     "tools/check_architecture.py",
     "tools/validate_manifest.py",
     "tests/conftest.py",

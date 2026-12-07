@@ -8,7 +8,11 @@ import sys
 import tomllib
 from pathlib import Path
 
-from tools.check_architecture import find_cycles, resolve_python_imports
+from tools.check_architecture import (
+    find_cycles,
+    resolve_mql5_include,
+    resolve_python_imports,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -90,6 +94,7 @@ def test_stage0_support_files_are_present() -> None:
         "tests/test_bridge_schema.py",
         "docs/TEST_STRATEGY.md",
         "docs/IMPLEMENTATION_STATUS.json",
+        "tools/__init__.py",
         "tools/check_architecture.py",
         "tools/validate_manifest.py",
     )
@@ -185,3 +190,16 @@ def test_architecture_resolves_relative_imports() -> None:
     targets, errors = resolve_python_imports(source, tree, modules)
     assert targets == {"analysis.swings.pivots"}
     assert errors == []
+
+
+def test_readme_lists_stage0_support_files_without_duplicate_test_path() -> None:
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    tree = readme.split("```text", 1)[1].split("```", 1)[0]
+    assert "IMPLEMENTATION_STATUS.json" in tree
+    assert tree.count("test_stage0_governance.py") == 1
+    assert "test_bridge_schema.py" in tree
+
+
+def test_mql5_include_resolver_rejects_paths_outside_repository() -> None:
+    source = ROOT / "mql5" / "Experts" / "sample.mq5"
+    assert resolve_mql5_include(source, "../../../../../../outside.mqh") is None

@@ -86,7 +86,9 @@ def resolve_python_imports(
             for alias in node.names:
                 target = longest_local_module(alias.name, modules)
                 if alias.name.split(".", 1)[0] in PYTHON_ROOTS and target is None:
-                    errors.append(f"{path.relative_to(ROOT)}: unresolved internal import {alias.name}")
+                    errors.append(
+                        f"{path.relative_to(ROOT)}: unresolved internal import {alias.name}"
+                    )
                 elif target:
                     targets.add(target)
         elif isinstance(node, ast.ImportFrom):
