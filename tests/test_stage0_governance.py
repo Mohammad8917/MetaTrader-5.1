@@ -432,7 +432,6 @@ def test_zero_carryover_rejects_duplicate_finding_ids() -> None:
     assert any("duplicate id TEST-001" in error for error in errors)
 
 
-
 def _drawing_spec() -> DrawingObjectSpec:
     from decimal import Decimal
 
