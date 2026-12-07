@@ -208,8 +208,7 @@ def test_mql5_include_resolver_rejects_paths_outside_repository() -> None:
 
 def test_secret_scan_allowlist_is_exact_and_documented() -> None:
     expected = (
-        "24d487409efd1f4cfd52610f693973c44d61964c:"
-        "tests/test_bridge_schema.py:generic-api-key:152"
+        "24d487409efd1f4cfd52610f693973c44d61964c:tests/test_bridge_schema.py:generic-api-key:152"
     )
     entries = [
         line.strip()
