@@ -122,9 +122,7 @@ def test_all_tracked_production_files_have_required_metadata() -> None:
         and Path(item).parts[0] in production_roots
         and Path(item).suffix in source_suffixes
     ]
-    status = json.loads(
-        (ROOT / "docs/IMPLEMENTATION_STATUS.json").read_text(encoding="utf-8")
-    )
+    status = json.loads((ROOT / "docs/IMPLEMENTATION_STATUS.json").read_text(encoding="utf-8"))
     if not tracked:
         assert status["accepted_batches"] == []
         return
