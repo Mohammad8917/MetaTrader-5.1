@@ -1,1 +1,426 @@
-# MetaTrader-5.1
+
+MT5-INTELLIGENCE/
+│
+├── README.md
+├── LICENSE
+├── pyproject.toml
+├── .gitignore
+├── .env.example
+│
+├── .github/
+│   └── workflows/
+│       ├── ci.yml
+│       └── analysis-batch02.yml
+│
+├── config/
+│   ├── default.yaml
+│   ├── symbols.yaml
+│   ├── timeframes.yaml
+│   └── logging.yaml
+│
+├── docs/
+│   ├── PROJECT_SPECIFICATION.md
+│   ├── ARCHITECTURE.md
+│   ├── PHASE_0_DECISION_REGISTER.md
+│   ├── PHASE0_REPORT.md
+│   ├── ROADMAP.md
+│   ├── INSTALL_AND_RECOVERY.md
+│   ├── CHANGELOG.md
+│   ├── MT5_TOOL_COVERAGE.md
+│   ├── BRIDGE_PROTOCOL.md
+│   ├── TEST_STRATEGY.md
+│   ├── MODULE_RESPONSIBILITY_MATRIX.md
+│   └── DEPENDENCY_RULES.md
+│
+├── scripts/
+│   ├── probe_mt5.py
+│   ├── probe_symbols.py
+│   ├── probe_history.py
+│   ├── probe_timezone.py
+│   ├── probe_orders.py
+│   ├── run_live.py
+│   └── run_backtest.py
+│
+├── core/                         # هسته قراردادها و ارتباطات
+│   ├── __init__.py
+│   ├── contracts.py              # قراردادهای مشترک
+│   ├── errors.py                 # طبقه‌بندی خطاها
+│   ├── status.py                 # وضعیت استاندارد عملیات
+│   ├── events.py                 # تعریف رویدادهای مشترک
+│   ├── bus.py                    # انتقال رویدادها
+│   └── dispatcher.py             # مسیریابی پیام‌ها
+│
+├── mt5/                          # لایه اتصال و قابلیت‌های MT5
+│   ├── __init__.py
+│   │
+│   ├── connection/               # مالک اتصال و بازیابی ارتباط
+│   │   ├── __init__.py
+│   │   ├── client.py
+│   │   └── reconnect.py
+│   │
+│   ├── terminal/                 # مالک وضعیت و اطلاعات ترمینال
+│   │   ├── __init__.py
+│   │   ├── terminal_info.py
+│   │   ├── terminal_state.py
+│   │   └── terminal_events.py
+│   │
+│   ├── symbol_metadata/          # مالک مشخصات و هویت نماد
+│   │   ├── __init__.py
+│   │   ├── models.py
+│   │   └── discovery.py
+│   │
+│   ├── market_data/              # مالک دریافت و اعتبارسنجی داده بازار
+│   │   ├── __init__.py
+│   │   ├── timeframes.py
+│   │   ├── timeutil.py
+│   │   ├── candles.py
+│   │   ├── ticks.py
+│   │   ├── validator.py
+│   │   └── adaptive_lookback.py
+│   │
+│   ├── market_watch/             # مالک اطلاعات و نظارت بر Market Watch
+│   │   ├── __init__.py
+│   │   ├── symbols.py
+│   │   ├── quotes.py
+│   │   ├── statistics.py
+│   │   └── tick_chart.py
+│   │
+│   ├── market_depth/             # مالک عمق بازار و Order Book
+│   │   ├── __init__.py
+│   │   ├── subscription.py
+│   │   ├── order_book.py
+│   │   └── depth_events.py
+│   │
+│   ├── indicators/               # مالک اجرای اندیکاتورهای MT5
+│   │   ├── __init__.py
+│   │   ├── registry.py
+│   │   ├── builtin.py
+│   │   ├── custom.py
+│   │   ├── handles.py
+│   │   └── values.py
+│   │
+│   ├── chart_tools/              # مالک ابزارهای بومی چارت MT5
+│   │   ├── __init__.py
+│   │   ├── chart_manager.py
+│   │   ├── chart_properties.py
+│   │   ├── templates.py
+│   │   ├── profiles.py
+│   │   └── timeframes.py
+│   │
+│   ├── graphical_objects/        # مالک ساخت و مدیریت اشیای MT5
+│   │   ├── __init__.py
+│   │   ├── object_manager.py
+│   │   ├── lines.py
+│   │   ├── channels.py
+│   │   ├── fibonacci.py
+│   │   ├── gann.py
+│   │   ├── elliott.py
+│   │   ├── shapes.py
+│   │   ├── arrows.py
+│   │   └── labels.py
+│   │
+│   ├── economic_calendar/        # مالک داده‌های تقویم اقتصادی
+│   │   ├── __init__.py
+│   │   ├── events.py
+│   │   ├── currencies.py
+│   │   └── importance.py
+│   │
+│   ├── account_info/             # مالک اطلاعات و مجوزهای حساب
+│   │   ├── __init__.py
+│   │   ├── account.py
+│   │   ├── permissions.py
+│   │   └── margin.py
+│   │
+│   ├── history/                  # مالک دریافت تاریخچه معاملات MT5
+│   │   ├── __init__.py
+│   │   ├── orders.py
+│   │   ├── deals.py
+│   │   └── transactions.py
+│   │
+│   └── terminal_bridge/          # مالک ارتباط Python با Bridge
+│       ├── __init__.py
+│       ├── bridge_client.py
+│       ├── event_receiver.py
+│       ├── chart_controller.py
+│       ├── indicator_controller.py
+│       └── object_controller.py
+│
+├── mql5/                         # پیاده‌سازی سمت ترمینال
+│   ├── Experts/
+│   │   ├── MT5IntelligenceBridge.mq5
+│   │   └── Modules/
+│   │       ├── TerminalEvents.mqh
+│   │       ├── ChartToolsBridge.mqh
+│   │       ├── IndicatorBridge.mqh
+│   │       └── ObjectBridge.mqh
+│   │
+│   └── Include/
+│       ├── Bridge.mqh
+│       ├── ChartObjects.mqh
+│       ├── TerminalEvents.mqh
+│       ├── IndicatorBridge.mqh
+│       ├── ObjectBridge.mqh
+│       └── MarketDepthBridge.mqh
+│
+├── analysis/                     # موتور مستقل تحلیل بازار
+│   ├── __init__.py
+│   │
+│   ├── common/                   # محاسبات و ابزارهای مشترک تحلیل
+│   │   ├── __init__.py
+│   │   ├── atr.py
+│   │   └── indicators.py
+│   │
+│   ├── swings/                   # تشخیص نقاط چرخش
+│   │   ├── __init__.py
+│   │   └── pivots.py
+│   │
+│   ├── structure/                # ساختار و جهت بازار
+│   │   ├── __init__.py
+│   │   ├── trend.py
+│   │   └── bos_choch.py
+│   │
+│   ├── levels/                   # سطوح و نواحی قیمت
+│   │   ├── __init__.py
+│   │   ├── clustering.py
+│   │   ├── touches.py
+│   │   ├── zones.py
+│   │   ├── breakouts.py
+│   │   └── reference_levels.py
+│   │
+│   ├── trendlines/               # خطوط روند و کانال‌ها
+│   │   ├── __init__.py
+│   │   ├── trendline.py
+│   │   └── channel.py
+│   │
+│   ├── liquidity/                # تحلیل نقدینگی
+│   │   ├── __init__.py
+│   │   ├── equal_levels.py
+│   │   └── sweeps.py
+│   │
+│   ├── order_blocks/             # تشخیص Order Blocks
+│   │   ├── __init__.py
+│   │   └── detector.py
+│   │
+│   ├── fair_value_gaps/          # تشخیص FVG
+│   │   ├── __init__.py
+│   │   └── detector.py
+│   │
+│   ├── momentum/                 # قدرت و مومنتوم قیمت
+│   │   ├── __init__.py
+│   │   └── candle_strength.py
+│   │
+│   ├── multi_timeframe/          # تحلیل چند تایم‌فریمی
+│   │   ├── __init__.py
+│   │   └── alignment.py
+│   │
+│   ├── regime/                   # تشخیص وضعیت بازار
+│   │   ├── __init__.py
+│   │   ├── detector.py
+│   │   └── tool_selector.py
+│   │
+│   └── evidence/                 # مالک شواهد و منشأ تحلیل
+│       ├── __init__.py
+│       ├── registry.py
+│       ├── graph.py
+│       └── provenance.py
+│
+├── signals/                      # موتور تصمیم‌گیری سیگنال
+│   ├── __init__.py
+│   ├── entry_paths.py
+│   ├── scoring.py
+│   ├── late_entry.py
+│   ├── validation.py
+│   ├── engine.py
+│   ├── lifecycle.py
+│   └── decision_trace.py
+│
+├── chart/                        # لایه نمایش خروجی تحلیل
+│   ├── __init__.py
+│   ├── adapter.py
+│   ├── object_ids.py
+│   └── layers.py
+│
+├── telegram/                     # ارتباط و انتشار در تلگرام
+│   ├── __init__.py
+│   ├── notifier.py
+│   ├── formatter.py
+│   ├── outbox.py
+│   └── reconciliation.py
+│
+├── storage/                      # مالکیت پایدارسازی و بازیابی داده
+│   ├── __init__.py
+│   ├── db.py
+│   ├── schema.sql
+│   ├── repository.py
+│   ├── checkpoints.py
+│   ├── integrity.py
+│   ├── migration_runner.py
+│   │
+│   └── migrations/
+│       └── 001_initial.sql
+│
+├── monitoring/                   # نظارت و سلامت سیستم
+│   ├── __init__.py
+│   ├── health.py
+│   ├── heartbeat.py
+│   ├── logging_setup.py
+│   ├── metrics.py
+│   ├── alerting.py
+│   └── watchdog.py
+│
+├── backtesting/                  # موتور مستقل ارزیابی تاریخی
+│   ├── __init__.py
+│   ├── data_source.py
+│   ├── replay.py
+│   ├── costs.py
+│   ├── walk_forward.py
+│   ├── metrics.py
+│   ├── baseline_random.py
+│   └── report.py
+│
+├── artifacts/
+│   ├── backtest_reports/
+│   │   └── .gitkeep
+│   └── logs/
+│       └── .gitkeep
+│
+└── tests/
+    ├── __init__.py
+    ├── conftest.py
+    │
+    ├── fixtures/
+    │   ├── __init__.py
+    │   ├── candles.py
+    │   ├── ticks.py
+    │   ├── symbols.py
+    │   ├── market_data.py
+    │   └── mt5_responses.py
+    │
+    ├── scenarios/
+    │   ├── __init__.py
+    │   ├── normal_market.py
+    │   ├── volatile_market.py
+    │   ├── gap_market.py
+    │   ├── illiquid_market.py
+    │   └── reconnect_scenarios.py
+    │
+    ├── mt5/
+    │   ├── __init__.py
+    │   ├── test_connection.py
+    │   ├── test_reconnect.py
+    │   ├── test_market_data.py
+    │   ├── test_symbols.py
+    │   ├── test_timeframes.py
+    │   ├── test_candles.py
+    │   ├── test_ticks.py
+    │   ├── test_validator.py
+    │   ├── test_adaptive_lookback.py
+    │   ├── test_terminal_info.py
+    │   ├── test_terminal_state.py
+    │   ├── test_terminal_events.py
+    │   ├── test_market_watch.py
+    │   ├── test_market_depth.py
+    │   ├── test_indicators.py
+    │   ├── test_chart_tools.py
+    │   ├── test_graphical_objects.py
+    │   ├── test_economic_calendar.py
+    │   ├── test_account_info.py
+    │   ├── test_history.py
+    │   └── test_batch01_market_data.py
+    │
+    ├── mql5/
+    │   ├── __init__.py
+    │   ├── test_bridge_protocol.py
+    │   ├── test_bridge_integration.py
+    │   └── test_bridge_recovery.py
+    │
+    ├── contracts/
+    │   ├── __init__.py
+    │   ├── test_contract_conformance.py
+    │   └── test_event_contracts.py
+    │
+    ├── analysis/
+    │   ├── __init__.py
+    │   ├── test_swings.py
+    │   ├── test_structure.py
+    │   ├── test_levels.py
+    │   ├── test_trendlines.py
+    │   ├── test_liquidity.py
+    │   ├── test_order_blocks.py
+    │   ├── test_fair_value_gaps.py
+    │   ├── test_momentum.py
+    │   ├── test_multi_timeframe.py
+    │   ├── test_regime.py
+    │   ├── test_evidence.py
+    │   └── test_batch02.py
+    │
+    ├── signals/
+    │   ├── __init__.py
+    │   ├── test_entry_paths.py
+    │   ├── test_scoring.py
+    │   ├── test_late_entry.py
+    │   ├── test_validation.py
+    │   ├── test_engine.py
+    │   ├── test_lifecycle.py
+    │   └── test_decision_trace.py
+    │
+    ├── chart/
+    │   ├── __init__.py
+    │   ├── test_adapter.py
+    │   ├── test_object_ids.py
+    │   └── test_layers.py
+    │
+    ├── telegram/
+    │   ├── __init__.py
+    │   ├── test_notifier.py
+    │   ├── test_formatter.py
+    │   ├── test_outbox.py
+    │   └── test_reconciliation.py
+    │
+    ├── storage/
+    │   ├── __init__.py
+    │   ├── test_db.py
+    │   ├── test_repository.py
+    │   ├── test_checkpoints.py
+    │   ├── test_integrity.py
+    │   └── test_migrations.py
+    │
+    ├── monitoring/
+    │   ├── __init__.py
+    │   ├── test_health.py
+    │   ├── test_heartbeat.py
+    │   ├── test_metrics.py
+    │   ├── test_alerting.py
+    │   └── test_watchdog.py
+    │
+    ├── backtesting/
+    │   ├── __init__.py
+    │   ├── test_data_source.py
+    │   ├── test_replay.py
+    │   ├── test_costs.py
+    │   ├── test_walk_forward.py
+    │   ├── test_metrics.py
+    │   ├── test_baseline_random.py
+    │   └── test_report.py
+    │
+    ├── integration/
+    │   ├── __init__.py
+    │   ├── test_mt5_pipeline.py
+    │   ├── test_analysis_pipeline.py
+    │   ├── test_signal_pipeline.py
+    │   ├── test_storage_pipeline.py
+    │   ├── test_telegram_pipeline.py
+    │   └── test_end_to_end.py
+    │
+    ├── regression/
+    │   ├── __init__.py
+    │   ├── test_known_bugs.py
+    │   ├── test_data_integrity.py
+    │   └── test_feature_preservation.py
+    │
+    └── property/
+        ├── __init__.py
+        ├── test_market_data_properties.py
+        ├── test_timeframe_properties.py
+        ├── test_analysis_properties.py
+        └── test_signal_properties.py
