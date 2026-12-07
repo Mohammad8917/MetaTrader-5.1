@@ -183,7 +183,15 @@ def test_analysis_rejects_forbidden_external_imports() -> None:
     ]
 
 
-def test_non_analysis_modules_are_not_subject_to_analysis_external_denylist() -> None:
+def test_chart_and_signals_reject_direct_mt5_sdk_imports() -> None:
+    import ast
+
+    source = ast.parse("import MetaTrader5")
+    assert forbidden_external_imports("chart", source, set()) == ["MetaTrader5"]
+    assert forbidden_external_imports("signals", source, set()) == ["MetaTrader5"]
+
+
+def test_unrestricted_modules_are_not_subject_to_module_specific_external_denylist() -> None:
     import ast
 
     source = ast.parse("import socket")
