@@ -37,11 +37,12 @@ Create and verify the support layer:
 - `.env.example`: names and safe placeholders only.
 - `.github/workflows/ci.yml`: supported Python matrix, lint, type-check, tests, dependency-boundary check and secret scanning.
 - test package roots and `tests/conftest.py`.
-- architecture enforcement configuration (import-linter or equivalent) matching DEPENDENCY_RULES.
-- file-header validation test.
-- verify official MetaTrader5 package compatibility with Python 3.13.17 on the supported Windows runtime before pinning the chosen Python version.
+- executable Python import-boundary checker matching DEPENDENCY_RULES, plus a validator for Manifest/README/accepted Git inventory.
+- file-header validation test and machine-readable accepted-batch register.
+- versioned logical Bridge protocol contract and explicit transport ADR gate.
+- verify the official MetaTrader5 CPython 3.13 Windows wheel installs and imports under Python 3.13.17. This does not prove a live terminal connection or native chart behavior.
 
-**Gate 0:** CI runs on the branch; Python version and dependencies resolve; no secrets are present; import boundaries are executable; test discovery works. No claim of live MT5 verification at this gate.
+**Gate 0:** CI runs on the exact branch head; Python version and dependencies resolve; the pinned Windows MetaTrader5 wheel installs/imports; no secrets are present; import boundaries are executable; target inventory and actual accepted Git inventory validate; test discovery runs non-vacuously; secret scanning is green. No claim of live MT5 verification at this gate.
 
 ## 3. Production batches — bottom-up order
 
@@ -124,7 +125,7 @@ For each batch:
 8. Delete the completed batch branch and close any superseded PR.
 9. Confirm no open PR or unfinished batch branch remains before starting the next batch.
 
-Permanent branches such as main are retained. The pre-existing governance branch is not automatically deleted by this roadmap; it requires an explicit cleanup action after confirming it contains no unique unmerged work.
+Permanent branches such as main are retained. The pre-existing governance branch is not automatically deleted. At the final Stage 0 approval gate, compare its unique commits and file contents against main, run relevant regression coverage, preserve any unique work/evidence, and only then retire the obsolete branch if it has no remaining unique value.
 
 ## 8. Stop conditions
 
@@ -160,3 +161,16 @@ Before the first implementation batch that touches chart analysis or drawing, th
 - proof that live analysis has no external market-price fallback.
 
 A chart rendering test with mocks is necessary but insufficient for native MT5 acceptance. No claim of human-equivalent judgment or guaranteed trading performance is permitted; acceptance is based on explicit rules, observable behavior and evidence.
+
+
+## 12. Bridge transport prerequisite
+
+The logical message contract is defined in `docs/BRIDGE_PROTOCOL.md`. The concrete transport is deliberately not selected by implication. Before the bridge production batch, an owner-approved ADR must compare MQL5-compatible local TCP and OS-local IPC alternatives, define framing, authentication/key handling, loopback restriction, terminal allow-list setup, timeouts, backpressure, reconnect/replay behavior, and provide a working Windows proof of concept. The bridge batch is blocked until this ADR and its contract/security tests are accepted.
+
+## 13. Final legacy regression and cleanup stage
+
+Legacy tests and compatibility artifacts are not cleaned up early. At the final approval stage for this engineering foundation: inventory all old tests/scripts/docs/branches/PRs; execute relevant legacy tests against the candidate SHA; classify every failure; prove replacement coverage before retiring obsolete tests; compare all unique commits on old branches; then remove only confirmed obsolete temporary refs/artifacts. Preserve main history and audit evidence. Re-run the complete new and legacy test suites after cleanup. The next production batch remains blocked until this complete evidence package is reviewed and accepted.
+
+## 14. Current engineering status
+
+Stage 0 is being engineered on an isolated branch. It is not complete until the exact-HEAD CI, Windows package install/import, manifest/actual-tree validator, architecture checker, secret scan, Stage 0 tests, legacy regression sweep, cleanup review and independent final review all pass. No production Batch is active or accepted.

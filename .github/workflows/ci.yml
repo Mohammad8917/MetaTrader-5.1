@@ -1,0 +1,85 @@
+name: Stage 0 and project quality gates
+
+on:
+  push:
+    branches: [main, "engineering/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python-quality:
+    name: Python 3.13.17 quality (Ubuntu)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: ".python-version"
+          cache: pip
+      - name: Install project and development tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+      - name: Verify project metadata
+        run: python -c "import sys; assert sys.version_info[:3] == (3, 13, 17), sys.version"
+      - name: Lint
+        run: ruff check .
+      - name: Format check
+        run: ruff format --check .
+      - name: Static type check
+        run: mypy
+      - name: Architecture boundaries
+        run: python tools/check_architecture.py
+      - name: Manifest and repository inventory
+        run: python tools/validate_manifest.py
+      - name: Tests
+        run: pytest
+
+  metatrader5-wheel:
+    name: MetaTrader5 CPython 3.13 Windows wheel
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: ".python-version"
+          cache: pip
+      - name: Install Windows MT5 extra
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[mt5]"
+      - name: Import official MetaTrader5 package
+        run: python -c "import MetaTrader5; print('MetaTrader5 import succeeded')"
+      - name: Verify interpreter patch
+        run: python -c "import sys; assert sys.version_info[:3] == (3, 13, 17), sys.version"
+
+  secret-scan:
+    name: Secret scanning
+    permissions:
+      contents: read
+      pull-requests: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Gitleaks
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_VERSION: "8.24.3"
+      - name: Full repository history scan
+        run: gitleaks git --redact --no-banner --exit-code 1 --report-format sarif --report-path gitleaks-history.sarif --log-opts="--all" .

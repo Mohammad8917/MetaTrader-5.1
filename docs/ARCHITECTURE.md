@@ -99,8 +99,10 @@ If orchestration grows beyond a small composition responsibility, propose a dedi
 - `mql5/Include` contains reusable MQL5-side protocol/library declarations and helpers.
 - `mql5/Experts/MT5IntelligenceBridge.mq5` is the Expert Advisor entry point.
 - `mql5/Experts/Modules` contains bounded EA-side bridge adapters/event producers.
-- `mt5/terminal_bridge` owns Python-side bridge transport, reception, and command adapters.
-- `docs/BRIDGE_PROTOCOL.md` is the authoritative wire-protocol specification.
+- `mt5/terminal_bridge` owns Python-side bridge transport, reception, and concrete command/event adapters.
+- `mt5.chart_context` declares the chart-context port at its own public boundary; its consumers depend on that port, never on a future concrete transport.
+- `mt5.graphical_objects` declares/implements the native-object adapter boundary; it must not import `chart` analysis or presentation internals.
+- `docs/BRIDGE_PROTOCOL.md` is the authoritative versioned logical message contract. A separate owner-approved transport ADR must settle transport, framing, peer authentication, key handling, endpoint lifecycle, and Windows terminal configuration before transport code is implemented.
 - Python and MQL5 implementations must conform to the same versioned message schemas and compatibility rules. Neither side may invent private incompatible fields.
 
 ## 9. Architecture change control
@@ -136,14 +138,14 @@ The product includes a visible, chart-operating technical analyst. It is not lim
 
 ### 10.2 Ownership boundaries
 
-- `mt5.chart_context`: active chart identity, symbol, timeframe, visible range, immutable chart snapshots, same-terminal supplementary timeframe contexts and chart lifecycle events. It acquires context; it does not interpret price action.
+- `mt5.chart_context`: active chart identity, symbol, timeframe, visible range, immutable chart snapshots, same-terminal supplementary timeframe contexts and chart lifecycle events. It declares a narrow injectable `ChartContextPort`; concrete acquisition adapters are supplied through dependency injection. It acquires context; it does not interpret price action.
 - `analysis`: pure analysis of supplied snapshots. It owns swings, structure, levels, trendlines, liquidity, imbalance, momentum, regime, trend strength/weakness and evidence. It does not import MT5 or draw.
 - `analysis.entry_exit`: candidate setup, invalidation and target calculations. It does not execute orders.
 - `signals`: combines validated analysis outputs into signal/risk/exit lifecycle decisions. Signal output is not an order-placement command.
 - `chart`: converts accepted analysis/decision DTOs into a deterministic drawing plan, stable IDs, annotation lifecycle and reconciliation intent. It does not infer market structure.
-- `mt5.graphical_objects`: native graphical object lifecycle (create/update/delete/readback) and object-property adaptation.
+- `mt5.graphical_objects`: native graphical object lifecycle (create/update/delete/readback) and object-property adaptation behind a narrow injectable port. The concrete terminal-side execution may be supplied by the approved MQL5 bridge adapter.
 - `mt5.chart_tools`: chart-level controls, display properties, templates and profiles.
-- `mql5` and `mt5.terminal_bridge`: versioned terminal-side bridge only for operations that cannot be safely or reliably performed through the official Python package. No undocumented wire messages.
+- `mql5` and `mt5.terminal_bridge`: versioned terminal-side bridge only for operations that cannot be safely or reliably performed through the official Python package. `mt5.chart_context` and `mt5.graphical_objects` must remain independently testable against their declared ports before the concrete transport batch exists. No undocumented wire messages.
 
 ### 10.3 Drawing integrity and auditability
 
@@ -156,3 +158,8 @@ Live technical analysis consumes the selected MT5 chart as the primary visual co
 ### 10.5 Non-goals and safety boundaries
 
 The visual analyst does not imply autonomous order execution. Drawing an entry, stop or target is an analytical annotation only. Execution requires a separately approved trading/execution capability, risk controls and explicit authorization. A chart annotation is not a guarantee of future price behavior.
+
+
+## 11. Bridge dependency sequencing
+
+The Python chart-context and native-object packages may be implemented against complete, typed ports and deterministic fake adapters before the concrete MQL5 transport exists. This is not permission to ship a fake runtime adapter or claim live chart functionality. The concrete Bridge batch must later provide conforming adapters and Windows integration evidence. No package may import a not-yet-built implementation module; dependency injection is the only allowed forward integration point. The transport ADR and `BRIDGE_PROTOCOL.md` conformance suite are mandatory prerequisites for implementing the concrete Bridge transport.

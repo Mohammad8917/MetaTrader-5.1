@@ -179,17 +179,26 @@ A module is not implementation-complete because its directory or file exists. Ac
 
 ## 12. Chart context and drawing dependencies
 
-- `mt5.chart_context` may depend on `core` contracts and the official MT5/terminal bridge adapters. It must not depend on `analysis`, `signals`, `chart`, Telegram or storage internals.
+- `mt5.chart_context` may depend on `core` contracts and its own public `ChartContextPort`; concrete adapters are injected by the composition root. It must not import `mt5.terminal_bridge`, `analysis`, `signals`, `chart`, Telegram or storage internals.
 - `analysis` consumes immutable chart/market snapshot contracts and pure calculation inputs only. It must not import `mt5`, `chart`, `signals`, network clients or persistence adapters.
 - `analysis.trend_strength` and `analysis.entry_exit` depend only on analysis public contracts/pure helpers and Core value contracts. No chart object or terminal API is permitted.
 - `signals` may consume documented Analysis DTOs and owns signal/risk/exit aggregation. It must not draw chart objects or call MT5.
 - `chart` may consume analysis/signal presentation DTOs and the public drawing port. It owns drawing plans, stable object identities, annotations and reconciliation; it must not calculate market structure or access the MT5 SDK directly.
-- `mt5.graphical_objects` implements the native drawing port and owns only objects with the application's namespace/ownership marker. It may depend on chart command contracts and MT5 adapter APIs, but not analysis algorithms.
+- `mt5.graphical_objects` owns the native-object adapter port and only application-namespaced objects. Concrete terminal execution is injected behind that port; the package must not import chart presentation or analysis internals. The later bridge adapter conforms to the port without creating a reverse dependency.
 - `mt5.chart_tools` owns native chart controls/properties; it does not own analysis or drawing-plan decisions.
 - `mql5`/Bridge messages must use versioned contracts. Bridge fallback is permitted only for documented operations unavailable or unsafe through the Python adapter.
-- The composition root wires `mt5.chart_context -> analysis -> signals/chart -> mt5 graphical adapter`; no reverse dependency is allowed.
+- The composition root injects concrete adapters into `mt5.chart_context` and `mt5.graphical_objects`, then wires `mt5.chart_context -> analysis -> signals/chart`. No module may import a future concrete adapter to bypass dependency injection.
 - Network access is prohibited for live market-price acquisition and analysis. Any exception requires an explicit owner-approved ADR and a source-provenance test.
 
 ### 12.1 Required automated boundary checks
 
 CI must reject imports from `analysis` to `mt5`/network/chart/signals; from `chart` to analysis implementation internals or MT5 private internals; from `signals` to MT5 adapters; and from `mt5` adapters into analysis. Runtime tests must also prove object ownership, idempotent redraw, and preservation of user-created objects.
+
+
+## 13. Port-first delivery and forward dependencies
+
+A package may be delivered before its concrete external adapter only when its public port, DTOs, failure semantics, lifecycle, and deterministic contract tests are complete. No placeholder/no-op adapter may be exposed as a live implementation. The composition root must fail closed with a typed `UNAVAILABLE` result when the concrete adapter is not configured. This permits bottom-up independent development without importing future modules or pretending that an unimplemented capability is operational.
+
+### 13.1 Object-ID boundary
+
+`chart.object_ids` owns namespace/format constants, parsing and validation. `chart.object_identity` owns deterministic identity derivation from typed scope and evidence. The latter consumes the former; the former must not import the latter. They are separate modules with separate tests and no duplicate authority.

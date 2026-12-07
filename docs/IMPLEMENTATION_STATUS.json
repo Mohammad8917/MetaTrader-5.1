@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0",
+  "project": "MetaTrader-5.1",
+  "stage": "STAGE_0_ENGINEERING_FOUNDATION",
+  "status": "IN_PROGRESS",
+  "main_baseline_sha": "7dbd78d19e6418d692f8de6bfbf290ed9de8138e",
+  "planned_production_files": 189,
+  "planned_batches": 19,
+  "accepted_batches": [],
+  "active_production_batch": null,
+  "production_implementation_started": false,
+  "stage_0_gates": {
+    "python_3_13_17_environment": "PASS",
+    "metatrader5_windows_wheel_install_and_import": "PASS",
+    "ci_on_exact_branch_head": "PASS",
+    "secret_scan": "PASS_FULL_HISTORY_ALL_FETCHED_REFS",
+    "python_dependency_boundary_check": "PASS_EMPTY_PRODUCTION_BASELINE",
+    "manifest_readme_target_inventory": "PASS_189_UNIQUE_PATHS_19_BATCHES",
+    "actual_git_tree_matches_accepted_batches": "PASS_EMPTY_BASELINE",
+    "branch_protection_and_required_checks": "NOT_CONFIGURED",
+    "legacy_regression_suite": "NO_EXECUTABLE_LEGACY_TESTS_FOUND",
+    "legacy_cleanup": "PENDING_FINAL_OWNER_APPROVAL"
+  },
+  "open_blockers": [
+    "main is not protected and the repository has no active ruleset; an owner/admin must configure and verify the required PR, independent review, status checks, no-force-push and no-delete rules.",
+    "Bridge transport ADR and Windows proof of concept are required before the concrete bridge batch.",
+    "A real MT5 terminal is not available in generic CI; native chart behavior requires separate Windows terminal evidence.",
+    "The legacy governance branch has two unique documentation commits and is 28 commits behind main; it must remain preserved until final owner review and cleanup disposition."
+  ],
+  "last_verified_commit": "72bef1e780eb94dcad26e43f8e8efb859ddd85dc",
+  "evidence": [
+    {
+      "gate": "ci_on_exact_branch_head",
+      "result": "SUCCESS",
+      "subject_sha": "72bef1e780eb94dcad26e43f8e8efb859ddd85dc",
+      "run_id": 47811463741,
+      "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47811463741",
+      "jobs": [
+        "Python 3.13.17 quality (Ubuntu)",
+        "MetaTrader5 CPython 3.13 Windows wheel",
+        "Secret scanning"
+      ],
+      "pytest": "29 passed"
+    },
+    {
+      "gate": "secret_scan",
+      "result": "SUCCESS_FULL_HISTORY_ALL_FETCHED_REFS",
+      "subject_sha": "72bef1e780eb94dcad26e43f8e8efb859ddd85dc",
+      "scanner": "Gitleaks action plus gitleaks git --log-opts=--all",
+      "allowlist": "one exact documented synthetic UUID fingerprint"
+    },
+    {
+      "gate": "manifest_readme_target_inventory",
+      "result": "PASS",
+      "target_production_paths": 189,
+      "batches": 19,
+      "batch_sizes": "18x10 + 1x9"
+    },
+    {
+      "gate": "actual_git_tree_matches_accepted_batches",
+      "result": "PASS_EMPTY_BASELINE",
+      "tracked_production_paths": 0,
+      "accepted_batches": []
+    },
+    {
+      "gate": "legacy_inventory",
+      "result": "NO_EXECUTABLE_LEGACY_TESTS_FOUND",
+      "main_sha": "7dbd78d19e6418d692f8de6bfbf290ed9de8138e",
+      "governance_unique_commits": 2,
+      "planning_branch_identical_to_main": true
+    },
+    {
+      "gate": "branch_protection",
+      "result": "NOT_CONFIGURED",
+      "main_protected": false,
+      "active_rulesets": 0
+    }
+  ]
+}
