@@ -8,11 +8,26 @@
 
 ## 1. Delivery contract
 
-The project is implemented in dependency order. Each production batch contains 10 named files, fully implemented and verified before merge. Test/configuration/documentation files are supporting work and do not count toward the ten production files.
+The project is implemented in dependency order. Each production batch contains 10 named files, fully implemented and verified before merge. Exactly one batch may be active at a time; the next batch is prohibited until the prior batch is merged, all checks are complete, and its branch is verified at exactly 0 ahead / 0 behind against main. Test/configuration/documentation files are supporting work and do not count toward the ten production files.
 
 No stage is considered complete merely because files exist. A batch cannot merge with failing tests, unresolved review findings, missing ownership, unapproved dependencies, or unverified behavior. The final batch may contain fewer than ten files if the production inventory ends with a remainder.
 
 The revised production inventory is 189 files in 19 dependency-ordered batches (18 full batches and a final batch of 9). The exact allocation is in [FILE_MANIFEST.md](FILE_MANIFEST.md). The chart-native visual analyst and live data-source policy are normative requirements. The README tree remains the canonical proposed repository layout.
+
+## قانون توقف و همسانی اجباری شاخه‌ها (قفل بین‌مرحله‌ای)
+
+این قانون برای تمام مراحل، Batchها و PRها اجباری و غیرقابل‌چشم‌پوشی است:
+
+1. در هر لحظه فقط یک Batch تولیدی می‌تواند در حال اجرا یا بازبینی باشد؛ Batch بعدی تا بسته‌شدن کامل مرحله جاری ممنوع است.
+2. پیش از آغاز هر Batch، شاخه آن باید از آخرین main ساخته شده باشد و مقایسه GitHub باید دقیقاً 0 ahead / 0 behind را در نقطه شروع نشان دهد.
+3. پس از تکمیل Batch، تمام تست‌ها، کنترل معماری، بازبینی مستقل و معیارهای پذیرش باید موفق باشند؛ سپس PR همان Batch ادغام می‌شود.
+4. بعد از ادغام، شاخه مرحله باید با main مقایسه شود و فقط در صورت 0 ahead / 0 behind، برابری SHAها، نبود PR بازِ متعلق به همان Batch و ثبت شواهد، مرحله بسته محسوب می‌شود.
+5. اگر حتی 1 commit جلوتر یا 1 commit عقب‌تر باشد، اختلاف فایل/درخت وجود داشته باشد، CI ناموفق/درحال اجرا باشد یا PR باز بماند، وضعیت مرحله «متوقف» است و آغاز Batch بعدی ممنوع است.
+6. اصلاح اختلاف باید با بررسی commitها و علت واگرایی انجام شود؛ حذف commit، force-push، بستن صوری PR یا نادیده‌گرفتن اختلاف راه‌حل قابل‌قبول نیست.
+7. در هر انتقال مرحله، README.md، درخت واقعی Git، FILE_MANIFEST.md و شماره Batch باید 100٪ از نظر مسیرهای تولیدی و تخصیص بسته‌ها منطبق باشند. هر اختلاف، حتی یک مسیر، Gate را می‌بندد.
+8. شمارش ahead/behind فقط تعداد commitهای متمایز در مقایسه دو ref است، نه تعداد فایل یا نقص. معیار نهایی، همسانی refها و شواهد Git است.
+
+**قاعده قطعی:** هیچ مرحله‌ای به دلیل فشار زمانی، آماده‌بودن بخشی از کد یا وجود فایل در درخت، حق عبور از این قفل را ندارد.
 
 ## 2. Stage 0 — Engineering foundation (before production Batch 01)
 
@@ -56,7 +71,7 @@ Every production file must declare:
 - project and fully-qualified module name;
 - module version, aligned to project version 0.1.0;
 - author exactly `hasanzadeh`;
-- Python 3.11.x target (or the approved project constraint);
+- Python 3.13.17 target (subject to the Windows MetaTrader5 compatibility gate);
 - one responsibility and explicit non-goals;
 - public API;
 - allowed and forbidden dependencies;
