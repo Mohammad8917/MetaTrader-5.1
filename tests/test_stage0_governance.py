@@ -8,6 +8,8 @@ import sys
 import tomllib
 from pathlib import Path
 
+from tools.check_architecture import find_cycles
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -149,3 +151,22 @@ def test_all_tracked_production_files_have_required_metadata() -> None:
             assert field in header, f"{path} missing header field {field}"
         if path.suffix == ".py":
             assert "Python: 3.13.17" in header, f"{path} missing Python target"
+
+
+def test_architecture_cycle_detector_rejects_cycles() -> None:
+    graph = {
+        "analysis.structure": {"analysis.swings"},
+        "analysis.swings": {"analysis.structure"},
+    }
+    assert find_cycles(graph) == [
+        ["analysis.structure", "analysis.swings", "analysis.structure"]
+    ]
+
+
+def test_architecture_cycle_detector_accepts_acyclic_graph() -> None:
+    graph = {
+        "core.contracts": set(),
+        "mt5.connection": {"core.contracts"},
+        "analysis.structure": {"core.contracts"},
+    }
+    assert find_cycles(graph) == []

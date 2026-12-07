@@ -1,14 +1,16 @@
-"""Repository engineering support tools."""
+"""Static architecture checks for Python imports and MQL5 include boundaries."""
 
 from __future__ import annotations
 
 import ast
+import importlib.util
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PRODUCTION_ROOTS = {
+PYTHON_ROOTS = {
     "core",
     "mt5",
     "analysis",
@@ -30,7 +32,7 @@ ALLOWED = {
     "storage": {"core", "storage"},
     "monitoring": {"core", "monitoring"},
     "backtesting": {"core", "analysis", "signals", "backtesting"},
-    "scripts": PRODUCTION_ROOTS,
+    "scripts": PYTHON_ROOTS,
 }
 ANALYSIS_FORBIDDEN_IMPORTS = {
     "MetaTrader5",
@@ -46,72 +48,270 @@ ANALYSIS_FORBIDDEN_IMPORTS = {
 }
 
 
-def tracked_files() -> list[Path]:
+def git_files() -> list[str]:
     result = subprocess.run(
         ["git", "ls-files"], cwd=ROOT, check=True, capture_output=True, text=True
     )
-    return [
-        ROOT / item
-        for item in result.stdout.splitlines()
-        if Path(item).parts
-        and Path(item).parts[0] in PRODUCTION_ROOTS
-        and Path(item).suffix == ".py"
-        and (ROOT / item).is_file()
-    ]
+    return result.stdout.splitlines()
 
 
-def imported_roots(tree: ast.AST) -> list[tuple[str, str]]:
-    imports: list[tuple[str, str]] = []
+def python_module_name(path: Path) -> str:
+    relative = path.relative_to(ROOT).with_suffix("")
+    parts = list(relative.parts)
+    if parts[-1] == "__init__":
+        parts.pop()
+    return ".".join(parts)
+
+
+def longest_local_module(name: str, modules: set[str]) -> str | None:
+    parts = name.split(".")
+    for end in range(len(parts), 0, -1):
+        candidate = ".".join(parts[:end])
+        if candidate in modules:
+            return candidate
+    return None
+
+
+def resolve_python_imports(
+    path: Path, tree: ast.AST, modules: set[str]
+) -> tuple[set[str], list[str]]:
+    targets: set[str] = set()
+    errors: list[str] = []
+    package = python_module_name(path)
+    if path.name != "__init__.py":
+        package = package.rpartition(".")[0]
+
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
-            imports.extend((alias.name, alias.name.split(".", 1)[0]) for alias in node.names)
-        elif isinstance(node, ast.ImportFrom) and node.module:
-            imports.append((node.module, node.module.split(".", 1)[0]))
-    return imports
+            for alias in node.names:
+                target = longest_local_module(alias.name, modules)
+                if alias.name.split(".", 1)[0] in PYTHON_ROOTS and target is None:
+                    errors.append(f"{path.relative_to(ROOT)}: unresolved internal import {alias.name}")
+                elif target:
+                    targets.add(target)
+        elif isinstance(node, ast.ImportFrom):
+            if node.level:
+                try:
+                    base = importlib.util.resolve_name(
+                        "." * node.level + (node.module or ""), package
+                    )
+                except ImportError:
+                    errors.append(
+                        f"{path.relative_to(ROOT)}: invalid relative import at line {node.lineno}"
+                    )
+                    continue
+            else:
+                base = node.module or ""
+
+            base_target = longest_local_module(base, modules) if base else None
+            candidates: set[str] = set()
+            for alias in node.names:
+                if alias.name == "*":
+                    continue
+                candidate = f"{base}.{alias.name}" if base else alias.name
+                resolved = longest_local_module(candidate, modules)
+                if resolved and resolved != base_target:
+                    candidates.add(resolved)
+            if candidates:
+                targets.update(candidates)
+            elif base_target:
+                targets.add(base_target)
+            elif base.split(".", 1)[0] in PYTHON_ROOTS:
+                errors.append(
+                    f"{path.relative_to(ROOT)}: unresolved internal import {base!r}"
+                )
+
+    return targets, errors
 
 
-def check_file(path: Path) -> list[str]:
-    relative = path.relative_to(ROOT)
-    owner = relative.parts[0]
-    try:
-        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(relative))
-    except (SyntaxError, UnicodeDecodeError) as exc:
-        return [f"{relative}: cannot parse Python source: {exc}"]
+def dynamic_import_errors(path: Path, tree: ast.AST) -> list[str]:
+    importlib_aliases = {"importlib"}
+    import_module_aliases: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name == "importlib":
+                    importlib_aliases.add(alias.asname or "importlib")
+        elif isinstance(node, ast.ImportFrom) and node.module == "importlib":
+            for alias in node.names:
+                if alias.name == "import_module":
+                    import_module_aliases.add(alias.asname or alias.name)
 
     errors: list[str] = []
-    for imported, imported_root in imported_roots(tree):
-        if imported_root in PRODUCTION_ROOTS and imported_root not in ALLOWED[owner]:
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        is_dynamic = (
+            isinstance(node.func, ast.Name)
+            and node.func.id in {"__import__", *import_module_aliases}
+        ) or (
+            isinstance(node.func, ast.Attribute)
+            and node.func.attr == "import_module"
+            and isinstance(node.func.value, ast.Name)
+            and node.func.value.id in importlib_aliases
+        )
+        if not is_dynamic:
+            continue
+        if not node.args or not isinstance(node.args[0], ast.Constant) or not isinstance(
+            node.args[0].value, str
+        ):
             errors.append(
-                f"{relative}: forbidden dependency {imported!r} "
-                f"({owner} may import only {sorted(ALLOWED[owner])})"
+                f"{path.relative_to(ROOT)}:{node.lineno}: dynamic import target must be a "
+                "constant string or receive an explicit architecture review"
             )
-        if owner == "analysis" and imported_root in ANALYSIS_FORBIDDEN_IMPORTS:
-            errors.append(
-                f"{relative}: analysis must remain terminal/network/persistence "
-                f"independent: {imported}"
-            )
-        parts = imported.split(".")
-        if imported_root in PRODUCTION_ROOTS and imported_root != owner:
-            if any(part.startswith("_") and not part.startswith("__") for part in parts[1:]):
-                errors.append(f"{relative}: cross-module private import is forbidden: {imported}")
+    return errors
+
+
+def find_cycles(graph: dict[str, set[str]]) -> list[list[str]]:
+    state: dict[str, int] = {}
+    stack: list[str] = []
+    cycles: list[list[str]] = []
+
+    def visit(node: str) -> None:
+        state[node] = 1
+        stack.append(node)
+        for target in sorted(graph.get(node, set())):
+            if target not in graph:
+                continue
+            if state.get(target, 0) == 0:
+                visit(target)
+            elif state.get(target) == 1:
+                start = stack.index(target)
+                cycle = stack[start:] + [target]
+                if cycle not in cycles:
+                    cycles.append(cycle)
+        stack.pop()
+        state[node] = 2
+
+    for node in sorted(graph):
+        if state.get(node, 0) == 0:
+            visit(node)
+    return cycles
+
+
+def check_python_architecture(files: list[Path]) -> list[str]:
+    modules = {python_module_name(path) for path in files}
+    graph: dict[str, set[str]] = {module: set() for module in modules}
+    errors: list[str] = []
+    for path in files:
+        relative = path.relative_to(ROOT)
+        owner = relative.parts[0]
+        try:
+            tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(relative))
+        except (SyntaxError, UnicodeDecodeError) as exc:
+            errors.append(f"{relative}: cannot parse Python source: {exc}")
+            continue
+
+        targets, import_errors = resolve_python_imports(path, tree, modules)
+        errors.extend(import_errors)
+        errors.extend(dynamic_import_errors(path, tree))
+        graph[python_module_name(path)].update(targets)
+
+        for imported in targets:
+            imported_root = imported.split(".", 1)[0]
+            if imported_root != owner and imported_root not in ALLOWED[owner]:
+                errors.append(
+                    f"{relative}: forbidden dependency {imported!r} "
+                    f"({owner} may import only {sorted(ALLOWED[owner])})"
+                )
+            if owner == "analysis" and imported_root in ANALYSIS_FORBIDDEN_IMPORTS:
+                errors.append(
+                    f"{relative}: analysis must remain terminal/network/persistence "
+                    f"independent: {imported}"
+                )
+            parts = imported.split(".")
+            if imported_root != owner and any(
+                part.startswith("_") and not part.startswith("__") for part in parts[1:]
+            ):
+                errors.append(
+                    f"{relative}: cross-module private import is forbidden: {imported}"
+                )
+
+    for cycle in find_cycles(graph):
+        errors.append(f"Python import cycle detected: {' -> '.join(cycle)}")
+    return errors
+
+
+def tracked_mql5_files(files: list[str]) -> dict[str, Path]:
+    result: dict[str, Path] = {}
+    for item in files:
+        path = Path(item)
+        if path.parts and path.parts[0] == "mql5" and path.suffix.lower() in {".mq5", ".mqh"}:
+            result[item.replace("\\", "/")] = ROOT / path
+    return result
+
+
+def resolve_mql5_include(source: Path, include: str) -> str | None:
+    relative = Path(include.replace("\\", "/"))
+    candidates = [
+        source.parent / relative,
+        ROOT / "mql5" / relative,
+        ROOT / "mql5" / "Include" / relative,
+    ]
+    for candidate in candidates:
+        try:
+            resolved = candidate.resolve()
+            project_relative = resolved.relative_to(ROOT.resolve()).as_posix()
+        except ValueError:
+            continue
+        if resolved.is_file():
+            return project_relative
+    return None
+
+
+def check_mql5_includes(files: list[str]) -> list[str]:
+    tracked = tracked_mql5_files(files)
+    graph: dict[str, set[str]] = {path: set() for path in tracked}
+    errors: list[str] = []
+    include_pattern = re.compile(r'^\s*#\s*include\s+"([^"]+)"', re.MULTILINE)
+
+    for relative, path in tracked.items():
+        try:
+            source = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError as exc:
+            errors.append(f"{relative}: cannot decode MQL5 source: {exc}")
+            continue
+        for include in include_pattern.findall(source):
+            resolved = resolve_mql5_include(path, include)
+            if resolved is None:
+                errors.append(f"{relative}: quoted MQL5 include does not resolve: {include}")
+            elif resolved in graph:
+                graph[relative].add(resolved)
+
+    for cycle in find_cycles(graph):
+        errors.append(f"MQL5 include cycle detected: {' -> '.join(cycle)}")
     return errors
 
 
 def main() -> int:
-    files = tracked_files()
-    failures = [error for path in files for error in check_file(path)]
+    files = git_files()
+    python_files = [
+        ROOT / item
+        for item in files
+        if Path(item).parts
+        and Path(item).parts[0] in PYTHON_ROOTS
+        and Path(item).suffix == ".py"
+        and (ROOT / item).is_file()
+    ]
+    failures = check_python_architecture(python_files)
+    failures.extend(check_mql5_includes(files))
     if failures:
         print(chr(10).join(failures), file=sys.stderr)
         return 1
-    print(f"Architecture import check passed for {len(files)} tracked production Python files.")
-    if not files:
+
+    print(
+        f"Architecture checks passed: {len(python_files)} tracked production Python files; "
+        f"{len(tracked_mql5_files(files))} tracked MQL5 source files."
+    )
+    if not python_files and not tracked_mql5_files(files):
         print(
-            "No production Python files exist yet; this is a valid Stage 0 baseline, "
+            "No production source files exist yet; this is a valid Stage 0 baseline, "
             "not implementation evidence."
         )
     print(
-        "Note: dynamic imports, runtime dependency injection, and MQL5 include edges "
-        "require separate review."
+        "Static checks cover direct/relative imports, constant dynamic imports, Python cycles, "
+        "quoted MQL5 include resolution and include cycles. Runtime dependency injection and "
+        "non-constant dynamic imports require separate review."
     )
     return 0
 
