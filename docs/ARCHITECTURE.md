@@ -1,4 +1,4 @@
-# MT5-INTELLIGENCE Architecture
+# MetaTrader-5.1 Architecture
 
 **Status:** Proposed normative architecture baseline  
 **Applies to:** All Python, MQL5, scripts, tests, configuration, and documentation in this repository  
@@ -117,3 +117,42 @@ Before adding or changing a module boundary:
 9. obtain required approval before destructive or structural changes.
 
 A directory tree is a plan, not proof that code exists or is complete. A module is accepted only when implementation, contracts, tests, evidence, and phase authorization are verified.
+
+
+## 10. Chart-native technical analyst
+
+The product includes a visible, chart-operating technical analyst. It is not limited to returning BUY/SELL text or calculating indicators. Its accepted analysis is rendered as inspectable native MetaTrader chart objects.
+
+### 10.1 Required observable behavior
+
+- Identify and label confirmed/provisional swing highs and lows.
+- Determine market structure and direction; draw trendlines/channels with anchor evidence.
+- Identify support/resistance as price zones or levels, with touch/rejection/break evidence.
+- Mark BOS/CHoCH and distinguish wick penetration from confirmed close-based breaks according to explicit rule configuration.
+- Assess trend strength and weakness using documented measurable evidence, including structure continuity, impulse/pullback behavior, momentum and volatility context. Classification must expose reasons and uncertainty; it must not claim certainty.
+- Draw candidate entry areas, invalidation/stop levels, staged targets and exit annotations only when the scenario rules and risk constraints are satisfied.
+- Display labels that explain the object, timeframe, state (provisional/confirmed/invalidated), and evidence reference.
+- Reconcile objects after new bars, tick updates, symbol/timeframe switches, chart reloads and reconnection without uncontrolled duplication.
+
+### 10.2 Ownership boundaries
+
+- `mt5.chart_context`: active chart identity, symbol, timeframe, visible range, immutable chart snapshots and chart lifecycle events. It acquires context; it does not interpret price action.
+- `analysis`: pure analysis of supplied snapshots. It owns swings, structure, levels, trendlines, liquidity, imbalance, momentum, regime, trend strength/weakness and evidence. It does not import MT5 or draw.
+- `analysis.entry_exit`: candidate setup, invalidation and target calculations. It does not execute orders.
+- `signals`: combines validated analysis outputs into signal/risk/exit lifecycle decisions. Signal output is not an order-placement command.
+- `chart`: converts accepted analysis/decision DTOs into a deterministic drawing plan, stable IDs, annotation lifecycle and reconciliation intent. It does not infer market structure.
+- `mt5.graphical_objects`: native graphical object lifecycle (create/update/delete/readback) and object-property adaptation.
+- `mt5.chart_tools`: chart-level controls, display properties, templates and profiles.
+- `mql5` and `mt5.terminal_bridge`: versioned terminal-side bridge only for operations that cannot be safely or reliably performed through the official Python package. No undocumented wire messages.
+
+### 10.3 Drawing integrity and auditability
+
+Every drawing command must include a stable object key, chart ID, symbol, timeframe, object type, coordinates, style, lifecycle state, source-analysis/evidence ID, creation/update reason and schema version. Re-running the same drawing plan must be idempotent. Updates must be scoped to objects owned by this application; user-created chart objects must never be deleted or overwritten. Historical confirmed annotations must not be backdated or silently rewritten. Live-bar/provisional annotations must be visually distinguishable and may be revised only under explicit lifecycle rules.
+
+### 10.4 Source-of-truth and data constraints
+
+Live technical analysis consumes the selected MT5 chart context and market data available from the connected MT5 terminal. External market-price APIs, websites, REST feeds and third-party quote services are prohibited for live analysis unless an explicit owner-approved ADR changes this rule. Analysis is deterministic over its supplied snapshot and must record source, symbol, timeframe, bar range, timestamp and completeness. Economic calendar is a separate optional context, not a substitute market-price feed. Historical backtesting must declare whether data comes from recorded chart/terminal history or an explicitly approved dataset; it must never silently mix live and external sources.
+
+### 10.5 Non-goals and safety boundaries
+
+The visual analyst does not imply autonomous order execution. Drawing an entry, stop or target is an analytical annotation only. Execution requires a separately approved trading/execution capability, risk controls and explicit authorization. A chart annotation is not a guarantee of future price behavior.
