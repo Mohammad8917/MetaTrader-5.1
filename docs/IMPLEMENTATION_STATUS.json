@@ -12,7 +12,7 @@
   "stage_0_gates": {
     "python_3_13_17_environment": "PASS",
     "metatrader5_windows_wheel_install_and_import": "PASS",
-    "ci_on_exact_branch_head": "PASS",
+    "ci_on_exact_branch_head": "PASS_LAST_VERIFIED_SHA; NEWER_REGISTER_COMMIT_REQUIRES_FRESH_EXACT_HEAD_CI",
     "secret_scan": "PASS_FULL_HISTORY_ALL_FETCHED_REFS",
     "python_dependency_boundary_check": "PASS_EMPTY_PRODUCTION_BASELINE",
     "manifest_readme_target_inventory": "PASS_189_UNIQUE_PATHS_19_BATCHES",
@@ -35,8 +35,21 @@
     "BUILD-FIX-001: full transitive dependency lock with hashes and pinned installer is not yet generated or verified; current direct pins do not prove reproducible resolution.",
     "GOV-FIX-003: main protection/rulesets remain unconfigured; independent review remains unrecorded."
   ],
-  "last_verified_commit": "181265e2d1d6ccc808f690948930e31236271177",
+  "last_verified_commit": "ccedd7e38d58f2422b571bbd4c6271f2444ad7fd",
   "evidence": [
+    {
+      "gate": "pr_ci_on_exact_candidate_sha",
+      "result": "SUCCESS",
+      "subject_sha": "ccedd7e38d58f2422b571bbd4c6271f2444ad7fd",
+      "pull_request": 3,
+      "run_id": 47852783601,
+      "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47852783601",
+      "jobs": [
+        "Python 3.13.17 quality (Ubuntu)",
+        "MetaTrader5 CPython 3.13 Windows wheel",
+        "Secret scanning"
+      ]
+    },
     {
       "gate": "pr_ci_on_exact_candidate_sha",
       "result": "SUCCESS",
@@ -170,10 +183,10 @@
   ],
   "review_candidate": {
     "branch": "engineering/stage0-review-candidate-20261207",
-    "commit": "181265e2d1d6ccc808f690948930e31236271177",
+    "commit": "ccedd7e38d58f2422b571bbd4c6271f2444ad7fd",
     "pull_request": 3,
     "draft": true,
-    "ci_run_id": 47825412325,
+    "ci_run_id": 47852783601,
     "ci_result": "SUCCESS",
     "pytest": "34 passed"
   },
@@ -277,16 +290,15 @@
     "OWNER_ACCEPTS_FINAL_EVIDENCE_AND_AUTHORIZES_BATCH_01"
   ],
   "latest_exact_head_ci": {
-    "subject_sha": "181265e2d1d6ccc808f690948930e31236271177",
-    "run_id": 47825412325,
-    "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47825412325",
+    "subject_sha": "ccedd7e38d58f2422b571bbd4c6271f2444ad7fd",
+    "run_id": 47852783601,
+    "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47852783601",
     "result": "SUCCESS",
     "jobs": [
       "Python 3.13.17 quality (Ubuntu)",
       "MetaTrader5 CPython 3.13 Windows wheel",
       "Secret scanning"
-    ],
-    "pytest": "34 passed"
+    ]
   },
   "open_architecture_decisions": [
     {
@@ -422,11 +434,16 @@
   ],
   "phase_acceptance_evidence": {
     "required_checks": {
-      "quality": "UNVERIFIED",
-      "windows_mt5_wheel": "UNVERIFIED",
-      "secret_scan": "UNVERIFIED"
+      "quality": "PASS",
+      "windows_mt5_wheel": "PASS",
+      "secret_scan": "PASS"
     },
     "independent_review": "NOT_RECORDED",
     "owner_acceptance": false
+  },
+  "evidence_semantics": {
+    "last_verified_commit": "SHA of the most recent candidate for which all three required CI jobs were observed successful.",
+    "current_head_rule": "Any descendant commit is UNVERIFIED until a workflow run on that exact head SHA completes successfully. The live PR head and Actions run are the source of truth for the current candidate.",
+    "self_reference_rule": "Do not claim that a commit is verified by a CI run whose result was written into that same commit; record the prior last-verified SHA and keep current-head verification in GitHub PR/Actions metadata."
   }
 }
