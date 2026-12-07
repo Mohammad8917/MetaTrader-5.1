@@ -21,7 +21,9 @@ def pytest_addoption(parser: pytest.Parser) -> None:
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
     if config.getoption("--run-live-mt5"):
         return
-    skip_live = pytest.mark.skip(reason="requires explicit --run-live-mt5 and a configured terminal")
+    skip_live = pytest.mark.skip(
+        reason="requires explicit --run-live-mt5 and a configured terminal"
+    )
     for item in items:
         if "live_mt5" in item.keywords:
             item.add_marker(skip_live)
