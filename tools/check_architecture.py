@@ -84,7 +84,7 @@ def main() -> int:
     files = tracked_files()
     failures = [error for path in files for error in check_file(path)]
     if failures:
-        print("\\n".join(failures), file=sys.stderr)
+        print(chr(10).join(failures), file=sys.stderr)
         return 1
     print(f"Architecture import check passed for {len(files)} tracked production Python files.")
     if not files:
