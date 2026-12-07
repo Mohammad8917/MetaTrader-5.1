@@ -1,0 +1,177 @@
+# Dependency and Communication Rules
+
+**Status:** Proposed normative engineering rules  
+**Enforcement target:** Python imports, MQL5 includes, runtime wiring, event contracts, tests, and CI  
+**Change policy:** No destructive refactor or ownership transfer without explicit project-owner approval.
+
+## 1. Dependency principles
+
+1. Depend on abstractions/contracts, not concrete peer-module internals.
+2. A module may import its own internal files. Cross-module imports must use the provider's documented public API or a stable contract.
+3. No circular imports or cyclic package-level dependency paths.
+4. No hidden dependency through global mutable state, singleton registries, direct database access, filesystem conventions, or environment reads.
+5. A consumer must not read or write another module's private storage/tables.
+6. Domain modules must not depend on transport or presentation details.
+7. Infrastructure adapters may depend on contracts and implement ports; domain policy must not depend on a specific adapter.
+8. The composition root wires implementations. It does not move business rules into scripts.
+9. Prefer the narrowest dependency that supports the use case. Do not introduce a general-purpose framework or abstraction without a demonstrated need.
+10. Zero coupling is not the goal. Explicit, stable, one-directional coupling is acceptable.
+
+## 2. Dependency direction
+
+The following is the default policy, subject to explicit contracts and ADRs:
+
+- `core` is foundational and must not import `mt5`, `analysis`, `signals`, `chart`, `telegram`, `storage`, `monitoring`, or `backtesting`.
+- `analysis` may depend on stable core contracts and pure calculation utilities. It must not depend on MT5, Telegram, chart rendering, monitoring, or storage implementations.
+- `signals` may consume analysis/evidence public contracts and core contracts. Analysis must not import signals.
+- `mt5` adapters may implement core contracts and expose normalized results. They must not import analysis or signals.
+- `chart` may consume signal/analysis display contracts and invoke MT5 chart/object capabilities through ports/adapters. It must not own native object lifecycle or analytical rules.
+- `telegram` may consume notification/message contracts and signal presentation DTOs. It must not import signal-engine internals or make signal decisions.
+- `storage` implements persistence interfaces and stores versioned records/snapshots. It must not import domain internals to make domain decisions. Domain modules define the meaning of their state; storage owns persistence mechanics.
+- `monitoring` consumes health/status/metric contracts and emits alert/notification requests. It must not own the lifecycle of the services it monitors.
+- `backtesting` may consume market-data and analysis/signal public contracts through adapters. It must not become a hidden alternative implementation of live domain rules.
+- `scripts` may import public module APIs to compose runtime behavior. Production modules must not import scripts.
+- `tests` may import public APIs and selected internals only when explicitly testing that module's internal unit behavior. Production code must never import tests.
+
+A concrete import may be allowed only when it does not violate these boundaries and is recorded in the dependency review. Prefer protocols/DTOs in stable contracts for cross-boundary calls.
+
+## 3. Allowed communication patterns
+
+### 3.1 Typed request/response
+Use for a query or command requiring an immediate result. Define:
+- request schema and version;
+- response schema and version;
+- caller/correlation/request identifiers as applicable;
+- validation and error semantics;
+- timeout/cancellation behavior;
+- idempotency key for commands that may be retried;
+- ownership of side effects.
+
+Commands must be explicit about whether they mutate state. Queries must not mutate domain state.
+
+### 3.2 Versioned events
+Use for facts, completed operations, and state changes. Every event envelope must define:
+- `event_id`;
+- `event_type`;
+- `schema_version`;
+- `occurred_at` with an explicit UTC/time-source contract;
+- `producer`;
+- `correlation_id`;
+- `causation_id` where applicable;
+- aggregate/entity identifier where applicable;
+- payload schema;
+- delivery/ordering expectations where relevant.
+
+Do not assume exactly-once delivery. Consumers must safely handle duplicate delivery where retries/replay are possible. Ordering guarantees must be explicit and scoped; do not infer global ordering.
+
+### 3.3 Status/report messages
+A status report communicates an observation or operation outcome. It must not grant the reporter authority over another module's state. Use stable status codes and sanitized diagnostic details.
+
+## 4. Event bus and dispatcher constraints
+
+- Bus owns transport, subscriptions, and delivery mechanics.
+- Dispatcher owns handler registration/resolution and routing.
+- Event schema and envelope are owned by `core.events`.
+- Producers own event meaning and publish only after the stated fact/state transition is true.
+- Consumers own their reaction and local state.
+- Handlers must be bounded, observable, and safe under duplicate/retry behavior.
+- Do not use events as an untyped dumping ground or as a substitute for a needed request/response.
+- Do not place domain rules in bus middleware or dispatcher routing tables.
+- Define backpressure, bounded queues, failure handling, dead-letter/retry behavior, and shutdown semantics before enabling asynchronous production flows.
+
+## 5. Shared data and state rules
+
+- One authoritative writer/owner per domain state.
+- Other modules receive immutable DTOs/events or query a public API.
+- Do not share mutable domain objects across module boundaries.
+- Do not expose ORM entities, database sessions, MT5 package objects, or MQL5 implementation structs as cross-module contracts.
+- Normalize external MT5 values at the adapter boundary; preserve raw provenance where required without leaking provider-specific types into domain logic.
+- Define time, symbol identity, timeframe, price/volume precision, nullability, units, and version semantics explicitly.
+- Unknown fields must be handled according to the schema's forward-compatibility policy; never silently reinterpret unknown values.
+- Cache ownership, TTL, invalidation and staleness behavior must be explicit. A cache is not a second source of truth.
+
+## 6. Failure isolation and resilience
+
+Each module must define:
+- expected failure categories;
+- retryability and retry limits;
+- timeout behavior;
+- circuit-breaker or isolation behavior when justified;
+- partial-result semantics;
+- recovery and reconciliation behavior;
+- shutdown and resource cleanup;
+- observable status transitions.
+
+Do not retry non-idempotent commands blindly. A failed downstream module must not leave the producer's state falsely marked as completed. Use outbox/inbox or reconciliation patterns where durable delivery guarantees are required.
+
+## 7. Security and observability
+
+- Secrets are injected through approved environment/secret mechanisms, never committed.
+- Logs must use structured fields and correlation IDs with centralized redaction.
+- Do not log passwords, tokens, full account identifiers, raw credentials, or unfiltered external objects/exceptions.
+- Module health reports must be minimal and sanitized.
+- Validate untrusted data at each external boundary.
+- Apply least privilege to files, processes, network endpoints, and credentials.
+- Security tests must include synthetic secret leakage and redaction cases.
+
+## 8. MQL5/Python contract rules
+
+- The bridge wire format is defined only in `docs/BRIDGE_PROTOCOL.md`.
+- Message identifiers, request identifiers, correlation identifiers, session identifiers and batch identifiers are distinct concepts; do not reuse one field for another.
+- Commands and events must be distinguishable.
+- Include protocol version, schema version, timestamp semantics, source, status/error shape and idempotency/replay semantics where applicable.
+- Python and MQL5 must validate required fields, types, ranges and unsupported versions.
+- Unknown fields follow an explicit compatibility policy.
+- No implementation may rely on undocumented field ordering or implicit type coercion.
+- Bridge reconnect/recovery must reconcile outstanding requests and avoid duplicate side effects.
+
+## 9. Dependency review and automated enforcement
+
+Every PR that adds or changes imports/includes, public APIs, events, storage access, or runtime wiring must include:
+1. updated dependency graph or a statement that it is unchanged;
+2. owner and public contract for each new dependency;
+3. cycle check;
+4. proof that no private cross-module imports were introduced;
+5. contract tests for changed boundaries;
+6. regression tests for preserved behavior;
+7. security/observability impact assessment.
+
+Automated checks should be introduced when executable project configuration and package structure exist:
+- Python import-cycle detection;
+- import-linter or equivalent layered architecture rules;
+- static typing and linting;
+- contract/schema validation;
+- test coverage of changed contracts;
+- secret scanning;
+- MQL5 include dependency review;
+- CI rejection of unauthorized dependency direction.
+
+Do not claim these checks are active until their configuration exists and CI execution is evidenced.
+
+## 10. Change-control requirements
+
+No file or capability may be removed, merged, renamed, or relocated merely to make the tree look cleaner. Before a structural change:
+- describe the problem with evidence;
+- identify affected owners and consumers;
+- demonstrate feature preservation;
+- provide migration/compatibility plan;
+- update the responsibility matrix and architecture docs;
+- obtain explicit project-owner approval.
+
+If two modules appear to overlap, first define their distinct inputs, outputs, state ownership, and lifecycle. Preserve both when they serve distinct responsibilities. If true duplicate ownership remains, stop and request a decision; do not unilaterally delete or merge.
+
+## 11. Definition of done for a module
+
+A module is not implementation-complete because its directory or file exists. Acceptance requires:
+- documented single responsibility and non-goals;
+- named accountable owner;
+- public, versioned contracts;
+- explicit allowed dependencies;
+- no dependency cycle;
+- validated inputs and deterministic error behavior;
+- safe logging and health reporting;
+- independent unit tests;
+- contract/conformance tests;
+- relevant integration and regression tests;
+- feature-preservation evidence;
+- CI results and traceability to an approved requirement/decision.
