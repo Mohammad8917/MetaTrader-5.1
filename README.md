@@ -44,6 +44,8 @@ MetaTrader-5.1/
 │   ├── MODULE_RESPONSIBILITY_MATRIX.md
 │   ├── DEPENDENCY_RULES.md
 │   ├── IMPLEMENTATION_ROADMAP.md
+│   ├── DATA_SOURCE_POLICY.md
+│   ├── MT5_TOOL_COVERAGE.md
 │   └── FILE_MANIFEST.md
 │
 ├── scripts/
