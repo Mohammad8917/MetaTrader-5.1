@@ -62,7 +62,8 @@ MetaTrader-5.1/
 │   ├── DEPENDENCY_RULES.md
 │   ├── IMPLEMENTATION_ROADMAP.md
 │   ├── DATA_SOURCE_POLICY.md
-│   └── FILE_MANIFEST.md
+│   ├── FILE_MANIFEST.md
+│   └── IMPLEMENTATION_STATUS.json
 │
 ├── schemas/
 │   └── bridge/
