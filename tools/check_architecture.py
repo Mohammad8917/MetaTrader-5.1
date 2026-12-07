@@ -9,8 +9,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PRODUCTION_ROOTS = {
-    "core", "mt5", "analysis", "signals", "chart", "telegram",
-    "storage", "monitoring", "backtesting", "scripts",
+    "core",
+    "mt5",
+    "analysis",
+    "signals",
+    "chart",
+    "telegram",
+    "storage",
+    "monitoring",
+    "backtesting",
+    "scripts",
 }
 ALLOWED = {
     "core": {"core"},
@@ -25,8 +33,16 @@ ALLOWED = {
     "scripts": PRODUCTION_ROOTS,
 }
 ANALYSIS_FORBIDDEN_IMPORTS = {
-    "MetaTrader5", "socket", "requests", "httpx", "aiohttp",
-    "urllib", "sqlite3", "sqlalchemy", "psycopg", "pymysql",
+    "MetaTrader5",
+    "socket",
+    "requests",
+    "httpx",
+    "aiohttp",
+    "urllib",
+    "sqlite3",
+    "sqlalchemy",
+    "psycopg",
+    "pymysql",
 }
 
 
