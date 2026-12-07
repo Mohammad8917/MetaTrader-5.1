@@ -6,7 +6,7 @@
 
 - [نقشه راه اجرایی](docs/IMPLEMENTATION_ROADMAP.md)
 - [Manifest کامل فایل‌ها و شماره بسته‌های ده‌فایلی](docs/FILE_MANIFEST.md)
-- هر بسته شامل ۱۰ فایل تولیدی است؛ تست‌ها و تنظیمات پشتیبان جداگانه شمرده می‌شوند.
+- هر بسته شامل ۱۰ فایل تولیدی است، به‌جز بسته پایانی؛ موجودی بازنگری‌شده ۱۸۸ فایل در ۱۹ بسته است. تست‌ها و تنظیمات پشتیبان جداگانه شمرده می‌شوند.
 
 ## ساختار مخزن
 
@@ -71,6 +71,13 @@ MetaTrader-5.1/
 │   │   ├── __init__.py
 │   │   ├── client.py
 │   │   └── reconnect.py
+│   │
+│   ├── chart_context/            # مالک زمینه و Snapshot چارت فعال
+│   │   ├── __init__.py
+│   │   ├── active_chart.py
+│   │   ├── chart_snapshot.py
+│   │   ├── visible_range.py
+│   │   └── chart_events.py
 │   │
 │   ├── terminal/                 # مالک وضعیت و اطلاعات ترمینال
 │   │   ├── __init__.py
@@ -223,6 +230,18 @@ MetaTrader-5.1/
 │   │   ├── __init__.py
 │   │   └── candle_strength.py
 │   │
+│   ├── trend_strength/           # ارزیابی قابل‌اندازه‌گیری قدرت و ضعف روند
+│   │   ├── __init__.py
+│   │   ├── strength.py
+│   │   ├── weakness.py
+│   │   └── classification.py
+│   │
+│   ├── entry_exit/                # سناریوهای ورود، ابطال و اهداف خروج
+│   │   ├── __init__.py
+│   │   ├── setup.py
+│   │   ├── invalidation.py
+│   │   └── targets.py
+│   │
 │   ├── multi_timeframe/          # تحلیل چند تایم‌فریمی
 │   │   ├── __init__.py
 │   │   └── alignment.py
@@ -246,7 +265,9 @@ MetaTrader-5.1/
 │   ├── validation.py
 │   ├── engine.py
 │   ├── lifecycle.py
-│   └── decision_trace.py
+│   ├── decision_trace.py
+│   ├── risk_levels.py
+│   └── exit_paths.py
 │
 ├── chart/                        # لایه نمایش خروجی تحلیل
 │   ├── __init__.py
@@ -336,6 +357,7 @@ MetaTrader-5.1/
     │   ├── test_market_depth.py
     │   ├── test_indicators.py
     │   ├── test_chart_tools.py
+│   ├── test_chart_context.py
     │   ├── test_graphical_objects.py
     │   ├── test_economic_calendar.py
     │   ├── test_account_info.py
@@ -371,6 +393,8 @@ MetaTrader-5.1/
     │   ├── test_order_blocks.py
     │   ├── test_fair_value_gaps.py
     │   ├── test_momentum.py
+│   ├── test_trend_strength.py
+│   ├── test_entry_exit.py
     │   ├── test_multi_timeframe.py
     │   ├── test_regime.py
     │   ├── test_evidence.py
@@ -459,3 +483,14 @@ MetaTrader-5.1/
 | لایه `strategies/` یا `plugins/` | فعلاً ایجاد نشود؛ در صورت نیاز واقعی به چند استراتژی مستقل، `strategies/` با قرارداد مشخص بررسی شود. `plugins/` بدون نیازمندی روشن بیش‌ازحد عمومی است. | وجود چند استراتژی مستقل، چرخه عمر جداگانه و نیاز مستند به توسعه/بارگذاری مستقل. |
 
 این تصمیم‌ها ساختار فعلی را به‌عنوان خط‌مبنای پیشنهادی ثبت می‌کنند؛ به‌تنهایی اثبات‌کننده وجود پیاده‌سازی، تست یا enforcement خودکار نیستند. هر تغییر ساختاری باید با حفظ قابلیت‌ها، بررسی وابستگی‌ها و ثبت ADR انجام شود.
+
+
+## تحلیلگر تصویری روی چارت
+
+هدف محصول، تحلیل تکنیکال قابل مشاهده روی چارت MT5 است: تشخیص و ترسیم روند، Swing High/Low، حمایت/مقاومت، BOS/CHoCH، نواحی ورود، حدضرر و اهداف خروج، همراه با درجه قدرت/ضعف و شواهد هر نتیجه. خروجی باید با ابزارهای بومی MT5 روی چارت دیده شود و با تغییر چارت/بازار به‌صورت idempotent و کنترل‌شده به‌روزرسانی شود. موتور تحلیل از عملیات ترسیم جداست؛ تحلیل تصمیم می‌گیرد و لایه chart نقشه ترسیم می‌سازد و آداپتور MT5 آن را اجرا می‌کند.
+
+- [سیاست منبع داده](docs/DATA_SOURCE_POLICY.md)
+- [پوشش ابزارهای تحلیل و ترسیم](docs/MT5_TOOL_COVERAGE.md)
+- [Manifest و بسته‌های ده‌فایلی](docs/FILE_MANIFEST.md)
+
+**Python target:** 3.13.17. سازگاری wheel رسمی MetaTrader5 روی Windows باید پیش از تثبیت وابستگی و اجرای Batch 01 عملاً آزمایش شود.
