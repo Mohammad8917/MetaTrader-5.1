@@ -198,9 +198,7 @@ def find_cycles(graph: dict[str, set[str]]) -> list[list[str]]:
     return cycles
 
 
-def forbidden_external_imports(
-    owner: str, tree: ast.AST, dynamic_targets: set[str]
-) -> list[str]:
+def forbidden_external_imports(owner: str, tree: ast.AST, dynamic_targets: set[str]) -> list[str]:
     forbidden_roots = FORBIDDEN_EXTERNAL_IMPORTS.get(owner, set())
     if not forbidden_roots:
         return []
