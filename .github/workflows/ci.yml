@@ -25,27 +25,30 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version-file: ".python-version"
-          cache: pip
-      - name: Install project and development tools
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install -e ".[dev]"
+      - name: Install uv
+        uses: astral-sh/setup-uv@066e4c396b7668dc9316a651692a9baad80f5e4e
+        with:
+          version: "0.13.13"
+          require-checksums: true
+          enable-cache: true
+      - name: Install project dependencies from lock
+        run: uv sync --locked --extra dev
       - name: Verify project metadata
-        run: python -c "import sys; assert sys.version_info[:3] == (3, 13, 17), sys.version"
+        run: uv run --locked python -c "import sys; assert sys.version_info[:3] == (3, 13, 17), sys.version"
       - name: Lint
-        run: ruff check .
+        run: uv run --locked ruff check .
       - name: Formatter diagnostics
-        run: ruff format --diff tests/test_stage0_governance.py || true
+        run: uv run --locked ruff format --diff tests/test_stage0_governance.py || true
       - name: Format check
-        run: ruff format --check .
+        run: uv run --locked ruff format --check .
       - name: Static type check
-        run: mypy
+        run: uv run --locked mypy
       - name: Architecture boundaries
-        run: python tools/check_architecture.py
+        run: uv run --locked python tools/check_architecture.py
       - name: Manifest and repository inventory
-        run: python tools/validate_manifest.py
+        run: uv run --locked python tools/validate_manifest.py
       - name: Tests
-        run: pytest
+        run: uv run --locked pytest
 
   metatrader5-wheel:
     name: MetaTrader5 CPython 3.13 Windows wheel
@@ -57,15 +60,18 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version-file: ".python-version"
-          cache: pip
-      - name: Install Windows MT5 extra
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install -e ".[mt5]"
+      - name: Install uv
+        uses: astral-sh/setup-uv@066e4c396b7668dc9316a651692a9baad80f5e4e
+        with:
+          version: "0.13.13"
+          require-checksums: true
+          enable-cache: true
+      - name: Install project dependencies from lock
+        run: uv sync --locked --extra mt5
       - name: Import official MetaTrader5 package
-        run: python -c "import MetaTrader5; print('MetaTrader5 import succeeded')"
+        run: uv run --locked python -c "import MetaTrader5; print('MetaTrader5 import succeeded')"
       - name: Verify interpreter patch
-        run: python -c "import sys; assert sys.version_info[:3] == (3, 13, 17), sys.version"
+        run: uv run --locked python -c "import sys; assert sys.version_info[:3] == (3, 13, 17), sys.version"
 
   secret-scan:
     name: Secret scanning
