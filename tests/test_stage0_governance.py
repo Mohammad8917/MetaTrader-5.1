@@ -103,8 +103,10 @@ def test_stage0_support_files_are_present() -> None:
         "docs/BRANCH_PROTECTION_POLICY.md",
         "docs/LEGACY_INVENTORY.md",
         "docs/IMPLEMENTATION_STATUS.json",
+        "docs/ENGINEERING_REMEDIATION_PLAN.md",
         "tools/__init__.py",
         "tools/check_architecture.py",
+        "tools/governance.py",
         "tools/validate_manifest.py",
     )
     for relative in required:
@@ -403,7 +405,6 @@ def test_zero_carryover_allows_eligible_only_with_complete_evidence() -> None:
     )
     assert state == "ELIGIBLE"
     assert reasons == []
-
 
 
 def test_zero_carryover_rejects_skipped_or_vacuous_test_evidence() -> None:

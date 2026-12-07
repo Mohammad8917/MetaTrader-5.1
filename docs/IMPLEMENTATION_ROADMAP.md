@@ -290,3 +290,14 @@ The transition to the next phase requires a written gate record containing:
 No transition may be inferred from silence, elapsed time, a merged PR, or a passing subset of checks.
 
 **Non-negotiable decision:** unresolved current-phase debt = phase not complete = next phase prohibited. Zero-carryover is a release gate, not an aspiration.
+
+
+## 12. Machine-enforced phase debt closure
+
+The normative hand-off rule is implemented by `tools/governance.py`. At a formal phase-closure attempt, run:
+
+```bash
+python tools/governance.py --require-eligible
+```
+
+The command must remain BLOCKED while any in-scope finding is unresolved, any required check is not PASS, the independent review is absent, or explicit owner acceptance is missing. A finding marked CLOSED is invalid without a resolving commit SHA, executed non-vacuous test evidence (positive collected count; zero skipped/xfail/xpass/flaky), and an independent verifier passing the same SHA. This command is a phase-closure gate, not a requirement that every remediation PR immediately close the entire stage.

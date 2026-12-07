@@ -62,6 +62,7 @@ MetaTrader-5.1/
 │   ├── MODULE_RESPONSIBILITY_MATRIX.md
 │   ├── DEPENDENCY_RULES.md
 │   ├── IMPLEMENTATION_ROADMAP.md
+│   ├── ENGINEERING_REMEDIATION_PLAN.md
 │   ├── SECURITY_SCAN_ALLOWLIST.md
 │   ├── BRANCH_PROTECTION_POLICY.md
 │   ├── LEGACY_INVENTORY.md
@@ -86,6 +87,7 @@ MetaTrader-5.1/
 ├── tools/
 │   ├── __init__.py
 │   ├── check_architecture.py
+│   ├── governance.py
 │   └── validate_manifest.py
 │
 ├── core/                         # هسته قراردادها و ارتباطات

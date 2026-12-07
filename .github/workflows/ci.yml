@@ -35,9 +35,7 @@ jobs:
       - name: Lint
         run: ruff check .
       - name: Format check
-        run: |
-          ruff format --diff tests/test_stage0_governance.py
-          ruff format --check .
+        run: ruff format --check .
       - name: Static type check
         run: mypy
       - name: Architecture boundaries
