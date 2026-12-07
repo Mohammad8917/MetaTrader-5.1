@@ -163,9 +163,7 @@ def test_architecture_cycle_detector_rejects_cycles() -> None:
         "analysis.structure": {"analysis.swings"},
         "analysis.swings": {"analysis.structure"},
     }
-    assert find_cycles(graph) == [
-        ["analysis.structure", "analysis.swings", "analysis.structure"]
-    ]
+    assert find_cycles(graph) == [["analysis.structure", "analysis.swings", "analysis.structure"]]
 
 
 def test_architecture_cycle_detector_accepts_acyclic_graph() -> None:

@@ -119,9 +119,7 @@ def resolve_python_imports(
             elif base_target:
                 targets.add(base_target)
             elif base.split(".", 1)[0] in PYTHON_ROOTS:
-                errors.append(
-                    f"{path.relative_to(ROOT)}: unresolved internal import {base!r}"
-                )
+                errors.append(f"{path.relative_to(ROOT)}: unresolved internal import {base!r}")
 
     return targets, errors
 
@@ -155,8 +153,10 @@ def dynamic_imports(path: Path, tree: ast.AST) -> tuple[set[str], list[str]]:
         )
         if not is_dynamic:
             continue
-        if not node.args or not isinstance(node.args[0], ast.Constant) or not isinstance(
-            node.args[0].value, str
+        if (
+            not node.args
+            or not isinstance(node.args[0], ast.Constant)
+            or not isinstance(node.args[0].value, str)
         ):
             errors.append(
                 f"{path.relative_to(ROOT)}:{node.lineno}: dynamic import target must be a "
@@ -214,9 +214,7 @@ def check_python_architecture(files: list[Path]) -> list[str]:
         for dynamic_target in dynamic_targets:
             resolved = longest_local_module(dynamic_target, modules)
             if dynamic_target.split(".", 1)[0] in PYTHON_ROOTS and resolved is None:
-                errors.append(
-                    f"{relative}: unresolved dynamic internal import {dynamic_target!r}"
-                )
+                errors.append(f"{relative}: unresolved dynamic internal import {dynamic_target!r}")
             elif resolved:
                 targets.add(resolved)
         graph[python_module_name(path)].update(targets)
@@ -237,9 +235,7 @@ def check_python_architecture(files: list[Path]) -> list[str]:
             if imported_root != owner and any(
                 part.startswith("_") and not part.startswith("__") for part in parts[1:]
             ):
-                errors.append(
-                    f"{relative}: cross-module private import is forbidden: {imported}"
-                )
+                errors.append(f"{relative}: cross-module private import is forbidden: {imported}")
 
     for cycle in find_cycles(graph):
         errors.append(f"Python import cycle detected: {' -> '.join(cycle)}")
