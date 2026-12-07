@@ -194,6 +194,8 @@ A module is not implementation-complete because its directory or file exists. Ac
 
 CI must reject imports from `analysis` to `mt5`/network/chart/signals; from `chart` to analysis implementation internals or MT5 private internals; from `signals` to MT5 adapters; and from `mt5` adapters into analysis. Runtime tests must also prove object ownership, idempotent redraw, and preservation of user-created objects.
 
+The Stage 0 static denylist also rejects known network, database and native-process entry points from `core`, `analysis`, `signals` and `chart`, including common HTTP/socket clients, FTP/SMTP/Telnet/XML-RPC clients, WebSocket/gRPC/ZeroMQ/SSH clients, database drivers/ORMs, `subprocess` and `ctypes`. This is a conservative known-import denylist, not a sandbox or proof against indirect calls, aliases hidden behind third-party wrappers, reflection, or runtime dependency injection. Any new I/O-capable dependency requires explicit architecture review and a regression test; static success never replaces runtime and provenance tests.
+
 
 ## 13. Port-first delivery and forward dependencies
 
