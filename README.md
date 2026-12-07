@@ -1,11 +1,32 @@
-# MT5-INTELLIGENCE
+# MetaTrader-5.1
 
-این README نمای کلی ساختار پیشنهادی مخزن را نشان می‌دهد. درخت داخل بلوک متنی قرار گرفته تا تورفتگی‌ها و شاخه‌های تو‌در‌تو در GitHub و سایر نمایشگرهای Markdown دقیقاً حفظ شوند.
+این README نمای کلی ساختار پیشنهادی مخزن MetaTrader-5.1 را نشان می‌دهد. این درخت نقشه هدف است و وجود کد، تست یا CI را اثبات نمی‌کند. درخت داخل بلوک متنی قرار گرفته تا تورفتگی‌ها و شاخه‌های تو‌در‌تو در GitHub و سایر نمایشگرهای Markdown دقیقاً حفظ شوند.
+
+## قانون توقف و همسانی اجباری شاخه‌ها (قفل بین‌مرحله‌ای)
+
+این قانون برای تمام مراحل، Batchها و PRها اجباری و غیرقابل‌چشم‌پوشی است:
+
+1. در هر لحظه فقط یک Batch تولیدی می‌تواند در حال اجرا یا بازبینی باشد؛ Batch بعدی تا بسته‌شدن کامل مرحله جاری ممنوع است.
+2. پیش از آغاز هر Batch، شاخه آن باید از آخرین main ساخته شده باشد و مقایسه GitHub باید دقیقاً 0 ahead / 0 behind را در نقطه شروع نشان دهد.
+3. پس از تکمیل Batch، تمام تست‌ها، کنترل معماری، بازبینی مستقل و معیارهای پذیرش باید موفق باشند؛ سپس PR همان Batch ادغام می‌شود.
+4. بعد از ادغام، شاخه مرحله باید با main مقایسه شود و فقط در صورت 0 ahead / 0 behind، برابری SHAها، نبود PR بازِ متعلق به همان Batch و ثبت شواهد، مرحله بسته محسوب می‌شود.
+5. اگر حتی 1 commit جلوتر یا 1 commit عقب‌تر باشد، اختلاف فایل/درخت وجود داشته باشد، CI ناموفق/درحال اجرا باشد یا PR باز بماند، وضعیت مرحله «متوقف» است و آغاز Batch بعدی ممنوع است.
+6. اصلاح اختلاف باید با بررسی commitها و علت واگرایی انجام شود؛ حذف commit، force-push، بستن صوری PR یا نادیده‌گرفتن اختلاف راه‌حل قابل‌قبول نیست.
+7. در هر انتقال مرحله، README.md، درخت واقعی Git، FILE_MANIFEST.md و شماره Batch باید 100٪ از نظر مسیرهای تولیدی و تخصیص بسته‌ها منطبق باشند. هر اختلاف، حتی یک مسیر، Gate را می‌بندد.
+8. شمارش ahead/behind فقط تعداد commitهای متمایز در مقایسه دو ref است، نه تعداد فایل یا نقص. معیار نهایی، همسانی refها و شواهد Git است.
+
+**قاعده قطعی:** هیچ مرحله‌ای به دلیل فشار زمانی، آماده‌بودن بخشی از کد یا وجود فایل در درخت، حق عبور از این قفل را ندارد.
+
+## نقشه اجرا و تقسیم‌بندی ده‌فایلی
+
+- [نقشه راه اجرایی](docs/IMPLEMENTATION_ROADMAP.md)
+- [Manifest کامل فایل‌ها و شماره بسته‌های ده‌فایلی](docs/FILE_MANIFEST.md)
+- هر بسته شامل ۱۰ فایل تولیدی است، به‌جز بسته پایانی؛ موجودی بازنگری‌شده ۱۸۹ فایل در ۱۹ بسته است. تست‌ها و تنظیمات پشتیبان جداگانه شمرده می‌شوند.
 
 ## ساختار مخزن
 
 ```text
-MT5-INTELLIGENCE/
+MetaTrader-5.1/
 │
 ├── README.md
 ├── LICENSE
@@ -36,7 +57,10 @@ MT5-INTELLIGENCE/
 │   ├── BRIDGE_PROTOCOL.md
 │   ├── TEST_STRATEGY.md
 │   ├── MODULE_RESPONSIBILITY_MATRIX.md
-│   └── DEPENDENCY_RULES.md
+│   ├── DEPENDENCY_RULES.md
+│   ├── IMPLEMENTATION_ROADMAP.md
+│   ├── DATA_SOURCE_POLICY.md
+│   └── FILE_MANIFEST.md
 │
 ├── scripts/
 │   ├── probe_mt5.py
@@ -63,6 +87,14 @@ MT5-INTELLIGENCE/
 │   │   ├── __init__.py
 │   │   ├── client.py
 │   │   └── reconnect.py
+│   │
+│   ├── chart_context/            # مالک زمینه و Snapshot چارت فعال
+│   │   ├── __init__.py
+│   │   ├── active_chart.py
+│   │   ├── chart_snapshot.py
+│   │   ├── visible_range.py
+│   │   ├── chart_events.py
+│   │   └── timeframe_context.py
 │   │
 │   ├── terminal/                 # مالک وضعیت و اطلاعات ترمینال
 │   │   ├── __init__.py
@@ -215,6 +247,18 @@ MT5-INTELLIGENCE/
 │   │   ├── __init__.py
 │   │   └── candle_strength.py
 │   │
+│   ├── trend_strength/           # ارزیابی قابل‌اندازه‌گیری قدرت و ضعف روند
+│   │   ├── __init__.py
+│   │   ├── strength.py
+│   │   ├── weakness.py
+│   │   └── classification.py
+│   │
+│   ├── entry_exit/                # سناریوهای ورود، ابطال و اهداف خروج
+│   │   ├── __init__.py
+│   │   ├── setup.py
+│   │   ├── invalidation.py
+│   │   └── targets.py
+│   │
 │   ├── multi_timeframe/          # تحلیل چند تایم‌فریمی
 │   │   ├── __init__.py
 │   │   └── alignment.py
@@ -238,13 +282,20 @@ MT5-INTELLIGENCE/
 │   ├── validation.py
 │   ├── engine.py
 │   ├── lifecycle.py
-│   └── decision_trace.py
+│   ├── decision_trace.py
+│   ├── risk_levels.py
+│   └── exit_paths.py
 │
 ├── chart/                        # لایه نمایش خروجی تحلیل
 │   ├── __init__.py
 │   ├── adapter.py
 │   ├── object_ids.py
-│   └── layers.py
+│   ├── layers.py
+│   ├── drawing_plan.py
+│   ├── drawing_executor.py
+│   ├── annotation_manager.py
+│   ├── chart_reconciliation.py
+│   └── object_identity.py
 │
 ├── telegram/                     # ارتباط و انتشار در تلگرام
 │   ├── __init__.py
@@ -328,6 +379,7 @@ MT5-INTELLIGENCE/
     │   ├── test_market_depth.py
     │   ├── test_indicators.py
     │   ├── test_chart_tools.py
+    │   ├── test_chart_context.py
     │   ├── test_graphical_objects.py
     │   ├── test_economic_calendar.py
     │   ├── test_account_info.py
@@ -339,6 +391,14 @@ MT5-INTELLIGENCE/
     │   ├── test_bridge_protocol.py
     │   ├── test_bridge_integration.py
     │   └── test_bridge_recovery.py
+    │
+    ├── core/
+    │   ├── __init__.py
+    │   ├── test_errors.py
+    │   ├── test_status.py
+    │   ├── test_events.py
+    │   ├── test_bus.py
+    │   └── test_dispatcher.py
     │
     ├── contracts/
     │   ├── __init__.py
@@ -355,6 +415,8 @@ MT5-INTELLIGENCE/
     │   ├── test_order_blocks.py
     │   ├── test_fair_value_gaps.py
     │   ├── test_momentum.py
+    │   ├── test_trend_strength.py
+    │   ├── test_entry_exit.py
     │   ├── test_multi_timeframe.py
     │   ├── test_regime.py
     │   ├── test_evidence.py
@@ -368,13 +430,20 @@ MT5-INTELLIGENCE/
     │   ├── test_validation.py
     │   ├── test_engine.py
     │   ├── test_lifecycle.py
-    │   └── test_decision_trace.py
+    │   ├── test_decision_trace.py
+    │   ├── test_risk_levels.py
+    │   └── test_exit_paths.py
     │
     ├── chart/
     │   ├── __init__.py
     │   ├── test_adapter.py
     │   ├── test_object_ids.py
-    │   └── test_layers.py
+    │   ├── test_layers.py
+    │   ├── test_drawing_plan.py
+    │   ├── test_drawing_executor.py
+    │   ├── test_annotation_manager.py
+    │   ├── test_chart_reconciliation.py
+    │   └── test_object_identity.py
     │
     ├── telegram/
     │   ├── __init__.py
@@ -443,3 +512,14 @@ MT5-INTELLIGENCE/
 | لایه `strategies/` یا `plugins/` | فعلاً ایجاد نشود؛ در صورت نیاز واقعی به چند استراتژی مستقل، `strategies/` با قرارداد مشخص بررسی شود. `plugins/` بدون نیازمندی روشن بیش‌ازحد عمومی است. | وجود چند استراتژی مستقل، چرخه عمر جداگانه و نیاز مستند به توسعه/بارگذاری مستقل. |
 
 این تصمیم‌ها ساختار فعلی را به‌عنوان خط‌مبنای پیشنهادی ثبت می‌کنند؛ به‌تنهایی اثبات‌کننده وجود پیاده‌سازی، تست یا enforcement خودکار نیستند. هر تغییر ساختاری باید با حفظ قابلیت‌ها، بررسی وابستگی‌ها و ثبت ADR انجام شود.
+
+
+## تحلیلگر تصویری روی چارت
+
+هدف محصول، تحلیل تکنیکال قابل مشاهده روی چارت MT5 است: تشخیص و ترسیم روند، Swing High/Low، حمایت/مقاومت، BOS/CHoCH، نواحی ورود، حدضرر و اهداف خروج، همراه با درجه قدرت/ضعف و شواهد هر نتیجه. خروجی باید با ابزارهای بومی MT5 روی چارت دیده شود و با تغییر چارت/بازار به‌صورت idempotent و کنترل‌شده به‌روزرسانی شود. موتور تحلیل از عملیات ترسیم جداست؛ تحلیل تصمیم می‌گیرد و لایه chart نقشه ترسیم می‌سازد و آداپتور MT5 آن را اجرا می‌کند.
+
+- [سیاست منبع داده](docs/DATA_SOURCE_POLICY.md)
+- [پوشش ابزارهای تحلیل و ترسیم](docs/MT5_TOOL_COVERAGE.md)
+- [Manifest و بسته‌های ده‌فایلی](docs/FILE_MANIFEST.md)
+
+**Python target:** 3.13.17. سازگاری wheel رسمی MetaTrader5 روی Windows باید پیش از تثبیت وابستگی و اجرای Batch 01 عملاً آزمایش شود.
