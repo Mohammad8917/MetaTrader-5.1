@@ -31,8 +31,22 @@
     "A real MT5 terminal is not available in generic CI; native chart behavior requires separate Windows terminal evidence.",
     "The legacy governance branch has two unique documentation commits and is 28 commits behind main; preserve it until final owner review and cleanup disposition."
   ],
-  "last_verified_commit": "2bb33f41fe50d0ebb7c720307e45f30020098533",
+  "last_verified_commit": "5f6c04a7feda6c3d8c8db4757b93af75e368977a",
   "evidence": [
+    {
+      "gate": "pr_ci_on_exact_candidate_sha",
+      "result": "SUCCESS",
+      "subject_sha": "5f6c04a7feda6c3d8c8db4757b93af75e368977a",
+      "pull_request": 3,
+      "run_id": 47819368998,
+      "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47819368998",
+      "jobs": [
+        "Python 3.13.17 quality (Ubuntu)",
+        "MetaTrader5 CPython 3.13 Windows wheel",
+        "Secret scanning"
+      ],
+      "pytest": "33 passed"
+    },
     {
       "gate": "draft_pr_ci_on_exact_candidate_sha",
       "result": "SUCCESS",
@@ -96,12 +110,12 @@
   ],
   "review_candidate": {
     "branch": "engineering/stage0-review-candidate-20261207",
-    "commit": "2bb33f41fe50d0ebb7c720307e45f30020098533",
+    "commit": "5f6c04a7feda6c3d8c8db4757b93af75e368977a",
     "pull_request": 3,
     "draft": true,
-    "ci_run_id": 47812716204,
+    "ci_run_id": 47819368998,
     "ci_result": "SUCCESS",
-    "pytest": "29 passed"
+    "pytest": "33 passed"
   },
   "per_batch_windows_tool_gate": {
     "policy": "MANDATORY_AFTER_EACH_COMPLETED_TEN_FILE_PRODUCTION_BATCH",
@@ -201,5 +215,12 @@
     "FINAL_LEGACY_REGRESSION_REVIEW_AND_OWNER_APPROVED_CLEANUP",
     "RERUN_COMPLETE_SUITES_AND_VERIFY_FINAL_EXACT_SHA",
     "OWNER_ACCEPTS_FINAL_EVIDENCE_AND_AUTHORIZES_BATCH_01"
-  ]
+  ],
+  "latest_exact_head_ci": {
+    "subject_sha": "5f6c04a7feda6c3d8c8db4757b93af75e368977a",
+    "run_id": 47819368998,
+    "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47819368998",
+    "result": "SUCCESS",
+    "pytest": "33 passed"
+  }
 }
