@@ -136,7 +136,7 @@ The product includes a visible, chart-operating technical analyst. It is not lim
 
 ### 10.2 Ownership boundaries
 
-- `mt5.chart_context`: active chart identity, symbol, timeframe, visible range, immutable chart snapshots and chart lifecycle events. It acquires context; it does not interpret price action.
+- `mt5.chart_context`: active chart identity, symbol, timeframe, visible range, immutable chart snapshots, same-terminal supplementary timeframe contexts and chart lifecycle events. It acquires context; it does not interpret price action.
 - `analysis`: pure analysis of supplied snapshots. It owns swings, structure, levels, trendlines, liquidity, imbalance, momentum, regime, trend strength/weakness and evidence. It does not import MT5 or draw.
 - `analysis.entry_exit`: candidate setup, invalidation and target calculations. It does not execute orders.
 - `signals`: combines validated analysis outputs into signal/risk/exit lifecycle decisions. Signal output is not an order-placement command.
@@ -151,7 +151,7 @@ Every drawing command must include a stable object key, chart ID, symbol, timefr
 
 ### 10.4 Source-of-truth and data constraints
 
-Live technical analysis consumes the selected MT5 chart context and market data available from the connected MT5 terminal. External market-price APIs, websites, REST feeds and third-party quote services are prohibited for live analysis unless an explicit owner-approved ADR changes this rule. Analysis is deterministic over its supplied snapshot and must record source, symbol, timeframe, bar range, timestamp and completeness. Economic calendar is a separate optional context, not a substitute market-price feed. Historical backtesting must declare whether data comes from recorded chart/terminal history or an explicitly approved dataset; it must never silently mix live and external sources.
+Live technical analysis consumes the selected MT5 chart as the primary visual context and, for multi-timeframe analysis, additional symbol/timeframe contexts requested from the same connected MT5 terminal. Every context retains its own chart/source identity, symbol, timeframe and time range. External market-price APIs, websites, REST feeds and third-party quote services are prohibited for live analysis unless an explicit owner-approved ADR changes this rule. Analysis is deterministic over its supplied snapshot and must record source, symbol, timeframe, bar range, timestamp and completeness. Economic calendar is a separate optional context, not a substitute market-price feed. Historical backtesting must declare whether data comes from recorded chart/terminal history or an explicitly approved dataset; it must never silently mix live and external sources.
 
 ### 10.5 Non-goals and safety boundaries
 
