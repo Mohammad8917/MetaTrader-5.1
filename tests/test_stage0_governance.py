@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_project_targets_exact_python_patch() -> None:
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     assert project["project"]["requires-python"] == "==3.13.17"
+    assert (ROOT / ".python-version").read_text(encoding="utf-8").strip() == "3.13.17"
     assert project["project"]["version"] == "0.1.0"
 
 
@@ -73,6 +74,7 @@ def test_architecture_import_boundary_checker() -> None:
 
 def test_stage0_support_files_are_present() -> None:
     required = (
+        ".python-version",
         "pyproject.toml",
         ".gitignore",
         ".env.example",
