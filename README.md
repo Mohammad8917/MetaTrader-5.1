@@ -64,6 +64,10 @@ MetaTrader-5.1/
 │   ├── DATA_SOURCE_POLICY.md
 │   └── FILE_MANIFEST.md
 │
+├── schemas/
+│   └── bridge/
+│       └── envelope.schema.json
+│
 ├── scripts/
 │   ├── probe_mt5.py
 │   ├── probe_symbols.py
@@ -352,6 +356,7 @@ MetaTrader-5.1/
     ├── __init__.py
     ├── conftest.py
     ├── test_stage0_governance.py
+    ├── test_bridge_schema.py
     ├── test_stage0_governance.py
     │
     ├── fixtures/
