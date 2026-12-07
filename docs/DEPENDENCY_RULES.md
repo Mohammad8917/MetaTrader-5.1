@@ -212,3 +212,19 @@ A package may be delivered before its concrete external adapter only when its pu
 ### 13.1 Object-ID boundary
 
 `chart.object_ids` owns namespace/format constants, parsing and validation. `chart.object_identity` owns deterministic identity derivation from typed scope and evidence. The latter consumes the former; the former must not import the latter. They are separate modules with separate tests and no duplicate authority.
+
+
+## 14. Non-transferable phase debt and hand-off control
+
+This section is mandatory across all modules, Batches, PRs, and engineering phases. It complements the detailed delivery gate in `docs/IMPLEMENTATION_ROADMAP.md`.
+
+1. A module or Batch must not hand unresolved in-scope debt to a consumer, downstream module, later Batch, integration phase, or cleanup phase. The producing phase remains accountable until the issue is corrected and verified.
+2. A downstream consumer must not compensate silently for an upstream defect by adding duplicate validation, fallback behavior, undocumented coercion, shadow state, adapter workarounds, or alternate ownership. Such a workaround does not close the originating debt and may create a second defect.
+3. Before a public contract is declared stable or consumed by the next layer, its owner, semantics, validation, versioning, errors, lifecycle, side effects, compatibility behavior, and required contract tests must be explicit and accepted.
+4. Missing ownership, ambiguous responsibility, unresolved dependency direction, incompatible DTO/schema semantics, missing failure behavior, or unverified adapter behavior blocks the affected hand-off. Do not let downstream implementation guess the intended contract.
+5. A phase finding must remain traceable to its originating requirement, module/contract, owner, correction, exact resolving commit, and verification evidence. Moving a finding to another issue, document, branch, or milestone does not resolve it.
+6. A phase may record an unrelated external backlog item only after a written impact analysis proves it cannot affect the current module, public contract, security, correctness, tests, downstream consumers, or acceptance. The item must have an owner and explicit boundary. This narrow classification is not a waiver for defects in the current scope.
+7. If a later module exposes a defect in an already accepted upstream contract, stop affected downstream work, reopen the earliest affected owner/phase, correct the source contract, and rerun all affected contract, integration, and regression tests. Do not normalize the defect in the consumer and pretend the producer was correct.
+8. No module is accepted solely because its own unit tests pass if its public boundary, dependent contracts, integration behavior, security obligations, or required runtime evidence remain unverified.
+
+**Hard rule:** an unresolved in-scope contract, ownership, implementation, test, security, compatibility, or evidence defect blocks the affected hand-off. No downstream module may inherit it as assumed behavior.
