@@ -233,8 +233,7 @@ def check_python_architecture(files: list[Path]) -> list[str]:
         errors.extend(dynamic_errors)
         for forbidden in forbidden_external_imports(owner, tree, dynamic_targets):
             errors.append(
-                f"{relative}: {owner} must not import forbidden external dependency: "
-                f"{forbidden}"
+                f"{relative}: {owner} must not import forbidden external dependency: {forbidden}"
             )
         for dynamic_target in dynamic_targets:
             resolved = longest_local_module(dynamic_target, modules)
