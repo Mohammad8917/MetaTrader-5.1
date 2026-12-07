@@ -347,7 +347,11 @@ def test_zero_carryover_rejects_owner_as_independent_verifier() -> None:
     from tools.governance import validate_finding_registry
 
     finding = _finding("CLOSED")
-    finding["resolution"]["independent_verification"]["verifier"] = "producer"  # type: ignore[index]
+    resolution = finding["resolution"]
+    assert isinstance(resolution, dict)
+    verification = resolution["independent_verification"]
+    assert isinstance(verification, dict)
+    verification["verifier"] = "producer"
     assert any(
         "independent of owner" in error
         for error in validate_finding_registry([finding])

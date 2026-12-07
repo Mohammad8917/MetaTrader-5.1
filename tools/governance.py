@@ -99,11 +99,12 @@ if __name__ == "__main__":
     structural = validate_finding_registry(findings)
     if structural:
         raise SystemExit("\\n".join(structural))
+    evidence = document.get("phase_acceptance_evidence", {})
     result, reasons = evaluate_phase_acceptance(
         findings,
-        document.get("phase_acceptance_evidence", {}).get("required_checks", {}),
-        independent_review=document.get("phase_acceptance_evidence", {}).get("independent_review", "NOT_RECORDED"),
-        owner_acceptance=document.get("phase_acceptance_evidence", {}).get("owner_acceptance", False),
+        evidence.get("required_checks", {}),
+        independent_review=evidence.get("independent_review", "NOT_RECORDED"),
+        owner_acceptance=evidence.get("owner_acceptance", False),
     )
     print(f"Phase acceptance: {result}")
     for reason in reasons:
