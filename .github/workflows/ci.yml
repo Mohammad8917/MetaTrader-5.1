@@ -34,6 +34,9 @@ jobs:
         run: python -c "import sys; assert sys.version_info[:3] == (3, 13, 17), sys.version"
       - name: Lint
         run: ruff check .
+      - name: Format preview (diagnostic)
+        run: ruff format --diff .
+        continue-on-error: true
       - name: Format check
         run: ruff format --check .
       - name: Static type check
