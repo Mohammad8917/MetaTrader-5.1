@@ -284,3 +284,111 @@ def test_secret_scan_allowlist_is_exact_and_documented() -> None:
     policy = (ROOT / "docs/SECURITY_SCAN_ALLOWLIST.md").read_text(encoding="utf-8")
     assert expected in policy
     assert "No detector rule is globally disabled" in policy
+
+
+
+def _finding(status: str = "OPEN") -> dict[str, object]:
+    item: dict[str, object] = {
+        "id": "TEST-001",
+        "status": status,
+        "severity": "HIGH",
+        "owner": "producer",
+        "scope": "current-batch",
+        "description": "synthetic finding for governance tests",
+    }
+    if status == "CLOSED":
+        item["resolution"] = {
+            "commit": "a" * 40,
+            "tests": ["pytest tests/test_stage0_governance.py"],
+            "independent_verification": {
+                "verifier": "independent-reviewer",
+                "commit": "a" * 40,
+                "result": "PASS",
+            },
+        }
+    return item
+
+
+def test_zero_carryover_blocks_open_finding() -> None:
+    from tools.governance import evaluate_phase_acceptance
+
+    state, reasons = evaluate_phase_acceptance(
+        [_finding()],
+        {"quality": "PASS"},
+        independent_review="APPROVED",
+        owner_acceptance=True,
+    )
+    assert state == "BLOCKED"
+    assert any("TEST-001" in reason for reason in reasons)
+
+
+def test_zero_carryover_rejects_missing_owner_and_scope() -> None:
+    from tools.governance import validate_finding_registry
+
+    finding = _finding()
+    finding["owner"] = ""
+    finding["scope"] = ""
+    errors = validate_finding_registry([finding])
+    assert any("missing owner" in error for error in errors)
+    assert any("missing scope" in error for error in errors)
+
+
+def test_zero_carryover_rejects_closed_without_resolution_commit() -> None:
+    from tools.governance import validate_finding_registry
+
+    finding = _finding("CLOSED")
+    finding["resolution"] = {"commit": "not-a-sha", "tests": ["pytest"]}
+    errors = validate_finding_registry([finding])
+    assert any("invalid resolving commit SHA" in error for error in errors)
+    assert any("independent verification" in error for error in errors)
+
+
+def test_zero_carryover_rejects_owner_as_independent_verifier() -> None:
+    from tools.governance import validate_finding_registry
+
+    finding = _finding("CLOSED")
+    finding["resolution"]["independent_verification"]["verifier"] = "producer"  # type: ignore[index]
+    assert any(
+        "independent of owner" in error
+        for error in validate_finding_registry([finding])
+    )
+
+
+def test_zero_carryover_rejects_failed_or_missing_required_checks() -> None:
+    from tools.governance import evaluate_phase_acceptance
+
+    state, reasons = evaluate_phase_acceptance(
+        [_finding("CLOSED")],
+        {"quality": "PASS", "security": "FAIL"},
+        independent_review="APPROVED",
+        owner_acceptance=True,
+    )
+    assert state == "BLOCKED"
+    assert any("security" in reason for reason in reasons)
+
+
+def test_zero_carryover_requires_independent_review_and_owner_acceptance() -> None:
+    from tools.governance import evaluate_phase_acceptance
+
+    state, reasons = evaluate_phase_acceptance(
+        [_finding("CLOSED")],
+        {"quality": "PASS"},
+        independent_review="NOT_RECORDED",
+        owner_acceptance=False,
+    )
+    assert state == "BLOCKED"
+    assert any("independent review" in reason for reason in reasons)
+    assert any("owner acceptance" in reason for reason in reasons)
+
+
+def test_zero_carryover_allows_eligible_only_with_complete_evidence() -> None:
+    from tools.governance import evaluate_phase_acceptance
+
+    state, reasons = evaluate_phase_acceptance(
+        [_finding("CLOSED")],
+        {"quality": "PASS", "security": "PASS"},
+        independent_review="APPROVED",
+        owner_acceptance=True,
+    )
+    assert state == "ELIGIBLE"
+    assert reasons == []

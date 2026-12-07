@@ -228,3 +228,17 @@ This section is mandatory across all modules, Batches, PRs, and engineering phas
 8. No module is accepted solely because its own unit tests pass if its public boundary, dependent contracts, integration behavior, security obligations, or required runtime evidence remain unverified.
 
 **Hard rule:** an unresolved in-scope contract, ownership, implementation, test, security, compatibility, or evidence defect blocks the affected hand-off. No downstream module may inherit it as assumed behavior.
+
+
+## 15. Enforced non-transferable debt lifecycle
+
+
+- The machine-readable finding register is the acceptance input; prose labels alone never close a finding.
+- Every finding requires a stable ID, status, severity, accountable owner, bounded scope and description.
+- A finding may be CLOSED only with a full 40-character resolving commit SHA, named passing tests, and an independent verifier (not the finding owner) who records PASS against that same SHA.
+- Missing owner/scope, malformed SHA, missing tests, skipped/failed mandatory checks, or absent independent verification keeps the phase BLOCKED.
+- A phase with any OPEN, IN_PROGRESS or BLOCKED in-scope finding is BLOCKED. No later Batch or phase may inherit it.
+- The acceptance evaluator returns ELIGIBLE only when all findings are valid and CLOSED, all required checks are PASS, an independent review is APPROVED, and explicit owner acceptance is recorded. ELIGIBLE is not automatic approval or merge authorization.
+- A downstream discovery that traces to an upstream contract reopens the earliest affected finding and stops dependent work; a downstream workaround cannot close it.
+
+The executable implementation is `tools/governance.py`; adversarial tests live in `tests/test_stage0_governance.py`. Run `python tools/governance.py --require-eligible` only at a formal phase-closure attempt. A BLOCKED result is the expected state while remediation is in progress. CI tests the evaluator without falsely requiring Stage 0 to be closed on every remediation commit.

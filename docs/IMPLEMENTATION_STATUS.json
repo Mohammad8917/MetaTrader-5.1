@@ -30,10 +30,27 @@
     "Bridge transport ADR and Windows proof of concept are required before the concrete bridge batch.",
     "A real MT5 terminal is not available in generic CI; native chart behavior requires separate Windows terminal evidence.",
     "The legacy governance branch has two unique documentation commits and is 28 commits behind main; preserve it until final owner review and cleanup disposition.",
-    "Chart drawing port ownership is unresolved; an owner-approved architecture decision and matching dependency/contract tests are required before the chart drawing or graphical-object production batch."
+    "GOV-FIX-002: machine-enforced non-transferable debt lifecycle is being implemented; policy remains documented but is not yet a mandatory phase-closure command.",
+    "ARCH-FIX-001: canonical consumer-facing drawing-port ownership remains OPEN; no option is selected and affected production batches remain blocked.",
+    "BUILD-FIX-001: full transitive dependency lock with hashes and pinned installer is not yet generated or verified; current direct pins do not prove reproducible resolution.",
+    "GOV-FIX-003: main protection/rulesets remain unconfigured; independent review remains unrecorded."
   ],
-  "last_verified_commit": "658a3f202742880fc3ad77c20cb1983d9ba97ede",
+  "last_verified_commit": "181265e2d1d6ccc808f690948930e31236271177",
   "evidence": [
+    {
+      "gate": "pr_ci_on_exact_candidate_sha",
+      "result": "SUCCESS",
+      "subject_sha": "181265e2d1d6ccc808f690948930e31236271177",
+      "pull_request": 3,
+      "run_id": 47825412325,
+      "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47825412325",
+      "jobs": [
+        "Python 3.13.17 quality (Ubuntu)",
+        "MetaTrader5 CPython 3.13 Windows wheel",
+        "Secret scanning"
+      ],
+      "pytest": "34 passed"
+    },
     {
       "gate": "pr_ci_on_exact_candidate_sha",
       "result": "SUCCESS",
@@ -153,10 +170,10 @@
   ],
   "review_candidate": {
     "branch": "engineering/stage0-review-candidate-20261207",
-    "commit": "658a3f202742880fc3ad77c20cb1983d9ba97ede",
+    "commit": "181265e2d1d6ccc808f690948930e31236271177",
     "pull_request": 3,
     "draft": true,
-    "ci_run_id": 47821262401,
+    "ci_run_id": 47825412325,
     "ci_result": "SUCCESS",
     "pytest": "34 passed"
   },
@@ -260,10 +277,15 @@
     "OWNER_ACCEPTS_FINAL_EVIDENCE_AND_AUTHORIZES_BATCH_01"
   ],
   "latest_exact_head_ci": {
-    "subject_sha": "658a3f202742880fc3ad77c20cb1983d9ba97ede",
-    "run_id": 47821262401,
-    "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47821262401",
+    "subject_sha": "181265e2d1d6ccc808f690948930e31236271177",
+    "run_id": 47825412325,
+    "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47825412325",
     "result": "SUCCESS",
+    "jobs": [
+      "Python 3.13.17 quality (Ubuntu)",
+      "MetaTrader5 CPython 3.13 Windows wheel",
+      "Secret scanning"
+    ],
     "pytest": "34 passed"
   },
   "open_architecture_decisions": [
@@ -317,8 +339,94 @@
     ],
     "exceptions": "No waiver for failed mandatory tests, unresolved security defects, broken or ambiguous contracts, unowned responsibilities, missing required evidence, or in-scope defects. Truly independent out-of-scope backlog items require written impact analysis, named owner, and proof of no effect on current acceptance or downstream consumers.",
     "later_discovery_policy": "REOPEN_EARLIEST_AFFECTED_PHASE_STOP_DEPENDENT_WORK_FIX_ROOT_CAUSE_AND_RERUN_AFFECTED_DOWNSTREAM_TESTS",
-    "current_enforcement_state": "DOCUMENTED_ON_REVIEW_BRANCH_NOT_YET_MERGED_OR_ENFORCED_ON_MAIN",
+    "current_enforcement_state": "DOCUMENTED_AND_MACHINE_VALIDATOR_ADDED_ON_REVIEW_BRANCH; NOT_MERGED_OR_ENFORCED_ON_MAIN",
     "current_phase_exit_state": "STAGE_0_STILL_IN_PROGRESS_EXISTING_GATES_AND_OWNER_ACTIONS_REMAIN_OPEN",
     "next_phase_authorization": "PROHIBITED_UNTIL_STAGE_0_AND_FINAL_OWNER_ACCEPTANCE_GATES_PASS"
+  },
+  "remediation_plan": {
+    "plan": "docs/ENGINEERING_REMEDIATION_PLAN.md",
+    "findings": [
+      {
+        "id": "GOV-FIX-001",
+        "status": "PARTIALLY_RESOLVED",
+        "note": "Exact CI evidence for 181265e is now recorded; each subsequent code commit must be verified independently. The register cannot self-certify its own containing commit."
+      },
+      {
+        "id": "GOV-FIX-002",
+        "status": "IN_PROGRESS",
+        "note": "Machine-readable finding lifecycle validator and adversarial tests added; phase acceptance still requires explicit invocation and independent evidence."
+      },
+      {
+        "id": "ARCH-FIX-001",
+        "status": "OPEN_OWNER_DECISION_REQUIRED",
+        "note": "Decision alternatives documented; no architecture option selected."
+      },
+      {
+        "id": "BUILD-FIX-001",
+        "status": "OPEN_ENVIRONMENT_REQUIRED",
+        "note": "Do not fabricate a lockfile; generate full transitive lock in clean Python 3.13.17 environments and verify both Ubuntu and Windows."
+      },
+      {
+        "id": "GOV-FIX-003",
+        "status": "OWNER_AND_REVIEWER_ACTION_REQUIRED",
+        "note": "Ruleset write API unavailable in this connection; independent reviewer must be a different GitHub identity."
+      }
+    ]
+  },
+  "active_findings": [
+    {
+      "id": "GOV-FIX-001",
+      "status": "IN_PROGRESS",
+      "severity": "HIGH",
+      "owner": "project-owner",
+      "scope": "Stage 0 candidate evidence register and PR #3",
+      "description": "Historical status and PR description referenced stale candidate SHAs; evidence must bind successful CI to the exact tested head.",
+      "acceptance": "Exact tested SHA and successful jobs are externally verified; subsequent candidate changes are explicitly UNVERIFIED until rerun."
+    },
+    {
+      "id": "GOV-FIX-002",
+      "status": "IN_PROGRESS",
+      "severity": "CRITICAL",
+      "owner": "project-owner",
+      "scope": "All phase, Batch, module and PR hand-offs",
+      "description": "Zero-carryover policy was normative in docs but lacked a machine-checkable finding lifecycle evaluator.",
+      "acceptance": "Evaluator and adversarial tests reject open debt, missing owner/scope, invalid resolving SHA, missing tests, failed checks, non-independent verifier, missing review and owner acceptance."
+    },
+    {
+      "id": "ARCH-FIX-001",
+      "status": "OPEN",
+      "severity": "HIGH",
+      "owner": "project-owner",
+      "scope": "Chart drawing and graphical-object integration batches",
+      "description": "Canonical consumer-facing drawing port owner and dependency direction remain unresolved.",
+      "acceptance": "Owner-approved architecture decision plus consistent static, contract and integration tests."
+    },
+    {
+      "id": "BUILD-FIX-001",
+      "status": "OPEN",
+      "severity": "HIGH",
+      "owner": "project-owner",
+      "scope": "Python 3.13.17 build and CI dependency resolution",
+      "description": "Direct dependency pins do not freeze the complete transitive resolution; CI upgrades pip dynamically.",
+      "acceptance": "Complete transitive lock with hashes and pinned lock tooling; clean reproducible Ubuntu and Windows installs."
+    },
+    {
+      "id": "GOV-FIX-003",
+      "status": "OPEN",
+      "severity": "CRITICAL",
+      "owner": "repository-owner-admin",
+      "scope": "GitHub main branch protection and PR #3 review",
+      "description": "main is unprotected, no active ruleset is configured, and no independent review is recorded.",
+      "acceptance": "Effective ruleset, negative enforcement test and independent approval of final exact diff."
+    }
+  ],
+  "phase_acceptance_evidence": {
+    "required_checks": {
+      "quality": "UNVERIFIED",
+      "windows_mt5_wheel": "UNVERIFIED",
+      "secret_scan": "UNVERIFIED"
+    },
+    "independent_review": "NOT_RECORDED",
+    "owner_acceptance": false
   }
 }

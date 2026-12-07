@@ -163,3 +163,18 @@ The visual analyst does not imply autonomous order execution. Drawing an entry, 
 ## 11. Bridge dependency sequencing
 
 The Python chart-context and native-object packages may be implemented against complete, typed ports and deterministic fake adapters before the concrete MQL5 transport exists. This is not permission to ship a fake runtime adapter or claim live chart functionality. The concrete Bridge batch must later provide conforming adapters and Windows integration evidence. No package may import a not-yet-built implementation module; dependency injection is the only allowed forward integration point. The transport ADR and `BRIDGE_PROTOCOL.md` conformance suite are mandatory prerequisites for implementing the concrete Bridge transport.
+
+
+## 12.6 Drawing-port decision record — unresolved, no option preselected
+
+The consumer-facing drawing contract has one unresolved ownership decision. The following alternatives are recorded for an explicit project-owner decision; none is approved by this document.
+
+| Option | Canonical contract owner | Dependency direction | Benefits | Risks / obligations |
+|---|---|---|---|---|
+| A — consumer-owned port | `chart` | `chart` defines the protocol; `mt5.graphical_objects` implements it through composition-root injection | Consumer controls the minimum API; no chart-to-MT5 import | Must keep port free of MT5-specific types; adapter must not import chart implementation internals; protocol package placement and ownership must be unambiguous |
+| B — neutral shared contract | A dedicated neutral contract package under an owner-approved location | `chart` and `mt5.graphical_objects` depend inward on the same contract | Symmetric contract reuse and explicit versioning | Adds a package and ownership surface; must prove it remains neutral and does not become a dumping ground |
+| C — versioned message boundary | Versioned drawing request/response contract | `chart` emits requests; adapter/bridge consumes and reports results | Strong isolation and potential process boundary | Adds serialization, correlation, timeout, ordering, idempotency and failure-recovery obligations; likely excessive if in-process calls suffice |
+
+Before selecting, the owner must compare actual consumers, lifecycle operations (create/update/delete/readback), stable identity, ownership namespace, idempotency, partial failure, retry semantics, cancellation, chart/symbol/timeframe scope, user-object preservation and testability. The decision must identify one canonical contract owner, one adapter owner, allowed imports, DI wiring, compatibility/versioning and contract/integration test owners.
+
+**Current decision:** OPEN / OWNER DECISION REQUIRED. No production drawing implementation, duplicate port, direct `chart -> mt5` import or mock-based runtime claim is permitted until the decision and tests are approved.
