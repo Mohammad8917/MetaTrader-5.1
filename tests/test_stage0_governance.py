@@ -84,6 +84,8 @@ def test_stage0_support_files_are_present() -> None:
         ".env.example",
         ".github/workflows/ci.yml",
         "docs/BRIDGE_PROTOCOL.md",
+        "schemas/bridge/envelope.schema.json",
+        "tests/test_bridge_schema.py",
         "docs/TEST_STRATEGY.md",
         "docs/IMPLEMENTATION_STATUS.json",
         "tools/check_architecture.py",
