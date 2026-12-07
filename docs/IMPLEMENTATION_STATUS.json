@@ -41,6 +41,34 @@
     {
       "gate": "pr_ci_on_exact_candidate_sha",
       "result": "SUCCESS",
+      "subject_sha": "adc8b0b57fb581e15ff39c3ebc3a8d487085b0b4",
+      "pull_request": 3,
+      "run_id": 47860469993,
+      "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47860469993",
+      "jobs": [
+        "Python 3.13.17 quality (Ubuntu)",
+        "MetaTrader5 CPython 3.13 Windows wheel",
+        "Secret scanning"
+      ],
+      "pytest": "48 passed"
+    },
+    {
+      "gate": "pr_ci_on_exact_candidate_sha",
+      "result": "SUCCESS",
+      "subject_sha": "adc8b0b57fb581e15ff39c3ebc3a8d487085b0b4",
+      "pull_request": 3,
+      "run_id": 47860453061,
+      "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47860453061",
+      "jobs": [
+        "Python 3.13.17 quality (Ubuntu)",
+        "MetaTrader5 CPython 3.13 Windows wheel",
+        "Secret scanning"
+      ],
+      "pytest": "48 passed"
+    },
+    {
+      "gate": "pr_ci_on_exact_candidate_sha",
+      "result": "SUCCESS",
       "subject_sha": "8d5446d7915478deec7c0e5719c9e271e56b6934",
       "pull_request": 3,
       "run_id": 47860011569,
