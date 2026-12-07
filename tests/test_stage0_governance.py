@@ -9,6 +9,7 @@ import tomllib
 from pathlib import Path
 
 from tools.check_architecture import (
+    check_python_architecture,
     dynamic_imports,
     find_cycles,
     forbidden_external_imports,
@@ -181,6 +182,30 @@ def test_analysis_rejects_forbidden_external_imports() -> None:
         "socket",
         "sqlite3",
     ]
+
+
+def test_architecture_checker_enforces_external_dependency_boundaries(
+    tmp_path: Path, monkeypatch: object
+) -> None:
+    import tools.check_architecture as checker
+
+    files: list[Path] = []
+    for owner, imported in (
+        ("analysis", "socket"),
+        ("chart", "MetaTrader5"),
+        ("signals", "MetaTrader5"),
+    ):
+        module_dir = tmp_path / owner
+        module_dir.mkdir()
+        source = module_dir / "sample.py"
+        source.write_text(f"import {imported}\\n", encoding="utf-8")
+        files.append(source)
+
+    monkeypatch.setattr(checker, "ROOT", tmp_path)
+    failures = check_python_architecture(files)
+    assert any("analysis" in item and "socket" in item for item in failures)
+    assert any("chart" in item and "MetaTrader5" in item for item in failures)
+    assert any("signals" in item and "MetaTrader5" in item for item in failures)
 
 
 def test_chart_and_signals_reject_direct_mt5_sdk_imports() -> None:
