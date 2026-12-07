@@ -510,12 +510,12 @@ def test_drawing_port_dependency_direction_is_allowed_and_reverse_edges_are_reje
 
     sources = {
         "contracts/__init__.py": "",
-        "contracts/drawing_port.py": "from dataclasses import dataclass\\n",
+        "contracts/drawing_port.py": "from dataclasses import dataclass\n",
         "chart/__init__.py": "",
-        "chart/planner.py": "from contracts.drawing_port import DrawingPort\\n",
+        "chart/planner.py": "from contracts.drawing_port import DrawingPort\n",
         "mt5/__init__.py": "",
         "mt5/graphical_objects/__init__.py": "",
-        "mt5/graphical_objects/adapter.py": "from contracts.drawing_port import DrawingPort\\n",
+        "mt5/graphical_objects/adapter.py": "from contracts.drawing_port import DrawingPort\n",
     }
     paths = []
     for relative, content in sources.items():
@@ -528,10 +528,10 @@ def test_drawing_port_dependency_direction_is_allowed_and_reverse_edges_are_reje
     assert checker.check_python_architecture(paths) == []
 
     (tmp_path / "chart/planner.py").write_text(
-        "from mt5.graphical_objects import adapter\\n", encoding="utf-8"
+        "from mt5.graphical_objects import adapter\n", encoding="utf-8"
     )
     (tmp_path / "mt5/graphical_objects/adapter.py").write_text(
-        "from chart.planner import DrawingPlan\\n", encoding="utf-8"
+        "from chart.planner import DrawingPlan\n", encoding="utf-8"
     )
     failures = checker.check_python_architecture(paths)
     assert any("chart" in item and "forbidden dependency 'mt5" in item for item in failures)
@@ -546,8 +546,8 @@ def test_drawing_contract_package_cannot_depend_on_product_modules(
     contract = tmp_path / "contracts" / "drawing_port.py"
     chart = tmp_path / "chart.py"
     contract.parent.mkdir(parents=True)
-    contract.write_text("from chart import DrawingPlan\\n", encoding="utf-8")
-    chart.write_text("class DrawingPlan: ...\\n", encoding="utf-8")
+    contract.write_text("from chart import DrawingPlan\n", encoding="utf-8")
+    chart.write_text("class DrawingPlan: ...\n", encoding="utf-8")
     monkeypatch.setattr(checker, "ROOT", tmp_path)
     failures = checker.check_python_architecture([contract, chart])
     assert any("contracts" in item and "forbidden dependency 'chart" in item for item in failures)
