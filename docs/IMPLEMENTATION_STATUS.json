@@ -279,5 +279,46 @@
       ],
       "current_rule": "Do not add a direct chart-to-mt5 import or duplicate port definitions before the decision is approved."
     }
-  ]
+  ],
+  "non_transferable_phase_debt_gate": {
+    "policy_id": "GOV-ZERO-CARRYOVER-001",
+    "policy": "NON_TRANSFERABLE_PHASE_DEBT",
+    "normative": true,
+    "applies_to": [
+      "STAGE_0",
+      "ALL_PRODUCTION_BATCHES",
+      "ALL_MODULE_HANDOFFS",
+      "ALL_PHASE_TRANSITIONS",
+      "ALL_PULL_REQUEST_ACCEPTANCE"
+    ],
+    "rule": "ANY_UNRESOLVED_IN_SCOPE_DEBT_BLOCKS_PHASE_ACCEPTANCE_AND_PROHIBITS_STARTING_THE_NEXT_PHASE",
+    "required_debt_categories": [
+      "implementation_and_feature_preservation",
+      "unit_contract_integration_regression_and_security_tests",
+      "architecture_dependency_and_ownership",
+      "security_privacy_and_secret_handling",
+      "data_schema_protocol_and_compatibility",
+      "documentation_traceability_and_governance",
+      "build_tooling_ci_and_platform_verification",
+      "runtime_operational_and_environment_evidence",
+      "repository_inventory_branch_and_pr_consistency",
+      "reproducible_exact_sha_evidence"
+    ],
+    "acceptance_conditions": [
+      "all_in_scope_requirements_and_deliverables_trace_to_verified_evidence",
+      "all_required_tests_and_tools_pass_on_the_exact_candidate_sha",
+      "no_required_test_is_skipped_xfailed_disabled_flaky_or_vacuous",
+      "all_affected_contracts_architecture_decisions_and_ownership_are_resolved",
+      "all_review_findings_are_resolved_or_formally_proven_not_applicable",
+      "readme_manifest_git_tree_batch_register_and_status_register_are_consistent",
+      "zero_unresolved_in_scope_findings",
+      "required_independent_review_and_owner_acceptance_are_recorded",
+      "phase_closure_record_contains_exact_sha_commands_environment_results_and_artifacts"
+    ],
+    "exceptions": "No waiver for failed mandatory tests, unresolved security defects, broken or ambiguous contracts, unowned responsibilities, missing required evidence, or in-scope defects. Truly independent out-of-scope backlog items require written impact analysis, named owner, and proof of no effect on current acceptance or downstream consumers.",
+    "later_discovery_policy": "REOPEN_EARLIEST_AFFECTED_PHASE_STOP_DEPENDENT_WORK_FIX_ROOT_CAUSE_AND_RERUN_AFFECTED_DOWNSTREAM_TESTS",
+    "current_enforcement_state": "DOCUMENTED_ON_REVIEW_BRANCH_NOT_YET_MERGED_OR_ENFORCED_ON_MAIN",
+    "current_phase_exit_state": "STAGE_0_STILL_IN_PROGRESS_EXISTING_GATES_AND_OWNER_ACTIONS_REMAIN_OPEN",
+    "next_phase_authorization": "PROHIBITED_UNTIL_STAGE_0_AND_FINAL_OWNER_ACCEPTANCE_GATES_PASS"
+  }
 }
