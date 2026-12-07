@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools==75.8.0", "wheel==0.45.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "meta-trader-5-1"
+version = "0.1.0"
+description = "Chart-native technical analysis for MetaTrader 5"
+readme = "README.md"
+requires-python = "==3.13.17"
+license = { text = "Proprietary" }
+authors = [{ name = "hasanzadeh" }]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+  "pytest==8.3.5",
+  "ruff==0.9.9",
+  "mypy==1.14.1",
+]
+mt5 = [
+  "MetaTrader5==5.0.6231; sys_platform == 'win32'",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = [
+  "core*",
+  "mt5*",
+  "mql5*",
+  "analysis*",
+  "signals*",
+  "chart*",
+  "telegram*",
+  "storage*",
+  "monitoring*",
+  "backtesting*",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config"
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+src = ["core", "mt5", "analysis", "signals", "chart", "telegram", "storage", "monitoring", "backtesting", "scripts", "tools", "tests"]
+extend-exclude = ["artifacts", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = []
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+warn_unused_configs = true
+files = ["tools", "tests"]
