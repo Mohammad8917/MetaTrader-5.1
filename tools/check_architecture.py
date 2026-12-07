@@ -71,7 +71,8 @@ def check_file(path: Path) -> list[str]:
             )
         if owner == "analysis" and imported_root in ANALYSIS_FORBIDDEN_IMPORTS:
             errors.append(
-                f"{relative}: analysis must remain terminal/network/persistence independent: {imported}"
+                f"{relative}: analysis must remain terminal/network/persistence "
+                f"independent: {imported}"
             )
         parts = imported.split(".")
         if imported_root in PRODUCTION_ROOTS and imported_root != owner:
@@ -88,8 +89,14 @@ def main() -> int:
         return 1
     print(f"Architecture import check passed for {len(files)} tracked production Python files.")
     if not files:
-        print("No production Python files exist yet; this is a valid Stage 0 baseline, not implementation evidence.")
-    print("Note: dynamic imports, runtime dependency injection, and MQL5 include edges require separate review.")
+        print(
+            "No production Python files exist yet; this is a valid Stage 0 baseline, "
+            "not implementation evidence."
+        )
+    print(
+        "Note: dynamic imports, runtime dependency injection, and MQL5 include edges "
+        "require separate review."
+    )
     return 0
 
 
