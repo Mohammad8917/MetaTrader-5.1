@@ -10,16 +10,32 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PRODUCTION_ROOTS = {
-    "core", "mt5", "mql5", "analysis", "signals", "chart",
-    "telegram", "storage", "monitoring", "backtesting", "scripts",
+    "core",
+    "mt5",
+    "mql5",
+    "analysis",
+    "signals",
+    "chart",
+    "telegram",
+    "storage",
+    "monitoring",
+    "backtesting",
+    "scripts",
 }
 PRODUCTION_SUFFIXES = {".py", ".mq5", ".mqh", ".sql"}
 REQUIRED_SUPPORT = [
-    ".python-version", "pyproject.toml", ".gitignore", ".env.example",
-    ".github/workflows/ci.yml", "docs/BRIDGE_PROTOCOL.md",
-    "docs/TEST_STRATEGY.md", "docs/IMPLEMENTATION_STATUS.json",
-    "tools/check_architecture.py", "tools/validate_manifest.py",
-    "tests/conftest.py", "tests/test_stage0_governance.py",
+    ".python-version",
+    "pyproject.toml",
+    ".gitignore",
+    ".env.example",
+    ".github/workflows/ci.yml",
+    "docs/BRIDGE_PROTOCOL.md",
+    "docs/TEST_STRATEGY.md",
+    "docs/IMPLEMENTATION_STATUS.json",
+    "tools/check_architecture.py",
+    "tools/validate_manifest.py",
+    "tests/conftest.py",
+    "tests/test_stage0_governance.py",
 ]
 
 
@@ -31,7 +47,7 @@ def read_batch_inventory(text: str) -> dict[int, list[str]]:
     for index, heading in enumerate(headings):
         batch = int(heading.group(1))
         end = headings[index + 1].start() if index + 1 < len(headings) else len(section)
-        block = section[heading.end():end]
+        block = section[heading.end() : end]
         paths = re.findall(r"^\|\s*\d+\s*\|\s*\x60([^\x60]+)\x60\s*\|", block, re.MULTILINE)
         result[batch] = paths
     return result
@@ -112,9 +128,16 @@ def main() -> int:
         errors.append(f"Duplicate paths in revised allocation: {duplicates}")
 
     fixed_batch_01 = [
-        "core/__init__.py", "core/contracts.py", "core/errors.py", "core/status.py",
-        "core/events.py", "core/bus.py", "core/dispatcher.py", "mt5/__init__.py",
-        "mt5/connection/__init__.py", "mt5/connection/client.py",
+        "core/__init__.py",
+        "core/contracts.py",
+        "core/errors.py",
+        "core/status.py",
+        "core/events.py",
+        "core/bus.py",
+        "core/dispatcher.py",
+        "mt5/__init__.py",
+        "mt5/connection/__init__.py",
+        "mt5/connection/client.py",
     ]
     if batches.get(1) != fixed_batch_01:
         errors.append("Batch 01 no longer matches the owner-fixed ten-file allocation.")
@@ -122,8 +145,8 @@ def main() -> int:
     readme_paths = read_readme_production_paths(readme)
     if readme_paths != unique_paths:
         errors.append(
-            f"README/Manifest mismatch: missing from README={sorted(unique_paths-readme_paths)}; "
-            f"extra in README={sorted(readme_paths-unique_paths)}"
+            f"README/Manifest mismatch: missing from README={sorted(unique_paths - readme_paths)}; "
+            f"extra in README={sorted(readme_paths - unique_paths)}"
         )
 
     accepted = status.get("accepted_batches", [])
@@ -135,8 +158,8 @@ def main() -> int:
     actual = tracked_production_paths()
     if actual != expected_actual:
         errors.append(
-            f"Git/accepted-batch mismatch: missing={sorted(expected_actual-actual)}; "
-            f"unapproved={sorted(actual-expected_actual)}"
+            f"Git/accepted-batch mismatch: missing={sorted(expected_actual - actual)}; "
+            f"unapproved={sorted(actual - expected_actual)}"
         )
     expected_started = bool(accepted or status.get("active_production_batch"))
     if status.get("production_implementation_started") != expected_started:
