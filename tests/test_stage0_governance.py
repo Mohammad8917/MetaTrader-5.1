@@ -551,3 +551,12 @@ def test_drawing_contract_package_cannot_depend_on_product_modules(
     monkeypatch.setattr(checker, "ROOT", tmp_path)
     failures = checker.check_python_architecture([contract, chart])
     assert any("contracts" in item and "forbidden dependency 'chart" in item for item in failures)
+
+    import ast
+
+    assert checker.forbidden_external_imports("contracts", ast.parse("import socket"), set()) == [
+        "socket"
+    ]
+    assert checker.forbidden_external_imports(
+        "contracts", ast.parse("import MetaTrader5"), set()
+    ) == ["MetaTrader5"]

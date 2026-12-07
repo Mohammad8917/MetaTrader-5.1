@@ -355,13 +355,16 @@ def main() -> int:
         return 1
 
     print(
-        f"Architecture checks passed: {len(python_files)} tracked production Python files; "
-        f"{len(tracked_mql5_files(files))} tracked MQL5 source files."
+        f"Architecture checks passed: {len(python_files)} tracked Python files across "
+        f"production and contract roots; {len(tracked_mql5_files(files))} tracked MQL5 source files."
     )
-    if not python_files and not tracked_mql5_files(files):
+    has_product_python = any(
+        path.relative_to(ROOT).parts[0] != "contracts" for path in python_files
+    )
+    if not has_product_python and not tracked_mql5_files(files):
         print(
-            "No production source files exist yet; this is a valid Stage 0 baseline, "
-            "not implementation evidence."
+            "No product production modules exist yet; the neutral contracts package is a "
+            "Stage 0 architecture artifact, not implementation evidence."
         )
     print(
         "Static checks cover direct/relative imports, constant dynamic imports, Python cycles, "

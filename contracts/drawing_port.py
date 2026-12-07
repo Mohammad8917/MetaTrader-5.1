@@ -270,12 +270,16 @@ class DrawingPort(Protocol):
 
     def create(self, request: CreateDrawingRequest) -> DrawingResult:
         """Create an application-owned object or return its idempotent result."""
+        ...
 
     def update(self, request: UpdateDrawingRequest) -> DrawingResult:
         """Update an existing object only when its expected revision matches."""
+        ...
 
     def delete(self, request: DeleteDrawingRequest) -> DrawingResult:
         """Delete only the named application-owned object; repeated deletion succeeds."""
+        ...
 
     def get(self, request: GetDrawingRequest) -> DrawingResult:
         """Read back current native object state without mutating it."""
+        ...

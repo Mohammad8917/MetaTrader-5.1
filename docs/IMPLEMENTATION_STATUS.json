@@ -14,7 +14,7 @@
     "metatrader5_windows_wheel_install_and_import": "PASS",
     "ci_on_exact_branch_head": "PASS_LAST_VERIFIED_SHA; NEWER_REGISTER_COMMIT_REQUIRES_FRESH_EXACT_HEAD_CI",
     "secret_scan": "PASS_FULL_HISTORY_ALL_FETCHED_REFS",
-    "python_dependency_boundary_check": "PASS_EMPTY_PRODUCTION_BASELINE",
+    "python_dependency_boundary_check": "PENDING_EXACT_HEAD_CI_FOR_NEUTRAL_CONTRACT_PACKAGE",
     "manifest_readme_target_inventory": "PASS_189_UNIQUE_PATHS_19_BATCHES",
     "actual_git_tree_matches_accepted_batches": "PASS_EMPTY_BASELINE",
     "branch_protection_and_required_checks": "NOT_CONFIGURED_OWNER_ACTION_REQUIRED",

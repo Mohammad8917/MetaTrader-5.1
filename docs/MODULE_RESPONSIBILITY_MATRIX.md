@@ -16,7 +16,8 @@
 
 | Path | Sole primary responsibility | Owns | Explicitly does not own |
 |---|---|---|---|
-| `core/contracts.py` | Shared type and interface contracts | Stable cross-module DTOs/protocols | Domain decisions or concrete adapters |
+| `core/contracts.py` | Shared foundational type and interface contracts | Stable core DTOs/protocols | Domain decisions or concrete adapters |
+| `contracts.drawing_port` | Canonical neutral Drawing Port contract | Drawing DTOs, lifecycle requests/results, typed errors and DrawingPort Protocol | Native MT5 execution, chart planning, transport, I/O or business decisions |
 | `core/errors.py` | Common error taxonomy | Error categories and safe metadata shape | Recovery policy of individual modules |
 | `core/status.py` | Common operation status vocabulary | Status definitions and mapping contract | Domain lifecycle transitions |
 | `core/events.py` | Canonical event envelope | Event metadata, version and envelope rules | Terminal-specific event detection or transport |
