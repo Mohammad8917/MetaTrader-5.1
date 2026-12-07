@@ -337,6 +337,7 @@
 ## Required supporting files before Batch 01
 
 These are not production-count files. They must be added to the tree and verified before Batch 01:
+- `.python-version` — exact interpreter patch shared by local tooling and CI.
 - `pyproject.toml` — Python `==3.13.17` target, dependency groups, lint/type/test settings; pin the MetaTrader5 wheel only after Windows install/import evidence.
 - `.gitignore`, `.env.example`, `.github/workflows/ci.yml`.
 - `docs/BRIDGE_PROTOCOL.md`, `schemas/bridge/envelope.schema.json`, `docs/TEST_STRATEGY.md`, and machine-readable `docs/IMPLEMENTATION_STATUS.json`.
