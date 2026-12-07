@@ -274,7 +274,12 @@ MetaTrader-5.1/
 │   ├── __init__.py
 │   ├── adapter.py
 │   ├── object_ids.py
-│   └── layers.py
+│   ├── layers.py
+│   ├── drawing_plan.py
+│   ├── drawing_executor.py
+│   ├── annotation_manager.py
+│   ├── chart_reconciliation.py
+│   └── object_identity.py
 │
 ├── telegram/                     # ارتباط و انتشار در تلگرام
 │   ├── __init__.py
@@ -415,7 +420,12 @@ MetaTrader-5.1/
     │   ├── __init__.py
     │   ├── test_adapter.py
     │   ├── test_object_ids.py
-    │   └── test_layers.py
+    │   ├── test_layers.py
+    │   ├── test_drawing_plan.py
+    │   ├── test_drawing_executor.py
+    │   ├── test_annotation_manager.py
+    │   ├── test_chart_reconciliation.py
+    │   └── test_object_identity.py
     │
     ├── telegram/
     │   ├── __init__.py
