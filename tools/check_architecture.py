@@ -356,7 +356,8 @@ def main() -> int:
 
     print(
         f"Architecture checks passed: {len(python_files)} tracked Python files across "
-        f"production and contract roots; {len(tracked_mql5_files(files))} tracked MQL5 source files."
+        f"production and contract roots; "
+        f"{len(tracked_mql5_files(files))} tracked MQL5 source files."
     )
     has_product_python = any(
         path.relative_to(ROOT).parts[0] != "contracts" for path in python_files
