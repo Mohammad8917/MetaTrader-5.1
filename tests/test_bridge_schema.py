@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 import pytest
-from jsonschema import Draft202012Validator  # type: ignore[import-untyped]
+from jsonschema import Draft202012Validator, FormatChecker  # type: ignore[import-untyped]
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_PATH = ROOT / "schemas/bridge/envelope.schema.json"
@@ -39,7 +39,7 @@ VALID_ENVELOPE = {
 def validator() -> Draft202012Validator:
     schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
     Draft202012Validator.check_schema(schema)
-    return Draft202012Validator(schema)
+    return Draft202012Validator(schema, format_checker=FormatChecker())
 
 
 def test_valid_envelope_conforms(validator: Draft202012Validator) -> None:
@@ -61,6 +61,13 @@ def test_invalid_envelope_values_are_rejected(
     validator: Draft202012Validator, field: str, value: object
 ) -> None:
     message = {**VALID_ENVELOPE, field: value}
+    assert list(validator.iter_errors(message))
+
+
+def test_invalid_calendar_timestamp_is_rejected(
+    validator: Draft202012Validator,
+) -> None:
+    message = {**VALID_ENVELOPE, "sent_at_utc": "2026-99-99T29:61:61Z"}
     assert list(validator.iter_errors(message))
 
 
