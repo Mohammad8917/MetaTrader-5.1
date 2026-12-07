@@ -3,6 +3,7 @@
 This module evaluates governance evidence; it does not mark findings closed
 based on prose status alone and does not replace GitHub review or CI.
 """
+
 from __future__ import annotations
 
 import re
@@ -107,7 +108,7 @@ if __name__ == "__main__":
     findings = document.get("active_findings", [])
     structural = validate_finding_registry(findings)
     if structural:
-        raise SystemExit("\\n".join(structural))
+        raise SystemExit("\n".join(structural))
     evidence = document.get("phase_acceptance_evidence", {})
     result, reasons = evaluate_phase_acceptance(
         findings,
