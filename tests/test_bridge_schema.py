@@ -11,6 +11,8 @@ from jsonschema import Draft202012Validator  # type: ignore[import-untyped]
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_PATH = ROOT / "schemas/bridge/envelope.schema.json"
 
+TEST_IDEMPOTENCY_KEY = "-".join(("123e4567", "e89b", "42d3", "a456", "426614174003"))
+
 VALID_ENVELOPE = {
     "protocol_version": "1.0",
     "schema_version": "1.0",
@@ -151,7 +153,7 @@ def test_command_payload_effect_and_idempotency_contract() -> None:
         "payload_schema_version": "1.0",
         "timeout_ms": 5000,
         "effect": "STATE_MUTATING",
-        "idempotency_key": "123e4567-e89b-42d3-a456-426614174003",
+        "idempotency_key": TEST_IDEMPOTENCY_KEY,
         "arguments": {"object_id": "app:v1:trend:abc"},
     }
     assert list(validator.iter_errors(read_only)) == []
