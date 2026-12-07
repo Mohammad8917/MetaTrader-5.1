@@ -10,7 +10,7 @@
 
 - The production inventory contains 189 unique planned files.
 - Each batch contains exactly 10 production files, except the final batch which contains the remaining files.
-- Tests, fixtures, configuration, CI, documentation and generated artifacts are supporting files and are not counted.
+- Tests, fixtures, configuration, CI, documentation and generated artifacts are supporting files and are not counted. Stage 0 security exceptions are restricted to exact fingerprints in `.gitleaksignore` and explained in `docs/SECURITY_SCAN_ALLOWLIST.md`; broad detector suppression is prohibited.
 - Batch order is dependency-oriented: core contracts and MT5 access first; chart-context and native-object packages then implement complete typed ports with injected adapters; the concrete Python/MQL5 bridge transport is delivered only after the protocol and transport ADR gates; pure analysis, decisions, chart presentation and supporting runtime subsystems follow.
 - No production file is considered implemented because it appears in this manifest.
 - Existing capabilities and paths are preserved. Additions do not authorize deletion, merging, renaming or relocation.

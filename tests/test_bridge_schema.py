@@ -119,6 +119,7 @@ def test_standard_error_object_is_accepted(
 
 def test_error_details_reject_unapproved_keys() -> None:
     schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+    Draft202012Validator.check_schema(schema)
     validator = Draft202012Validator(schema)
     message = {
         **VALID_ENVELOPE,
@@ -159,16 +160,16 @@ def test_command_payload_effect_and_idempotency_contract() -> None:
     assert list(validator.iter_errors(read_only)) == []
     assert list(validator.iter_errors(mutating)) == []
     assert list(
-        validator.iter_errors(
-            {**read_only, "idempotency_key": mutating["idempotency_key"]}
-        )
+        validator.iter_errors({**read_only, "idempotency_key": mutating["idempotency_key"]})
     )
     assert list(validator.iter_errors({**mutating, "idempotency_key": None}))
 
 
 def test_command_payload_rejects_bad_timeout_and_unknown_fields() -> None:
     schema_path = ROOT / "schemas/bridge/command_payload.schema.json"
-    validator = Draft202012Validator(json.loads(schema_path.read_text(encoding="utf-8")))
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    Draft202012Validator.check_schema(schema)
+    validator = Draft202012Validator(schema)
     valid = {
         "operation": "chart.snapshot",
         "payload_schema_version": "1.0",

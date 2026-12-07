@@ -34,9 +34,6 @@ jobs:
         run: python -c "import sys; assert sys.version_info[:3] == (3, 13, 17), sys.version"
       - name: Lint
         run: ruff check .
-      - name: Format preview (temporary diagnostic)
-        run: ruff format --diff .
-        continue-on-error: true
       - name: Format check
         run: ruff format --check .
       - name: Static type check
@@ -83,3 +80,6 @@ jobs:
         uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_VERSION: "8.24.3"
+      - name: Full repository history scan
+        run: gitleaks git --redact --no-banner --exit-code 1 --report-format sarif --report-path gitleaks-history.sarif --log-opts="--all" .

@@ -88,12 +88,14 @@ def test_stage0_support_files_are_present() -> None:
         "pyproject.toml",
         ".gitignore",
         ".env.example",
+        ".gitleaksignore",
         ".github/workflows/ci.yml",
         "docs/BRIDGE_PROTOCOL.md",
         "schemas/bridge/envelope.schema.json",
         "schemas/bridge/command_payload.schema.json",
         "tests/test_bridge_schema.py",
         "docs/TEST_STRATEGY.md",
+        "docs/SECURITY_SCAN_ALLOWLIST.md",
         "docs/IMPLEMENTATION_STATUS.json",
         "tools/__init__.py",
         "tools/check_architecture.py",
@@ -202,3 +204,19 @@ def test_readme_lists_stage0_support_files_without_duplicate_test_path() -> None
 def test_mql5_include_resolver_rejects_paths_outside_repository() -> None:
     source = ROOT / "mql5" / "Experts" / "sample.mq5"
     assert resolve_mql5_include(source, "../../../../../../outside.mqh") is None
+
+
+def test_secret_scan_allowlist_is_exact_and_documented() -> None:
+    expected = (
+        "24d487409efd1f4cfd52610f693973c44d61964c:"
+        "tests/test_bridge_schema.py:generic-api-key:152"
+    )
+    entries = [
+        line.strip()
+        for line in (ROOT / ".gitleaksignore").read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    assert entries == [expected]
+    policy = (ROOT / "docs/SECURITY_SCAN_ALLOWLIST.md").read_text(encoding="utf-8")
+    assert expected in policy
+    assert "No detector rule is globally disabled" in policy

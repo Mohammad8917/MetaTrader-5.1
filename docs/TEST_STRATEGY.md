@@ -21,7 +21,7 @@ Mocks prove only the behavior of the code under test against the mock contract. 
 
 Stage 0 must prove:
 - project metadata parses and declares the exact Python target;
-- the Bridge envelope JSON Schema validates and rejects malformed/unknown envelope fields;
+- the Bridge envelope and common command-payload JSON Schemas validate and reject malformed, unknown, and unsafe fields;
 - test discovery runs and does not pass vacuously;
 - lint, formatting and static type checks run on the support code;
 - Python dependency-boundary rules execute against all tracked production Python files;
@@ -30,7 +30,7 @@ Stage 0 must prove:
 - actual Git production paths equal the union of explicitly accepted batches in IMPLEMENTATION_STATUS.json;
 - all production Python files that exist have the mandatory metadata header;
 - .env.example contains placeholders only and .gitignore excludes real secret files;
-- secret scanning runs against the repository history/current tree according to the selected scanner mode;
+- Gitleaks scans the current change and the complete fetched Git history across all refs; any false-positive exception is fingerprint-specific and documented in `docs/SECURITY_SCAN_ALLOWLIST.md`;
 - Windows CI installs and imports the pinned MetaTrader5 wheel on CPython 3.13.17.
 
 Stage 0 does not prove a live terminal connection, chart object execution, or trading behavior.

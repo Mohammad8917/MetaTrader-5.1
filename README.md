@@ -34,6 +34,7 @@ MetaTrader-5.1/
 ├── LICENSE
 ├── pyproject.toml
 ├── .gitignore
+├── .gitleaksignore
 ├── .env.example
 │
 ├── .github/
@@ -61,6 +62,7 @@ MetaTrader-5.1/
 │   ├── MODULE_RESPONSIBILITY_MATRIX.md
 │   ├── DEPENDENCY_RULES.md
 │   ├── IMPLEMENTATION_ROADMAP.md
+│   ├── SECURITY_SCAN_ALLOWLIST.md
 │   ├── DATA_SOURCE_POLICY.md
 │   ├── FILE_MANIFEST.md
 │   └── IMPLEMENTATION_STATUS.json

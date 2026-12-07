@@ -15,7 +15,7 @@ The protocol is transport-independent at this revision. A separate owner-approve
 ## 2. Versioning and compatibility
 
 - `protocol_version` identifies the wire-contract major/minor version (for example `1.0`).
-- `schema_version` identifies the individual payload schema.
+- `schema_version` identifies the envelope schema; the command payload carries its own `payload_schema_version`.
 - Major mismatch is a hard incompatibility: reject the message and return `PROTOCOL_VERSION_UNSUPPORTED`.
 - A newer minor version may add optional fields only. Required fields, field meaning, units, enum values, ordering semantics, and existing error semantics must not change.
 - Unknown fields are ignored only when the negotiated major version matches and the receiving schema explicitly permits extension fields. Unknown enum values are rejected unless the field definition explicitly says otherwise.
@@ -31,7 +31,7 @@ Every message is a UTF-8 JSON object with these required top-level fields:
 | Field | Type | Meaning |
 |---|---|---|
 | `protocol_version` | string | Negotiated protocol version |
-| `schema_version` | string | Envelope/payload schema version |
+| `schema_version` | string | Envelope schema version |
 | `message_id` | UUID string | Unique identity of this individual message |
 | `message_type` | enum | `HELLO`, `HELLO_ACK`, `COMMAND`, `COMMAND_RESULT`, `EVENT`, `STATUS`, `ERROR`, `CANCEL`, `HEARTBEAT`, `GOODBYE` |
 | `session_id` | UUID string | One live bridge session; changes after a new handshake |
@@ -76,7 +76,7 @@ Session states: `DISCONNECTED` -> `CONNECTING` -> `NEGOTIATING` -> `ACTIVE` -> `
 - `CANCEL` requests cancellation. It does not guarantee cancellation if the operation has crossed a non-cancellable native boundary.
 - `HEARTBEAT` carries liveness and sequence information only; it is not proof that MT5 data is fresh.
 
-Every `COMMAND` payload must conform to `schemas/bridge/command_payload.schema.json`: it declares an allowlisted operation, payload schema version, bounded `timeout_ms`, effect (`READ_ONLY` or `STATE_MUTATING`), idempotency key and arguments. Read-only commands must set `idempotency_key` to null; state-mutating commands must provide a UUID key. The operation-specific schema validates `arguments` before dispatch. `COMMAND_RESULT` must repeat the operation, payload schema version, `request_id` and `correlation_id` of its initiating command; its operation-specific result schema is mandatory before that operation is implemented. No command in this protocol may place, modify, or close a trade. State-mutating operations are limited to explicitly authorized terminal/chart presentation capabilities.
+Every `COMMAND` payload must conform to `schemas/bridge/command_payload.schema.json`: it declares an allowlisted operation, payload schema version, bounded `timeout_ms` (1–600000 milliseconds), effect (`READ_ONLY` or `STATE_MUTATING`), idempotency key and arguments. Read-only commands must set `idempotency_key` to null; state-mutating commands must provide a UUID key. The operation-specific schema validates `arguments` before dispatch. `COMMAND_RESULT` must repeat the operation, payload schema version, `request_id` and `correlation_id` of its initiating command; its operation-specific result schema is mandatory before that operation is implemented. No command in this protocol may place, modify, or close a trade. State-mutating operations are limited to explicitly authorized terminal/chart presentation capabilities.
 
 ## 6. Standard error object
 
