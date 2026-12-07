@@ -9,7 +9,9 @@ import tomllib
 from pathlib import Path
 
 from tools.check_architecture import (
+    dynamic_imports,
     find_cycles,
+    forbidden_external_imports,
     resolve_mql5_include,
     resolve_python_imports,
 )
@@ -161,6 +163,31 @@ def test_all_tracked_production_files_have_required_metadata() -> None:
             assert field in header, f"{path} missing header field {field}"
         if path.suffix == ".py":
             assert "Python: 3.13.17" in header, f"{path} missing Python target"
+
+
+def test_analysis_rejects_forbidden_external_imports() -> None:
+    import ast
+
+    source = ast.parse(
+        "import socket\\n"
+        "from requests import get\\n"
+        "import importlib\\n"
+        "importlib.import_module('sqlite3')"
+    )
+    dynamic_targets, errors = dynamic_imports(ROOT / "analysis" / "sample.py", source)
+    assert errors == []
+    assert forbidden_external_imports("analysis", source, dynamic_targets) == [
+        "requests",
+        "socket",
+        "sqlite3",
+    ]
+
+
+def test_non_analysis_modules_are_not_subject_to_analysis_external_denylist() -> None:
+    import ast
+
+    source = ast.parse("import socket")
+    assert forbidden_external_imports("scripts", source, set()) == []
 
 
 def test_architecture_cycle_detector_rejects_cycles() -> None:
