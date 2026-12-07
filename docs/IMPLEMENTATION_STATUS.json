@@ -12,7 +12,7 @@
   "stage_0_gates": {
     "python_3_13_17_environment": "PASS",
     "metatrader5_windows_wheel_install_and_import": "PASS",
-    "ci_on_exact_branch_head": "PASS_ON_SHA_8d5446d; NEXT_STATUS_COMMIT_REQUIRES_ITS_OWN_EXACT_HEAD_CI",
+    "ci_on_exact_branch_head": "PASS_ON_SHA_68563e71dfed7f6797c9b2f37038e71926ecbde1_RUN_47878656712_SECONDARY_RUN_47878634641; NEXT_STATUS_COMMIT_REQUIRES_ITS_OWN_EXACT_HEAD_CI",
     "secret_scan": "PASS_FULL_HISTORY_ALL_FETCHED_REFS",
     "python_dependency_boundary_check": "PASS_ON_SHA_8d5446d_NEUTRAL_CONTRACT_ROOT_SCANNED",
     "manifest_readme_target_inventory": "PASS_189_UNIQUE_PATHS_19_BATCHES",
@@ -36,7 +36,7 @@
     "GOV-FIX-003: main protection/rulesets remain unconfigured; independent review remains unrecorded.",
     "ARCH-FIX-001: Option B is owner-approved and the neutral contract baseline is being implemented under contracts/drawing_port.py; chart and mt5.graphical_objects packages are absent, so concrete DI, adapter lifecycle/integration tests, and real Windows MT5 user-object-preservation evidence remain required before affected production batches."
   ],
-  "last_verified_commit": "8d5446d7915478deec7c0e5719c9e271e56b6934",
+  "last_verified_commit": "68563e71dfed7f6797c9b2f37038e71926ecbde1",
   "evidence": [
     {
       "gate": "pr_ci_on_exact_candidate_sha",
@@ -347,16 +347,28 @@
     "OWNER_ACCEPTS_FINAL_EVIDENCE_AND_AUTHORIZES_BATCH_01"
   ],
   "latest_exact_head_ci": {
-    "subject_sha": "8d5446d7915478deec7c0e5719c9e271e56b6934",
-    "run_id": 47860011569,
-    "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47860011569",
+    "subject_sha": "68563e71dfed7f6797c9b2f37038e71926ecbde1",
+    "run_id": 47878656712,
+    "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47878656712",
     "result": "SUCCESS",
     "jobs": [
       "Python 3.13.17 quality (Ubuntu)",
       "MetaTrader5 CPython 3.13 Windows wheel",
       "Secret scanning"
     ],
-    "pytest": "48 passed"
+    "pytest": "48 passed",
+    "secondary_runs": [
+      {
+        "run_id": 47878634641,
+        "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47878634641",
+        "result": "SUCCESS",
+        "jobs": [
+          "Python 3.13.17 quality (Ubuntu)",
+          "MetaTrader5 CPython 3.13 Windows wheel",
+          "Secret scanning"
+        ]
+      }
+    ]
   },
   "open_architecture_decisions": [],
   "non_transferable_phase_debt_gate": {
