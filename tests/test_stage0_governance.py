@@ -9,7 +9,6 @@ import tomllib
 from pathlib import Path
 
 import pytest
-
 from tools.check_architecture import (
     check_python_architecture,
     dynamic_imports,
