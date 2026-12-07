@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "project": "MetaTrader-5.1",
+  "stage": "STAGE_0_ENGINEERING_FOUNDATION",
+  "status": "IN_PROGRESS",
+  "main_baseline_sha": "7dbd78d19e6418d692f8de6bfbf290ed9de8138e",
+  "planned_production_files": 189,
+  "planned_batches": 19,
+  "accepted_batches": [],
+  "active_production_batch": null,
+  "production_implementation_started": false,
+  "stage_0_gates": {
+    "python_3_13_17_environment": "NOT_VERIFIED",
+    "metatrader5_windows_wheel_install_and_import": "NOT_VERIFIED",
+    "ci_on_exact_branch_head": "NOT_VERIFIED",
+    "secret_scan": "NOT_VERIFIED",
+    "python_dependency_boundary_check": "NOT_VERIFIED",
+    "manifest_readme_target_inventory": "NOT_VERIFIED",
+    "actual_git_tree_matches_accepted_batches": "NOT_VERIFIED",
+    "legacy_regression_suite": "PENDING_FINAL_APPROVAL_STAGE",
+    "legacy_cleanup": "PENDING_AFTER_REGRESSION"
+  },
+  "open_blockers": [
+    "Bridge transport ADR and Windows proof of concept are required before the concrete bridge batch.",
+    "A real MT5 terminal is not available in generic CI; native chart behavior requires separate Windows terminal evidence.",
+    "The legacy governance branch has unique commits and must be reconciled only after regression review."
+  ],
+  "last_verified_commit": null,
+  "evidence": []
+}
