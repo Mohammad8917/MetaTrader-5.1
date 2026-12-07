@@ -169,9 +169,9 @@ def test_analysis_rejects_forbidden_external_imports() -> None:
     import ast
 
     source = ast.parse(
-        "import socket\\n"
-        "from requests import get\\n"
-        "import importlib\\n"
+        "import socket\n"
+        "from requests import get\n"
+        "import importlib\n"
         "importlib.import_module('sqlite3')"
     )
     dynamic_targets, errors = dynamic_imports(ROOT / "analysis" / "sample.py", source)
