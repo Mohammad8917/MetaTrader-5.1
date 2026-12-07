@@ -42,7 +42,7 @@ def read_readme_production_paths(text: str) -> set[str]:
     start = text.find(marker)
     if start < 0:
         raise ValueError("README repository tree text block was not found")
-    start = text.find("\\n", start) + 1
+    start = text.find(chr(10), start) + 1
     end = text.find(chr(96) * 3, start)
     if end < 0:
         raise ValueError("README repository tree block is not closed")
@@ -79,7 +79,7 @@ def tracked_production_paths() -> set[str]:
         ["git", "ls-files"], cwd=ROOT, check=True, capture_output=True, text=True
     )
     return {
-        item.replace("\\\\", "/")
+        item
         for item in result.stdout.splitlines()
         if Path(item).parts
         and Path(item).parts[0] in PRODUCTION_ROOTS
