@@ -200,7 +200,7 @@ def test_architecture_checker_enforces_external_dependency_boundaries(
         module_dir = tmp_path / owner
         module_dir.mkdir()
         source = module_dir / "sample.py"
-        source.write_text(f"import {imported}\\n", encoding="utf-8")
+        source.write_text(f"import {imported}\n", encoding="utf-8")
         files.append(source)
 
     monkeypatch.setattr(checker, "ROOT", tmp_path)
