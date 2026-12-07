@@ -49,3 +49,13 @@ The contract module is a Stage 0 supporting architecture artifact and is deliber
 The contract defines chart/symbol/timeframe scope; namespace + stable object key; typed time/price or pixel coordinates; create/update/delete/readback; immutable request/result DTOs; typed status/error; required mutation idempotency keys; optimistic revision checks; source evidence/lifecycle/change reason; and fail-closed `UNAVAILABLE`. Adapters must prove scoped ownership and never mutate user-created or foreign objects.
 
 **Current state:** decision approved; neutral contract/static tests passed on exact candidate SHA `9428571cef0d8c852661c461c50581c0b7f2afbc` in CI run `47859642580` (48 tests; all three jobs successful). Concrete adapters, composition-root injection, native object semantics and real Windows terminal evidence remain OPEN. ARCH-FIX-001 therefore remains IN_PROGRESS.
+
+## GOV-FIX-001 — exact-SHA evidence clarification
+
+This clarification makes the existing GOV-FIX-001 evidence rule explicit; it does not invalidate, downgrade, or retrospectively reinterpret CI evidence that was valid for the exact commit it tested. In particular, the successful exact-head CI evidence for `adc8b0b57fb581e15ff39c3ebc3a8d487085b0b4` in runs `47860453061` and `47860469993` remains valid evidence for that SHA.
+
+The status register must record the latest independently verified checkpoint available at the time of its commit and must not self-certify the commit containing that record. The current PR head must be verified independently against the live GitHub Actions run `head_sha`, with every required job successful on that exact SHA. The PR narrative must reflect the current verified head only after the run completes.
+
+The recorded checkpoint SHA and the live verified candidate SHA may differ by design. This difference is acceptable only when the exact relationship is externally verifiable and explicitly documented. A later commit does not inherit an earlier commit's CI result: each subsequent candidate head remains UNVERIFIED until its own exact-head run completes successfully.
+
+This clarification concerns GOV-FIX-001 only. Ruleset configuration, main-branch protection, independent review, and final Stage 0 acceptance remain governed by GOV-FIX-003 and the Stage 0 acceptance gates; they are not additional exit conditions for GOV-FIX-001.
