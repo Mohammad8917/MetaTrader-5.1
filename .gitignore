@@ -1,0 +1,44 @@
+# Python environments and generated files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# MT5 local terminal data and runtime artifacts
+MQL5/Logs/
+MQL5/Profiles/
+Terminal/
+Tester/
+*.log
+*.dmp
+*.cache
+
+# Project-generated artifacts; keep directory placeholders
+artifacts/logs/*
+!artifacts/logs/.gitkeep
+artifacts/backtest_reports/*
+!artifacts/backtest_reports/.gitkeep
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
