@@ -130,6 +130,8 @@ def test_all_tracked_production_files_have_required_metadata() -> None:
         return
 
     required_fields = (
+        "Project: MetaTrader-5.1",
+        "Module:",
         "Module-Version:",
         "Author: hasanzadeh",
         "Responsibility:",
