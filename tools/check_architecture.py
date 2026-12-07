@@ -194,6 +194,23 @@ def find_cycles(graph: dict[str, set[str]]) -> list[list[str]]:
     return cycles
 
 
+def forbidden_external_imports(
+    owner: str, tree: ast.AST, dynamic_targets: set[str]
+) -> list[str]:
+    if owner != "analysis":
+        return []
+
+    imported: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            imported.update(alias.name.split(".", 1)[0] for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            imported.add(node.module.split(".", 1)[0])
+    imported.update(target.split(".", 1)[0] for target in dynamic_targets)
+
+    return sorted(imported & ANALYSIS_FORBIDDEN_IMPORTS)
+
+
 def check_python_architecture(files: list[Path]) -> list[str]:
     modules = {python_module_name(path) for path in files}
     graph: dict[str, set[str]] = {module: set() for module in modules}
@@ -211,6 +228,11 @@ def check_python_architecture(files: list[Path]) -> list[str]:
         errors.extend(import_errors)
         dynamic_targets, dynamic_errors = dynamic_imports(path, tree)
         errors.extend(dynamic_errors)
+        for forbidden in forbidden_external_imports(owner, tree, dynamic_targets):
+            errors.append(
+                f"{relative}: analysis must remain terminal/network/persistence "
+                f"independent: {forbidden}"
+            )
         for dynamic_target in dynamic_targets:
             resolved = longest_local_module(dynamic_target, modules)
             if dynamic_target.split(".", 1)[0] in PYTHON_ROOTS and resolved is None:
