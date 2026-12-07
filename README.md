@@ -351,6 +351,7 @@ MetaTrader-5.1/
     ├── __init__.py
     ├── conftest.py
     ├── test_stage0_governance.py
+    ├── test_stage0_governance.py
     │
     ├── fixtures/
     │   ├── __init__.py
