@@ -363,7 +363,7 @@ MetaTrader-5.1/
     │   ├── test_market_depth.py
     │   ├── test_indicators.py
     │   ├── test_chart_tools.py
-│   ├── test_chart_context.py
+    │   ├── test_chart_context.py
     │   ├── test_graphical_objects.py
     │   ├── test_economic_calendar.py
     │   ├── test_account_info.py
@@ -399,8 +399,8 @@ MetaTrader-5.1/
     │   ├── test_order_blocks.py
     │   ├── test_fair_value_gaps.py
     │   ├── test_momentum.py
-│   ├── test_trend_strength.py
-│   ├── test_entry_exit.py
+    │   ├── test_trend_strength.py
+    │   ├── test_entry_exit.py
     │   ├── test_multi_timeframe.py
     │   ├── test_regime.py
     │   ├── test_evidence.py
@@ -414,7 +414,9 @@ MetaTrader-5.1/
     │   ├── test_validation.py
     │   ├── test_engine.py
     │   ├── test_lifecycle.py
-    │   └── test_decision_trace.py
+    │   ├── test_decision_trace.py
+    │   ├── test_risk_levels.py
+    │   └── test_exit_paths.py
     │
     ├── chart/
     │   ├── __init__.py
