@@ -52,11 +52,14 @@ def validate_finding_registry(findings: Sequence[Any]) -> list[str]:
 
         status = finding.get("status")
         if not isinstance(status, str) or status not in ALLOWED_STATUSES:
-            errors.append(f"{prefix}: invalid status; allowed: {', '.join(sorted(ALLOWED_STATUSES))}")
+            allowed = ", ".join(sorted(ALLOWED_STATUSES))
+            errors.append(f"{prefix}: invalid status; allowed: {allowed}")
             continue
         if status != "CLOSED":
             if "resolution" in finding:
-                errors.append(f"{prefix}: non-CLOSED finding must not carry active resolution evidence")
+                errors.append(
+                    f"{prefix}: non-CLOSED finding must not carry active resolution evidence"
+                )
             continue
 
         resolution = finding.get("resolution")
@@ -131,7 +134,8 @@ def validate_status_document(document: Mapping[str, Any]) -> list[str]:
         if not _nonempty_text(item.get("id")):
             errors.append(f"{prefix}: missing or invalid id")
         if not isinstance(item.get("status"), str) or item.get("status") not in ALLOWED_STATUSES:
-            errors.append(f"{prefix}: invalid status; allowed: {', '.join(sorted(ALLOWED_STATUSES))}")
+            allowed = ", ".join(sorted(ALLOWED_STATUSES))
+            errors.append(f"{prefix}: invalid status; allowed: {allowed}")
         if not _nonempty_text(item.get("note")):
             errors.append(f"{prefix}: missing or invalid note")
 
@@ -160,7 +164,9 @@ def validate_status_document(document: Mapping[str, Any]) -> list[str]:
             errors.append("active_findings missing ids: " + ", ".join(missing_active))
     for finding_id in sorted(set(active_by_id) & set(plan_by_id)):
         if active_by_id[finding_id].get("status") != plan_by_id[finding_id].get("status"):
-            errors.append(f"{finding_id}: status differs between active_findings and remediation_plan")
+            errors.append(
+                f"{finding_id}: status differs between active_findings and remediation_plan"
+            )
 
     if plan.get("plan") != "docs/ENGINEERING_REMEDIATION_PLAN.md":
         errors.append("remediation_plan.plan must reference docs/ENGINEERING_REMEDIATION_PLAN.md")
@@ -182,7 +188,9 @@ def validate_status_document(document: Mapping[str, Any]) -> list[str]:
             for name in sorted(REQUIRED_CHECKS & names):
                 result = checks.get(name)
                 if not isinstance(result, str) or result not in {"PASS", "FAIL", "NOT_RUN"}:
-                    errors.append(f"phase_acceptance_evidence.required_checks.{name}: invalid result")
+                    errors.append(
+                        f"phase_acceptance_evidence.required_checks.{name}: invalid result"
+                    )
 
     blockers = document.get("open_blockers")
     if not isinstance(blockers, list) or any(not _nonempty_text(item) for item in blockers):
@@ -220,7 +228,9 @@ def evaluate_phase_acceptance(
             errors.append("mandatory checks missing: " + ", ".join(sorted(missing)))
         if unexpected:
             errors.append("unexpected checks supplied: " + ", ".join(sorted(unexpected)))
-        failed = sorted(name for name in REQUIRED_CHECKS & names if required_checks.get(name) != "PASS")
+        failed = sorted(
+            name for name in REQUIRED_CHECKS & names if required_checks.get(name) != "PASS"
+        )
         if failed:
             errors.append("mandatory checks not PASS: " + ", ".join(failed))
 
