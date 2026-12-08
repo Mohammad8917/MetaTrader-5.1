@@ -23,6 +23,10 @@ def _nonempty_text(value: Any) -> bool:
     return isinstance(value, str) and bool(value.strip())
 
 
+def _https_evidence_url(value: Any) -> bool:
+    return isinstance(value, str) and value.startswith("https://")
+
+
 def validate_finding_registry(findings: Sequence[Any]) -> list[str]:
     """Validate one canonical finding list, including auditable closure evidence."""
     errors: list[str] = []
@@ -82,6 +86,10 @@ def validate_finding_registry(findings: Sequence[Any]) -> list[str]:
                     continue
                 if not _nonempty_text(test.get("command")):
                     errors.append(f"{test_prefix}: missing command")
+                if test.get("subject_sha") != commit:
+                    errors.append(f"{test_prefix}: test evidence must target the resolving commit")
+                if not _https_evidence_url(test.get("evidence_url")):
+                    errors.append(f"{test_prefix}: missing HTTPS evidence URL")
                 if test.get("result") != "PASS" or test.get("executed") is not True:
                     errors.append(f"{test_prefix}: test must execute and PASS")
                 collected = test.get("collected")
@@ -91,14 +99,30 @@ def validate_finding_registry(findings: Sequence[Any]) -> list[str]:
                     if type(test.get(counter)) is not int or test[counter] != 0:
                         errors.append(f"{test_prefix}: {counter} must be zero")
 
+        required_verification = finding.get("required_verification")
+        if required_verification not in {"AUTOMATED_CI", "HUMAN_REVIEW"}:
+            errors.append(f"{prefix}: required_verification must identify its evidence class")
+
         verification = resolution.get("independent_verification")
         if not isinstance(verification, Mapping):
             errors.append(f"{prefix}: CLOSED requires independent verification")
         else:
             verifier = verification.get("verifier")
             verified_commit = verification.get("commit")
+            verification_type = verification.get("type")
+            evidence_url = verification.get("evidence_url")
             if not _nonempty_text(verifier) or verifier == finding.get("owner"):
                 errors.append(f"{prefix}: verifier must be independent of owner")
+            if verification_type != required_verification:
+                errors.append(f"{prefix}: verification type does not match required_verification")
+            if not _https_evidence_url(evidence_url):
+                errors.append(f"{prefix}: independent verification requires an HTTPS evidence URL")
+            elif verification_type == "AUTOMATED_CI" and "/actions/runs/" not in evidence_url:
+                errors.append(f"{prefix}: automated verification URL must identify an Actions run")
+            elif verification_type == "HUMAN_REVIEW" and not any(
+                marker in evidence_url for marker in ("/pull/", "/pulls/", "/reviews/")
+            ):
+                errors.append(f"{prefix}: human verification URL must identify a PR or review")
             if verified_commit != commit or verification.get("result") != "PASS":
                 errors.append(f"{prefix}: independent verification must PASS same commit")
     return errors
