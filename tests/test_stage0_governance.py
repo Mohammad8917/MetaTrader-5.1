@@ -682,7 +682,6 @@ def test_drawing_contract_package_cannot_depend_on_product_modules(
     ) == ["MetaTrader5"]
 
 
-
 def test_governance_cli_validates_register_and_keeps_eligibility_blocked() -> None:
     structural = subprocess.run(
         [sys.executable, "tools/governance.py"],
