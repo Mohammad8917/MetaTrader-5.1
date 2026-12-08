@@ -48,6 +48,8 @@ jobs:
         run: uv run --locked python tools/check_architecture.py
       - name: Manifest and repository inventory
         run: uv run --locked python tools/validate_manifest.py
+      - name: Validate governance status register
+        run: uv run --locked python tools/governance.py
       - name: Tests
         run: uv run --locked pytest
 
