@@ -78,9 +78,6 @@ MetaTrader-5.1/
 │   ├── __init__.py
 │   └── drawing_port.py
 │
-├── contracts/                     # قرارداد خنثی Drawing Port؛ بدون Adapter یا I/O
-│   ├── __init__.py
-│   └── drawing_port.py
 │
 ├── schemas/
 │   └── bridge/
@@ -147,8 +144,7 @@ MetaTrader-5.1/
 │   │   └── adaptive_lookback.py
 │   │
 │   ├── market_watch/             # مالک اطلاعات و نظارت بر Market Watch
-│   │   ├── __init__.py
-│   │   ├── symbols.py
+│   │   ├── __init__.py│   │   ├── symbols.py
 │   │   ├── quotes.py
 │   │   ├── statistics.py
 │   │   └── tick_chart.py
@@ -297,8 +293,7 @@ MetaTrader-5.1/
 │   │   ├── detector.py
 │   │   └── tool_selector.py
 │   │
-│   └── evidence/                 # مالک شواهد و منشأ تحلیل
-│       ├── __init__.py
+│   └── evidence/                 # مالک شواهد و منشأ تحلیل│       ├── __init__.py
 │       ├── registry.py
 │       ├── graph.py
 │       └── provenance.py
