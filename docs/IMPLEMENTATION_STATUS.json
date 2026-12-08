@@ -23,7 +23,7 @@
     "independent_pr_3_review": "NOT_RECORDED_REVIEWER_ACTION_REQUIRED",
     "final_legacy_regression_and_cleanup": "BLOCKED_PENDING_RULESET_AND_INDEPENDENT_PR_3_REVIEW",
     "drawing_port_contract_and_static_boundary": "PASS_ON_SHA_8d5446d_CONTRACT_TESTS_AND_STATIC_RULES",
-    "governance_registry_validation": "WIRED_IN_CI; EXACT_HEAD_CI_PENDING"
+    "governance_registry_validation": "WIRED_IN_CI; EXACT_HEAD_RESULT_IS_EXTERNAL_AND_MUST_BE_RECHECKED_AFTER_EACH_COMMIT"
   },
   "open_blockers": [
     "main is not protected and the repository has no active ruleset; Owner/Admin must configure and verify the required PR, independent review, required status checks, no-force-push and no-delete rules.",
@@ -32,7 +32,7 @@
     "Bridge transport ADR and Windows proof of concept are required before the concrete bridge batch.",
     "A real MT5 terminal is not available in generic CI; native chart behavior requires separate Windows terminal evidence.",
     "The legacy governance branch has two unique documentation commits and is 28 commits behind main; preserve it until final owner review and cleanup disposition.",
-    "GOV-FIX-002: canonical lifecycle validation, cross-registry consistency checks, mandatory-check enforcement, adversarial tests and CI structural validation are implemented on PR #3; exact-head CI evidence is pending.",
+    "GOV-FIX-002: canonical lifecycle validation, cross-registry consistency checks, mandatory-check enforcement, commit-bound closure evidence, adversarial tests and CI structural validation are implemented. Formal closure still requires independent final-diff review and explicit owner evidence; exact-head CI must be checked against the live PR/Actions SHA after each candidate change.",
     "BUILD-FIX-001: full transitive dependency lock with hashes and pinned installer is not yet generated or verified; current direct pins do not prove reproducible resolution.",
     "GOV-FIX-003: main protection/rulesets remain unconfigured; independent review remains unrecorded.",
     "ARCH-FIX-001: Option B is owner-approved and the neutral contract baseline is being implemented under contracts/drawing_port.py; chart and mt5.graphical_objects packages are absent, so concrete DI, adapter lifecycle/integration tests, and real Windows MT5 user-object-preservation evidence remain required before affected production batches."
@@ -397,7 +397,7 @@
     ],
     "exceptions": "No waiver for failed mandatory tests, unresolved security defects, broken or ambiguous contracts, unowned responsibilities, missing required evidence, or in-scope defects. Truly independent out-of-scope backlog items require written impact analysis, named owner, and proof of no effect on current acceptance or downstream consumers.",
     "later_discovery_policy": "REOPEN_EARLIEST_AFFECTED_PHASE_STOP_DEPENDENT_WORK_FIX_ROOT_CAUSE_AND_RERUN_AFFECTED_DOWNSTREAM_TESTS",
-    "current_enforcement_state": "CANONICAL_VALIDATOR_AND_STRUCTURAL_REGISTRY_CHECK_WIRED_IN_CI_ON_REVIEW_BRANCH; EXACT_HEAD_CI_PENDING; NOT_MERGED_OR_ENFORCED_ON_MAIN",
+    "current_enforcement_state": "CANONICAL_VALIDATOR_AND_STRUCTURAL_REGISTRY_CHECK_WIRED_IN_CI_ON_REVIEW_BRANCH; EXACT_HEAD_RESULTS_ARE_EXTERNAL_AND_MUST_BE_VERIFIED_FOR_EACH_CANDIDATE; NOT_MERGED_OR_ENFORCED_ON_MAIN",
     "current_phase_exit_state": "STAGE_0_STILL_IN_PROGRESS_EXISTING_GATES_AND_OWNER_ACTIONS_REMAIN_OPEN",
     "next_phase_authorization": "PROHIBITED_UNTIL_STAGE_0_AND_FINAL_OWNER_ACCEPTANCE_GATES_PASS"
   },
