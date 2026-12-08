@@ -366,6 +366,24 @@ def test_zero_carryover_rejects_empty_and_noncanonical_registries() -> None:
     assert any("invalid status" in error for error in validate_finding_registry([_finding("RESOLVED")]))
 
 
+def test_zero_carryover_rejects_malformed_status_types_without_crashing() -> None:
+    from tools.governance import validate_finding_registry, validate_status_document
+
+    finding = _finding()
+    finding["status"] = ["OPEN"]
+    assert any("invalid status" in error for error in validate_finding_registry([finding]))
+
+    status = json.loads((ROOT / "docs/IMPLEMENTATION_STATUS.json").read_text(encoding="utf-8"))
+    status["remediation_plan"]["findings"][0]["status"] = ["CLOSED"]
+    errors = validate_status_document(status)
+    assert any("invalid status" in error for error in errors)
+
+    status = json.loads((ROOT / "docs/IMPLEMENTATION_STATUS.json").read_text(encoding="utf-8"))
+    status["phase_acceptance_evidence"]["required_checks"]["quality"] = ["PASS"]
+    errors = validate_status_document(status)
+    assert any("quality: invalid result" in error for error in errors)
+
+
 def test_zero_carryover_rejects_closed_without_resolution_commit() -> None:
     from tools.governance import validate_finding_registry
 
