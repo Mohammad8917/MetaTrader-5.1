@@ -51,7 +51,7 @@ def validate_finding_registry(findings: Sequence[Any]) -> list[str]:
             seen.add(finding_id)
 
         status = finding.get("status")
-        if status not in ALLOWED_STATUSES:
+        if not isinstance(status, str) or status not in ALLOWED_STATUSES:
             errors.append(f"{prefix}: invalid status; allowed: {', '.join(sorted(ALLOWED_STATUSES))}")
             continue
         if status != "CLOSED":
@@ -130,7 +130,7 @@ def validate_status_document(document: Mapping[str, Any]) -> list[str]:
             continue
         if not _nonempty_text(item.get("id")):
             errors.append(f"{prefix}: missing or invalid id")
-        if item.get("status") not in ALLOWED_STATUSES:
+        if not isinstance(item.get("status"), str) or item.get("status") not in ALLOWED_STATUSES:
             errors.append(f"{prefix}: invalid status; allowed: {', '.join(sorted(ALLOWED_STATUSES))}")
         if not _nonempty_text(item.get("note")):
             errors.append(f"{prefix}: missing or invalid note")
@@ -180,7 +180,8 @@ def validate_status_document(document: Mapping[str, Any]) -> list[str]:
                     + ", ".join(sorted(REQUIRED_CHECKS))
                 )
             for name in sorted(REQUIRED_CHECKS & names):
-                if checks.get(name) not in {"PASS", "FAIL", "NOT_RUN"}:
+                result = checks.get(name)
+                if not isinstance(result, str) or result not in {"PASS", "FAIL", "NOT_RUN"}:
                     errors.append(f"phase_acceptance_evidence.required_checks.{name}: invalid result")
 
     blockers = document.get("open_blockers")
