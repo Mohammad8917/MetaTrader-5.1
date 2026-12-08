@@ -100,7 +100,10 @@ def validate_finding_registry(findings: Sequence[Any]) -> list[str]:
                         errors.append(f"{test_prefix}: {counter} must be zero")
 
         required_verification = finding.get("required_verification")
-        if required_verification not in {"AUTOMATED_CI", "HUMAN_REVIEW"}:
+        if not isinstance(required_verification, str) or required_verification not in {
+            "AUTOMATED_CI",
+            "HUMAN_REVIEW",
+        }:
             errors.append(f"{prefix}: required_verification must identify its evidence class")
 
         verification = resolution.get("independent_verification")
