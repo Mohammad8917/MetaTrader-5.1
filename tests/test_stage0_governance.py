@@ -363,7 +363,8 @@ def test_zero_carryover_rejects_empty_and_noncanonical_registries() -> None:
     from tools.governance import validate_finding_registry
 
     assert any("must not be empty" in error for error in validate_finding_registry([]))
-    assert any("invalid status" in error for error in validate_finding_registry([_finding("RESOLVED")]))
+    errors = validate_finding_registry([_finding("RESOLVED")])
+    assert any("invalid status" in error for error in errors)
 
 
 def test_zero_carryover_rejects_malformed_status_types_without_crashing() -> None:
