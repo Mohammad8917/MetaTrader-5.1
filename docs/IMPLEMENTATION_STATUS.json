@@ -485,15 +485,20 @@
             "skipped": 0,
             "xfailed": 0,
             "xpassed": 0,
-            "flaky": 0
+            "flaky": 0,
+            "subject_sha": "72f228e5b090c4d2b80d77452512aab54ce73916",
+            "evidence_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47880488758"
           }
         ],
         "independent_verification": {
           "verifier": "GitHub Actions run 47880488758 (automated CI evidence)",
           "commit": "72f228e5b090c4d2b80d77452512aab54ce73916",
-          "result": "PASS"
+          "result": "PASS",
+          "type": "AUTOMATED_CI",
+          "evidence_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47880488758"
         }
-      }
+      },
+      "required_verification": "AUTOMATED_CI"
     },
     {
       "id": "GOV-FIX-002",
