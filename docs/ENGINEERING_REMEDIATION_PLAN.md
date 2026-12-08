@@ -69,3 +69,23 @@ This clarification concerns GOV-FIX-001 only. Ruleset configuration, main-branch
 - The resolution commit records `72f228e5b090c4d2b80d77452512aab54ce73916` as `last_verified_commit`, its verified parent. The resolution commit itself is **not** certified by this record and remains pending its own exact-head CI; no pending-candidate field was added.
 
 This resolution closes GOV-FIX-001 only. It does not close or alter GOV-FIX-002, ARCH-FIX-001, BUILD-FIX-001, or GOV-FIX-003, and it does not authorize Batch 01 or PR merge.
+
+
+## GOV-FIX-002 — canonical lifecycle and non-transferable debt enforcement
+
+**Lifecycle vocabulary (closed set):** `OPEN`, `IN_PROGRESS`, `BLOCKED`, `CLOSED`. Values such as `RESOLVED`, `OWNER_AND_REVIEWER_ACTION_REQUIRED`, or descriptive status suffixes are not lifecycle states. Descriptive progress belongs in the finding note, not in the status field.
+
+**Canonical source and consistency:** `docs/IMPLEMENTATION_STATUS.json` contains the full `active_findings` records and the compact `remediation_plan.findings` summaries. Both registries must be non-empty, have exactly the same unique finding IDs, and use identical lifecycle statuses. The full registry validates required identity/ownership/scope fields. The plan registry validates ID, status and explanatory note; it is not allowed to silently omit or relabel an active finding.
+
+**Closure evidence:** a `CLOSED` active finding requires a full 40-character resolving commit SHA; one or more executed test records with a non-empty exact command, PASS result, positive collected count, and zero skipped, xfailed, xpassed and flaky tests; and a distinct verifier identity that confirms PASS on the same commit. A non-CLOSED finding must not carry active `resolution` evidence. Historical evidence fields may be retained, but do not replace the canonical closure record. Automated CI evidence does not substitute for the independent human PR approval required by GOV-FIX-003.
+
+**Mandatory phase checks:** the evaluator owns a fixed set of required checks: `quality`, `windows_mt5_wheel`, and `secret_scan`. A caller cannot remove a required check or substitute a different set. Every required check must be explicitly PASS. Unknown check names are rejected.
+
+**CLI contract:**
+- `python tools/governance.py` validates the real status document, both finding registries, their ID/status parity, and the required-check schema. It exits non-zero on structural invalidity. It may report `Phase acceptance: BLOCKED` while valid open findings remain.
+- `python tools/governance.py --require-eligible` additionally exits non-zero unless every finding is CLOSED with valid evidence, every mandatory check is PASS, independent review is APPROVED, and owner acceptance is explicitly true.
+- CI runs the structural validator on every applicable push and pull request. CI does not run the eligibility mode as a required passing job while the Stage 0 findings are intentionally open; phase eligibility remains a separately invoked fail-closed gate.
+
+**Adversarial coverage:** tests cover empty registries, non-canonical statuses, missing owner/scope, duplicate IDs, invalid closure SHA, missing/invalid test evidence, skipped/vacuous tests, owner-as-verifier, missing/extra/failed mandatory checks, missing independent review/owner acceptance, cross-registry omissions and status drift, and the real CLI behavior against the checked-in Status Register.
+
+**Current disposition:** implementation is on PR #3 only. Exact-head CI must pass after these changes. GOV-FIX-002 remains IN_PROGRESS until that CI result and a separate review of the final diff are recorded. No finding is closed by the presence of the validator itself; no production Batch or phase hand-off is authorized by this change.
