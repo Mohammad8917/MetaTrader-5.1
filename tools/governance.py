@@ -26,7 +26,7 @@ def _nonempty_text(value: Any) -> bool:
 def validate_finding_registry(findings: Sequence[Any]) -> list[str]:
     """Validate one canonical finding list, including auditable closure evidence."""
     errors: list[str] = []
-    if isinstance(findings, (str, bytes)) or not isinstance(findings, Sequence):
+    if isinstance(findings, str | bytes) or not isinstance(findings, Sequence):
         return ["findings: must be a sequence"]
     if not findings:
         return ["findings: registry must not be empty"]
