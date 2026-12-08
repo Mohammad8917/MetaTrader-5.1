@@ -121,7 +121,19 @@ def validate_status_document(document: Mapping[str, Any]) -> list[str]:
         plan_findings = []
 
     errors.extend(validate_finding_registry(active))
-    errors.extend(validate_finding_registry(plan_findings))
+    if not plan_findings:
+        errors.append("remediation_plan.findings: registry must not be empty")
+    for index, item in enumerate(plan_findings):
+        prefix = f"remediation_plan.findings[{index}]"
+        if not isinstance(item, Mapping):
+            errors.append(f"{prefix}: finding summary must be an object")
+            continue
+        if not _nonempty_text(item.get("id")):
+            errors.append(f"{prefix}: missing or invalid id")
+        if item.get("status") not in ALLOWED_STATUSES:
+            errors.append(f"{prefix}: invalid status; allowed: {', '.join(sorted(ALLOWED_STATUSES))}")
+        if not _nonempty_text(item.get("note")):
+            errors.append(f"{prefix}: missing or invalid note")
 
     def index_registry(items: list[Any], label: str) -> dict[str, Mapping[str, Any]]:
         indexed: dict[str, Mapping[str, Any]] = {}
