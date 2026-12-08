@@ -23,7 +23,7 @@ def _nonempty_text(value: Any) -> TypeGuard[str]:
     return isinstance(value, str) and bool(value.strip())
 
 
-def _https_evidence_url(value: Any) -> bool:
+def _https_evidence_url(value: Any) -> TypeGuard[str]:
     return isinstance(value, str) and value.startswith("https://")
 
 
