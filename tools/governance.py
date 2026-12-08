@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 from collections.abc import Mapping, Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeGuard
 
 _SHA = re.compile(r"^[0-9a-f]{40}$")
 _FINDING_ID = re.compile(r"^[A-Z][A-Z0-9-]+$")
@@ -19,7 +19,7 @@ ALLOWED_STATUSES = frozenset({"OPEN", "IN_PROGRESS", "BLOCKED", "CLOSED"})
 REQUIRED_CHECKS = frozenset({"quality", "windows_mt5_wheel", "secret_scan"})
 
 
-def _nonempty_text(value: Any) -> bool:
+def _nonempty_text(value: Any) -> TypeGuard[str]:
     return isinstance(value, str) and bool(value.strip())
 
 
