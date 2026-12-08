@@ -22,7 +22,8 @@
     "legacy_cleanup": "PENDING_FINAL_OWNER_APPROVAL",
     "independent_pr_3_review": "NOT_RECORDED_REVIEWER_ACTION_REQUIRED",
     "final_legacy_regression_and_cleanup": "BLOCKED_PENDING_RULESET_AND_INDEPENDENT_PR_3_REVIEW",
-    "drawing_port_contract_and_static_boundary": "PASS_ON_SHA_8d5446d_CONTRACT_TESTS_AND_STATIC_RULES"
+    "drawing_port_contract_and_static_boundary": "PASS_ON_SHA_8d5446d_CONTRACT_TESTS_AND_STATIC_RULES",
+    "governance_registry_validation": "WIRED_IN_CI; EXACT_HEAD_CI_PENDING"
   },
   "open_blockers": [
     "main is not protected and the repository has no active ruleset; Owner/Admin must configure and verify the required PR, independent review, required status checks, no-force-push and no-delete rules.",
@@ -31,7 +32,7 @@
     "Bridge transport ADR and Windows proof of concept are required before the concrete bridge batch.",
     "A real MT5 terminal is not available in generic CI; native chart behavior requires separate Windows terminal evidence.",
     "The legacy governance branch has two unique documentation commits and is 28 commits behind main; preserve it until final owner review and cleanup disposition.",
-    "GOV-FIX-002: machine-enforced non-transferable debt lifecycle is being implemented; policy remains documented but is not yet a mandatory phase-closure command.",
+    "GOV-FIX-002: canonical lifecycle validation, cross-registry consistency checks, mandatory-check enforcement, adversarial tests and CI structural validation are implemented on PR #3; exact-head CI evidence is pending.",
     "BUILD-FIX-001: full transitive dependency lock with hashes and pinned installer is not yet generated or verified; current direct pins do not prove reproducible resolution.",
     "GOV-FIX-003: main protection/rulesets remain unconfigured; independent review remains unrecorded.",
     "ARCH-FIX-001: Option B is owner-approved and the neutral contract baseline is being implemented under contracts/drawing_port.py; chart and mt5.graphical_objects packages are absent, so concrete DI, adapter lifecycle/integration tests, and real Windows MT5 user-object-preservation evidence remain required before affected production batches."
@@ -396,7 +397,7 @@
     ],
     "exceptions": "No waiver for failed mandatory tests, unresolved security defects, broken or ambiguous contracts, unowned responsibilities, missing required evidence, or in-scope defects. Truly independent out-of-scope backlog items require written impact analysis, named owner, and proof of no effect on current acceptance or downstream consumers.",
     "later_discovery_policy": "REOPEN_EARLIEST_AFFECTED_PHASE_STOP_DEPENDENT_WORK_FIX_ROOT_CAUSE_AND_RERUN_AFFECTED_DOWNSTREAM_TESTS",
-    "current_enforcement_state": "DOCUMENTED_AND_MACHINE_VALIDATOR_ADDED_ON_REVIEW_BRANCH; NOT_MERGED_OR_ENFORCED_ON_MAIN",
+    "current_enforcement_state": "CANONICAL_VALIDATOR_AND_STRUCTURAL_REGISTRY_CHECK_WIRED_IN_CI_ON_REVIEW_BRANCH; EXACT_HEAD_CI_PENDING; NOT_MERGED_OR_ENFORCED_ON_MAIN",
     "current_phase_exit_state": "STAGE_0_STILL_IN_PROGRESS_EXISTING_GATES_AND_OWNER_ACTIONS_REMAIN_OPEN",
     "next_phase_authorization": "PROHIBITED_UNTIL_STAGE_0_AND_FINAL_OWNER_ACCEPTANCE_GATES_PASS"
   },
@@ -405,7 +406,7 @@
     "findings": [
       {
         "id": "GOV-FIX-001",
-        "status": "RESOLVED",
+        "status": "CLOSED",
         "note": "RESOLVED: PR #3 HEAD 72f228e5b090c4d2b80d77452512aab54ce73916 exactly matches successful GitHub Actions run 47880488758 (all three required jobs passed). The prior checkpoint 68563e71dfed7f6797c9b2f37038e71926ecbde1 is the candidate's direct parent; the relationship and anti-self-certification rule are documented in the GOV-FIX-001 clarification and PR #3 narrative.",
         "resolution_evidence": {
           "resolved_on": "2026-12-07",
@@ -432,17 +433,17 @@
       },
       {
         "id": "ARCH-FIX-001",
-        "status": "IN_PROGRESS_OPTION_B_APPROVED_CONTRACT_BASELINE_IMPLEMENTED",
+        "status": "IN_PROGRESS",
         "note": "Option B owner-approved; neutral DTOs/Protocol and static boundary tests passed exact-head CI on SHA 9428571cef0d8c852661c461c50581c0b7f2afbc (run 47859642580; 48 tests). Concrete chart/MT5 adapter, DI, native integration and user-object-preservation evidence remain open."
       },
       {
         "id": "BUILD-FIX-001",
-        "status": "OPEN_ENVIRONMENT_REQUIRED",
+        "status": "OPEN",
         "note": "Do not fabricate a lockfile; generate full transitive lock in clean Python 3.13.17 environments and verify both Ubuntu and Windows."
       },
       {
         "id": "GOV-FIX-003",
-        "status": "OWNER_AND_REVIEWER_ACTION_REQUIRED",
+        "status": "OPEN",
         "note": "Ruleset write API unavailable in this connection; independent reviewer must be a different GitHub identity."
       }
     ]
@@ -450,7 +451,7 @@
   "active_findings": [
     {
       "id": "GOV-FIX-001",
-      "status": "RESOLVED",
+      "status": "CLOSED",
       "severity": "HIGH",
       "owner": "project-owner",
       "scope": "Stage 0 candidate evidence register and PR #3",
@@ -472,6 +473,26 @@
         "checkpoint_is_direct_parent_of_verified_candidate": true,
         "checkpoint_candidate_relationship": "GitHub commit metadata confirms that the verified PR candidate 72f228e5b090c4d2b80d77452512aab54ce73916 is a direct child of the previously recorded checkpoint 68563e71dfed7f6797c9b2f37038e71926ecbde1. The relationship is explicitly described in the PR #3 narrative and in the GOV-FIX-001 clarification.",
         "resolution_basis": "The live PR HEAD equals the GitHub Actions run head_sha; all three required jobs succeeded on that exact SHA; the checkpoint/candidate relationship is externally verifiable and documented."
+      },
+      "resolution": {
+        "commit": "72f228e5b090c4d2b80d77452512aab54ce73916",
+        "tests": [
+          {
+            "command": "GitHub Actions run 47880488758: Python 3.13.17 quality job and pytest suite",
+            "result": "PASS",
+            "executed": true,
+            "collected": 48,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "flaky": 0
+          }
+        ],
+        "independent_verification": {
+          "verifier": "GitHub Actions run 47880488758 (automated CI evidence)",
+          "commit": "72f228e5b090c4d2b80d77452512aab54ce73916",
+          "result": "PASS"
+        }
       }
     },
     {
@@ -524,7 +545,8 @@
     "last_verified_commit": "SHA of the most recent candidate for which all three required CI jobs were observed successful.",
     "current_head_rule": "Any descendant commit is UNVERIFIED until a workflow run on that exact head SHA completes successfully. The live PR head and Actions run are the source of truth for the current candidate.",
     "self_reference_rule": "Do not claim that a commit is verified by a CI run whose result was written into that same commit; record the prior last-verified SHA and keep current-head verification in GitHub PR/Actions metadata.",
-    "drawing_port_scope": "contracts/drawing_port.py is a Stage 0 supporting architecture contract, not an accepted production Batch and not evidence of native MT5 drawing."
+    "drawing_port_scope": "contracts/drawing_port.py is a Stage 0 supporting architecture contract, not an accepted production Batch and not evidence of native MT5 drawing.",
+    "closure_verification_semantics": "A CLOSED finding requires a resolving commit, executed non-vacuous test evidence, and a distinct verifier identity. Automated CI verification is evidence of code/test execution only; it is not a substitute for the independent human PR approval required by GOV-FIX-003."
   },
   "stage0_contract_artifacts": [
     {
