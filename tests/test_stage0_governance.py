@@ -302,6 +302,7 @@ def _finding(status: str = "OPEN") -> dict[str, object]:
         "owner": "producer",
         "scope": "current-batch",
         "description": "synthetic finding for governance tests",
+        "required_verification": "HUMAN_REVIEW",
     }
     if status == "CLOSED":
         item["resolution"] = {
@@ -309,6 +310,8 @@ def _finding(status: str = "OPEN") -> dict[str, object]:
             "tests": [
                 {
                     "command": "pytest tests/test_stage0_governance.py",
+                    "subject_sha": "a" * 40,
+                    "evidence_url": "https://github.com/example/repo/actions/runs/1",
                     "result": "PASS",
                     "executed": True,
                     "collected": 8,
@@ -320,7 +323,9 @@ def _finding(status: str = "OPEN") -> dict[str, object]:
             ],
             "independent_verification": {
                 "verifier": "independent-reviewer",
+                "type": "HUMAN_REVIEW",
                 "commit": "a" * 40,
+                "evidence_url": "https://github.com/example/repo/pull/1",
                 "result": "PASS",
             },
         }
@@ -393,6 +398,32 @@ def test_zero_carryover_rejects_closed_without_resolution_commit() -> None:
     errors = validate_finding_registry([finding])
     assert any("invalid resolving commit SHA" in error for error in errors)
     assert any("independent verification" in error for error in errors)
+
+
+def test_zero_carryover_binds_closure_evidence_to_commit_and_source() -> None:
+    from tools.governance import validate_finding_registry
+
+    finding = _finding("CLOSED")
+    resolution = finding["resolution"]
+    assert isinstance(resolution, dict)
+    tests = resolution["tests"]
+    assert isinstance(tests, list)
+    tests[0]["subject_sha"] = "b" * 40
+    errors = validate_finding_registry([finding])
+    assert any("test evidence must target the resolving commit" in error for error in errors)
+
+    tests[0]["subject_sha"] = "a" * 40
+    tests[0]["evidence_url"] = "file:///tmp/test.log"
+    errors = validate_finding_registry([finding])
+    assert any("missing HTTPS evidence URL" in error for error in errors)
+
+    tests[0]["evidence_url"] = "https://github.com/example/repo/actions/runs/1"
+    verification = resolution["independent_verification"]
+    assert isinstance(verification, dict)
+    verification["type"] = "AUTOMATED_CI"
+    errors = validate_finding_registry([finding])
+    assert any("verification type does not match" in error for error in errors)
+    assert any("automated verification URL" in error for error in errors)
 
 
 def test_zero_carryover_rejects_owner_as_independent_verifier() -> None:
