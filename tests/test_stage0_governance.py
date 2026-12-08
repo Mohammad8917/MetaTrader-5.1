@@ -29,12 +29,15 @@ def test_project_targets_exact_python_patch() -> None:
     assert project["project"]["version"] == "0.1.0"
 
 
-def test_status_register_blocks_production_batches() -> None:
+def test_status_register_is_structurally_valid_and_blocks_production_batches() -> None:
+    from tools.governance import validate_status_document
+
     status = json.loads((ROOT / "docs/IMPLEMENTATION_STATUS.json").read_text(encoding="utf-8"))
     assert status["stage"] == "STAGE_0_ENGINEERING_FOUNDATION"
     assert status["accepted_batches"] == []
     assert status["active_production_batch"] is None
     assert status["production_implementation_started"] is False
+    assert validate_status_document(status) == []
 
 
 def test_bridge_contract_distinguishes_all_identifiers() -> None:
@@ -324,12 +327,20 @@ def _finding(status: str = "OPEN") -> dict[str, object]:
     return item
 
 
+def _mandatory_checks() -> dict[str, str]:
+    return {
+        "quality": "PASS",
+        "windows_mt5_wheel": "PASS",
+        "secret_scan": "PASS",
+    }
+
+
 def test_zero_carryover_blocks_open_finding() -> None:
     from tools.governance import evaluate_phase_acceptance
 
     state, reasons = evaluate_phase_acceptance(
         [_finding()],
-        {"quality": "PASS"},
+        _mandatory_checks(),
         independent_review="APPROVED",
         owner_acceptance=True,
     )
@@ -344,8 +355,15 @@ def test_zero_carryover_rejects_missing_owner_and_scope() -> None:
     finding["owner"] = ""
     finding["scope"] = ""
     errors = validate_finding_registry([finding])
-    assert any("missing owner" in error for error in errors)
-    assert any("missing scope" in error for error in errors)
+    assert any("missing or invalid owner" in error for error in errors)
+    assert any("missing or invalid scope" in error for error in errors)
+
+
+def test_zero_carryover_rejects_empty_and_noncanonical_registries() -> None:
+    from tools.governance import validate_finding_registry
+
+    assert any("must not be empty" in error for error in validate_finding_registry([]))
+    assert any("invalid status" in error for error in validate_finding_registry([_finding("RESOLVED")]))
 
 
 def test_zero_carryover_rejects_closed_without_resolution_commit() -> None:
@@ -370,46 +388,6 @@ def test_zero_carryover_rejects_owner_as_independent_verifier() -> None:
     assert any("independent of owner" in error for error in validate_finding_registry([finding]))
 
 
-def test_zero_carryover_rejects_failed_or_missing_required_checks() -> None:
-    from tools.governance import evaluate_phase_acceptance
-
-    state, reasons = evaluate_phase_acceptance(
-        [_finding("CLOSED")],
-        {"quality": "PASS", "security": "FAIL"},
-        independent_review="APPROVED",
-        owner_acceptance=True,
-    )
-    assert state == "BLOCKED"
-    assert any("security" in reason for reason in reasons)
-
-
-def test_zero_carryover_requires_independent_review_and_owner_acceptance() -> None:
-    from tools.governance import evaluate_phase_acceptance
-
-    state, reasons = evaluate_phase_acceptance(
-        [_finding("CLOSED")],
-        {"quality": "PASS"},
-        independent_review="NOT_RECORDED",
-        owner_acceptance=False,
-    )
-    assert state == "BLOCKED"
-    assert any("independent review" in reason for reason in reasons)
-    assert any("owner acceptance" in reason for reason in reasons)
-
-
-def test_zero_carryover_allows_eligible_only_with_complete_evidence() -> None:
-    from tools.governance import evaluate_phase_acceptance
-
-    state, reasons = evaluate_phase_acceptance(
-        [_finding("CLOSED")],
-        {"quality": "PASS", "security": "PASS"},
-        independent_review="APPROVED",
-        owner_acceptance=True,
-    )
-    assert state == "ELIGIBLE"
-    assert reasons == []
-
-
 def test_zero_carryover_rejects_skipped_or_vacuous_test_evidence() -> None:
     from tools.governance import validate_finding_registry
 
@@ -430,6 +408,99 @@ def test_zero_carryover_rejects_duplicate_finding_ids() -> None:
 
     errors = validate_finding_registry([_finding(), _finding()])
     assert any("duplicate id TEST-001" in error for error in errors)
+
+
+def test_zero_carryover_requires_exact_mandatory_checks() -> None:
+    from tools.governance import evaluate_phase_acceptance
+
+    state, reasons = evaluate_phase_acceptance(
+        [_finding("CLOSED")],
+        {"quality": "PASS", "security": "PASS"},
+        independent_review="APPROVED",
+        owner_acceptance=True,
+    )
+    assert state == "BLOCKED"
+    assert any("mandatory checks missing" in reason for reason in reasons)
+    assert any("unexpected checks supplied" in reason for reason in reasons)
+
+    state, reasons = evaluate_phase_acceptance(
+        [_finding("CLOSED")],
+        {},
+        independent_review="APPROVED",
+        owner_acceptance=True,
+    )
+    assert state == "BLOCKED"
+    assert any("mandatory checks missing" in reason for reason in reasons)
+
+
+def test_zero_carryover_rejects_failed_mandatory_check() -> None:
+    from tools.governance import evaluate_phase_acceptance
+
+    checks = _mandatory_checks()
+    checks["secret_scan"] = "FAIL"
+    state, reasons = evaluate_phase_acceptance(
+        [_finding("CLOSED")],
+        checks,
+        independent_review="APPROVED",
+        owner_acceptance=True,
+    )
+    assert state == "BLOCKED"
+    assert any("secret_scan" in reason for reason in reasons)
+
+
+def test_zero_carryover_requires_independent_review_and_owner_acceptance() -> None:
+    from tools.governance import evaluate_phase_acceptance
+
+    state, reasons = evaluate_phase_acceptance(
+        [_finding("CLOSED")],
+        _mandatory_checks(),
+        independent_review="NOT_RECORDED",
+        owner_acceptance=False,
+    )
+    assert state == "BLOCKED"
+    assert any("independent review" in reason for reason in reasons)
+    assert any("owner acceptance" in reason for reason in reasons)
+
+
+def test_zero_carryover_allows_eligible_only_with_complete_evidence() -> None:
+    from tools.governance import evaluate_phase_acceptance
+
+    state, reasons = evaluate_phase_acceptance(
+        [_finding("CLOSED")],
+        _mandatory_checks(),
+        independent_review="APPROVED",
+        owner_acceptance=True,
+    )
+    assert state == "ELIGIBLE"
+    assert reasons == []
+
+
+def test_status_register_rejects_missing_or_mismatched_finding_ids() -> None:
+    from tools.governance import validate_status_document
+
+    status = json.loads((ROOT / "docs/IMPLEMENTATION_STATUS.json").read_text(encoding="utf-8"))
+    status["remediation_plan"]["findings"].pop()
+    errors = validate_status_document(status)
+    assert any("remediation_plan.findings missing ids" in error for error in errors)
+
+    status = json.loads((ROOT / "docs/IMPLEMENTATION_STATUS.json").read_text(encoding="utf-8"))
+    status["remediation_plan"]["findings"][0]["status"] = "OPEN"
+    errors = validate_status_document(status)
+    assert any("status differs" in error for error in errors)
+
+
+def test_status_register_rejects_duplicate_ids_and_empty_active_registry() -> None:
+    from tools.governance import validate_status_document
+
+    status = json.loads((ROOT / "docs/IMPLEMENTATION_STATUS.json").read_text(encoding="utf-8"))
+    status["active_findings"].append(dict(status["active_findings"][0]))
+    errors = validate_status_document(status)
+    assert any("duplicate id" in error for error in errors)
+
+    status = json.loads((ROOT / "docs/IMPLEMENTATION_STATUS.json").read_text(encoding="utf-8"))
+    status["active_findings"] = []
+    errors = validate_status_document(status)
+    assert any("registry must not be empty" in error for error in errors)
 
 
 def _drawing_spec() -> DrawingObjectSpec:
@@ -559,3 +630,27 @@ def test_drawing_contract_package_cannot_depend_on_product_modules(
     assert checker.forbidden_external_imports(
         "contracts", ast.parse("import MetaTrader5"), set()
     ) == ["MetaTrader5"]
+
+
+
+def test_governance_cli_validates_register_and_keeps_eligibility_blocked() -> None:
+    structural = subprocess.run(
+        [sys.executable, "tools/governance.py"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert structural.returncode == 0, structural.stdout + structural.stderr
+    assert "Phase acceptance: BLOCKED" in structural.stdout
+
+    eligibility = subprocess.run(
+        [sys.executable, "tools/governance.py", "--require-eligible"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert eligibility.returncode == 1
+    assert "Phase acceptance: BLOCKED" in eligibility.stdout
+    assert "GOV-FIX-002" in eligibility.stdout
