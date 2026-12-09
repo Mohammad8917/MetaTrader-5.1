@@ -410,7 +410,7 @@ def test_zero_carryover_rejects_malformed_status_types_without_crashing() -> Non
     status = json.loads((ROOT / "docs/IMPLEMENTATION_STATUS.json").read_text(encoding="utf-8"))
     status["phase_acceptance_evidence"]["required_checks"]["quality"] = ["PASS"]
     errors = validate_status_document(status)
-    assert any("quality: must be evidence object" in error for error in errors)
+    assert any("quality: must be an evidence object" in error for error in errors)
 
 
 def test_zero_carryover_rejects_closed_without_resolution_commit() -> None:
@@ -446,6 +446,10 @@ def test_zero_carryover_binds_closure_evidence_to_commit_and_source() -> None:
     verification["type"] = "AUTOMATED_CI"
     errors = validate_finding_registry([finding])
     assert any("verification type does not match" in error for error in errors)
+
+    finding["required_verification"] = "AUTOMATED_CI"
+    verification["evidence_url"] = "https://github.com/Mohammad8917/MetaTrader-5.1/pull/1"
+    errors = validate_finding_registry([finding])
     assert any("automated verification URL" in error for error in errors)
 
 
@@ -535,7 +539,7 @@ def test_zero_carryover_requires_independent_review_and_owner_acceptance() -> No
         owner_acceptance={"accepted": False},
     )
     assert state == "BLOCKED"
-    assert any("independent review" in reason for reason in reasons)
+    assert any("independent GitHub PR approval" in reason for reason in reasons)
     assert any("owner acceptance" in reason for reason in reasons)
 
 
