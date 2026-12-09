@@ -598,6 +598,20 @@ def test_phase_acceptance_rejects_author_review_and_wrong_owner_identity() -> No
     assert any("repository owner" in reason for reason in reasons)
 
 
+def test_status_register_rejects_phase_checks_from_different_runs_or_commits() -> None:
+    from tools.governance import validate_status_document
+
+    status = json.loads((ROOT / "docs/IMPLEMENTATION_STATUS.json").read_text(encoding="utf-8"))
+    status["phase_acceptance_evidence"]["required_checks"]["quality"]["subject_sha"] = "a" * 40
+    errors = validate_status_document(status)
+    assert any("one common commit SHA" in error for error in errors)
+
+    status = json.loads((ROOT / "docs/IMPLEMENTATION_STATUS.json").read_text(encoding="utf-8"))
+    status["phase_acceptance_evidence"]["required_checks"]["quality"]["run_id"] += 1
+    errors = validate_status_document(status)
+    assert any("one common Actions run" in error for error in errors)
+
+
 def test_status_register_rejects_missing_or_mismatched_finding_ids() -> None:
     from tools.governance import validate_status_document
 
