@@ -112,9 +112,7 @@ def validate_finding_registry(findings: Sequence[Any]) -> list[str]:
                     errors.append(f"{test_prefix}: missing command")
                 if test.get("subject_sha") != commit:
                     errors.append(f"{test_prefix}: test evidence must target the resolving commit")
-                if not _github_evidence_url(
-                    test.get("evidence_url"), _ACTIONS_RUN_PATH
-                ):
+                if not _github_evidence_url(test.get("evidence_url"), _ACTIONS_RUN_PATH):
                     errors.append(f"{test_prefix}: evidence URL must identify a GitHub Actions run")
                 if test.get("result") != "PASS" or test.get("executed") is not True:
                     errors.append(f"{test_prefix}: test must execute and PASS")
@@ -267,7 +265,8 @@ def validate_status_document(document: Mapping[str, Any]) -> list[str]:
                     check_run_ids.add(run_id)
                 expected_url = (
                     f"{_REPOSITORY_URL}/actions/runs/{run_id}"
-                    if type(run_id) is int and run_id > 0 else ""
+                    if type(run_id) is int and run_id > 0
+                    else ""
                 )
                 if item.get("run_url") != expected_url:
                     errors.append(
@@ -291,13 +290,11 @@ def validate_status_document(document: Mapping[str, Any]) -> list[str]:
         }:
             errors.append("phase_acceptance_evidence.independent_review.state: invalid state")
         elif review.get("state") == "APPROVED":
-            if (
-                not _nonempty_text(review.get("reviewer_login"))
-                or review.get("reviewer_login") == review.get("author_login")
-            ):
+            if not _nonempty_text(review.get("reviewer_login")) or review.get(
+                "reviewer_login"
+            ) == review.get("author_login"):
                 errors.append(
-                    "phase_acceptance_evidence.independent_review: "
-                    "reviewer must differ from author"
+                    "phase_acceptance_evidence.independent_review: reviewer must differ from author"
                 )
             if not _valid_sha(review.get("reviewed_sha")):
                 errors.append(
@@ -323,10 +320,9 @@ def validate_status_document(document: Mapping[str, Any]) -> list[str]:
         elif type(owner.get("accepted")) is not bool:
             errors.append("phase_acceptance_evidence.owner_acceptance.accepted: must be boolean")
         elif owner.get("accepted") is True:
-            if (
-                not _nonempty_text(owner.get("owner_login"))
-                or owner.get("owner_login") != owner.get("repository_owner")
-            ):
+            if not _nonempty_text(owner.get("owner_login")) or owner.get(
+                "owner_login"
+            ) != owner.get("repository_owner"):
                 errors.append(
                     "phase_acceptance_evidence.owner_acceptance: "
                     "acceptance must come from repository owner"
@@ -401,7 +397,8 @@ def evaluate_phase_acceptance(
             run_id = item.get("run_id")
             expected_url = (
                 f"https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/{run_id}"
-                if type(run_id) is int and run_id > 0 else ""
+                if type(run_id) is int and run_id > 0
+                else ""
             )
             if item.get("run_url") != expected_url:
                 errors.append(f"{name}: Actions URL does not identify the recorded run")
@@ -416,7 +413,8 @@ def evaluate_phase_acceptance(
         review_id = independent_review.get("review_id")
         expected_url = (
             f"https://github.com/Mohammad8917/MetaTrader-5.1/pull/3#pullrequestreview-{review_id}"
-            if type(review_id) is int and review_id > 0 else ""
+            if type(review_id) is int and review_id > 0
+            else ""
         )
         if independent_review.get("evidence_url") != expected_url:
             errors.append("independent review URL does not identify the recorded GitHub review")
@@ -431,7 +429,8 @@ def evaluate_phase_acceptance(
         comment_id = owner_acceptance.get("comment_id")
         expected_url = (
             f"https://github.com/Mohammad8917/MetaTrader-5.1/pull/3#issuecomment-{comment_id}"
-            if type(comment_id) is int and comment_id > 0 else ""
+            if type(comment_id) is int and comment_id > 0
+            else ""
         )
         if owner_acceptance.get("evidence_url") != expected_url:
             errors.append("owner acceptance URL does not identify the recorded GitHub comment")
