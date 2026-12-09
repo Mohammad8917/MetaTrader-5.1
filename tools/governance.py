@@ -400,13 +400,19 @@ def evaluate_phase_acceptance(
                 if type(run_id) is int and run_id > 0
                 else ""
             )
+            if type(run_id) is not int or run_id < 1:
+                errors.append(f"{name}: Actions run ID must be a positive integer")
             if item.get("run_url") != expected_url:
                 errors.append(f"{name}: Actions URL does not identify the recorded run")
 
     if not isinstance(independent_review, Mapping) or independent_review.get("state") != "APPROVED":
         errors.append("independent GitHub PR approval is not recorded")
     else:
-        if independent_review.get("reviewer_login") == independent_review.get("author_login"):
+        reviewer_login = independent_review.get("reviewer_login")
+        author_login = independent_review.get("author_login")
+        if not _nonempty_text(reviewer_login) or not _nonempty_text(author_login):
+            errors.append("independent review must identify reviewer and PR author")
+        elif reviewer_login == author_login:
             errors.append("independent reviewer must differ from PR author")
         if independent_review.get("reviewed_sha") != candidate_sha:
             errors.append("independent review does not target the exact candidate SHA")
@@ -422,7 +428,11 @@ def evaluate_phase_acceptance(
     if not isinstance(owner_acceptance, Mapping) or owner_acceptance.get("accepted") is not True:
         errors.append("explicit owner acceptance is missing")
     else:
-        if owner_acceptance.get("owner_login") != owner_acceptance.get("repository_owner"):
+        owner_login = owner_acceptance.get("owner_login")
+        repository_owner = owner_acceptance.get("repository_owner")
+        if not _nonempty_text(owner_login) or not _nonempty_text(repository_owner):
+            errors.append("owner acceptance must identify its author and repository owner")
+        elif owner_login != repository_owner:
             errors.append("owner acceptance must be authored by the repository owner")
         if owner_acceptance.get("accepted_sha") != candidate_sha:
             errors.append("owner acceptance does not target the exact candidate SHA")
