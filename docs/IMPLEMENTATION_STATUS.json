@@ -33,11 +33,10 @@
     "A real MT5 terminal is not available in generic CI; native chart behavior requires separate Windows terminal evidence.",
     "The legacy governance branch has two unique documentation commits and is 28 commits behind main; preserve it until final owner review and cleanup disposition.",
     "GOV-FIX-002: canonical lifecycle validation, cross-registry consistency checks, mandatory-check enforcement, commit-bound closure evidence, adversarial tests and CI structural validation are implemented. Formal closure still requires independent final-diff review and explicit owner evidence; exact-head CI must be checked against the live PR/Actions SHA after each candidate change.",
-    "BUILD-FIX-001: full transitive dependency lock with hashes and pinned installer is not yet generated or verified; current direct pins do not prove reproducible resolution.",
     "GOV-FIX-003: main protection/rulesets remain unconfigured; independent review remains unrecorded.",
     "ARCH-FIX-001: Option B is owner-approved and the neutral contract baseline is being implemented under contracts/drawing_port.py; chart and mt5.graphical_objects packages are absent, so concrete DI, adapter lifecycle/integration tests, and real Windows MT5 user-object-preservation evidence remain required before affected production batches."
   ],
-  "last_verified_commit": "72f228e5b090c4d2b80d77452512aab54ce73916",
+  "last_verified_commit": "5ec36ca8b0ced05d14627f2f7a81bdb9ba099f60",
   "evidence": [
     {
       "gate": "pr_ci_on_exact_candidate_sha",
@@ -237,6 +236,34 @@
       "result": "NOT_CONFIGURED",
       "main_protected": false,
       "active_rulesets": 0
+    },
+    {
+      "gate": "build_fix_001_clean_locked_install",
+      "result": "SUCCESS",
+      "subject_sha": "5ec36ca8b0ced05d14627f2f7a81bdb9ba099f60",
+      "pull_request": 3,
+      "run_id": 48246045056,
+      "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/48246045056",
+      "jobs": [
+        "Python 3.13.17 quality (Ubuntu)",
+        "MetaTrader5 CPython 3.13 Windows wheel",
+        "Secret scanning"
+      ],
+      "pytest": "55 passed"
+    },
+    {
+      "gate": "build_fix_001_repeated_clean_locked_install",
+      "result": "SUCCESS",
+      "subject_sha": "5ec36ca8b0ced05d14627f2f7a81bdb9ba099f60",
+      "pull_request": 3,
+      "run_id": 48246053873,
+      "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/48246053873",
+      "jobs": [
+        "Python 3.13.17 quality (Ubuntu)",
+        "MetaTrader5 CPython 3.13 Windows wheel",
+        "Secret scanning"
+      ],
+      "pytest": "55 passed"
     }
   ],
   "review_candidate": {
@@ -438,8 +465,8 @@
       },
       {
         "id": "BUILD-FIX-001",
-        "status": "OPEN",
-        "note": "Do not fabricate a lockfile; generate full transitive lock in clean Python 3.13.17 environments and verify both Ubuntu and Windows."
+        "status": "CLOSED",
+        "note": "CLOSED on exact candidate SHA 5ec36ca8b0ced05d14627f2f7a81bdb9ba099f60: uv.lock contains the resolved third-party graph with SHA-256 hashes; setuptools/wheel build constraints and pip/uv tooling are pinned; two fresh-runner exact-head CI runs successfully installed locked dev dependencies on Ubuntu and MT5 dependencies on Windows with uv cache disabled. See resolution evidence."
       },
       {
         "id": "GOV-FIX-003",
@@ -520,12 +547,49 @@
     },
     {
       "id": "BUILD-FIX-001",
-      "status": "OPEN",
+      "status": "CLOSED",
       "severity": "HIGH",
       "owner": "project-owner",
       "scope": "Python 3.13.17 build and CI dependency resolution",
-      "description": "Direct dependency pins do not freeze the complete transitive resolution; CI upgrades pip dynamically.",
-      "acceptance": "Complete transitive lock with hashes and pinned lock tooling; clean reproducible Ubuntu and Windows installs."
+      "description": "The original direct-pin-only state was insufficient. A complete uv.lock now records the resolved third-party dependency graph with SHA-256 artifact hashes; setuptools and wheel build constraints are pinned with hashes; Python, pip and uv versions are pinned. Two exact-head CI runs on fresh GitHub-hosted Ubuntu and Windows runners, with uv cache disabled, successfully installed from the lock.",
+      "acceptance": "Complete transitive lock with hashes and pinned lock tooling; repeated clean reproducible Ubuntu and Windows installs.",
+      "resolution": {
+        "commit": "5ec36ca8b0ced05d14627f2f7a81bdb9ba099f60",
+        "tests": [
+          {
+            "command": "GitHub Actions run 48246045056: uv sync --locked --extra dev (Ubuntu), uv sync --locked --extra mt5 (Windows), and uv run --locked pytest",
+            "result": "PASS",
+            "executed": true,
+            "collected": 55,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "flaky": 0,
+            "subject_sha": "5ec36ca8b0ced05d14627f2f7a81bdb9ba099f60",
+            "evidence_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/48246045056"
+          },
+          {
+            "command": "GitHub Actions run 48246053873: repeat clean uv sync --locked --extra dev (Ubuntu) and uv sync --locked --extra mt5 (Windows); Python quality suite",
+            "result": "PASS",
+            "executed": true,
+            "collected": 55,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "flaky": 0,
+            "subject_sha": "5ec36ca8b0ced05d14627f2f7a81bdb9ba099f60",
+            "evidence_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/48246053873"
+          }
+        ],
+        "independent_verification": {
+          "verifier": "GitHub Actions runs 48246045056 and 48246053873 (separate fresh Ubuntu and Windows runners; uv cache disabled)",
+          "commit": "5ec36ca8b0ced05d14627f2f7a81bdb9ba099f60",
+          "result": "PASS",
+          "type": "AUTOMATED_CI",
+          "evidence_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/48246053873"
+        }
+      },
+      "required_verification": "AUTOMATED_CI"
     },
     {
       "id": "GOV-FIX-003",
