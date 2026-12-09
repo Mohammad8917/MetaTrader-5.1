@@ -78,7 +78,6 @@ MetaTrader-5.1/
 │   ├── __init__.py
 │   └── drawing_port.py
 │
-│
 ├── schemas/
 │   └── bridge/
 │       ├── command_payload.schema.json
@@ -140,11 +139,13 @@ MetaTrader-5.1/
 │   │   ├── timeframes.py
 │   │   ├── timeutil.py
 │   │   ├── candles.py
-│   │   ├── ticks.py│   │   ├── validator.py
+│   │   ├── ticks.py
+│   │   ├── validator.py
 │   │   └── adaptive_lookback.py
 │   │
 │   ├── market_watch/             # مالک اطلاعات و نظارت بر Market Watch
-│   │   ├── __init__.py│   │   ├── symbols.py
+│   │   ├── __init__.py
+│   │   ├── symbols.py
 │   │   ├── quotes.py
 │   │   ├── statistics.py
 │   │   └── tick_chart.py
@@ -288,12 +289,14 @@ MetaTrader-5.1/
 │   ├── multi_timeframe/          # تحلیل چند تایم‌فریمی
 │   │   ├── __init__.py
 │   │   └── alignment.py
-│   ││   ├── regime/                   # تشخیص وضعیت بازار
+│   │
+│   ├── regime/                   # تشخیص وضعیت بازار
 │   │   ├── __init__.py
 │   │   ├── detector.py
 │   │   └── tool_selector.py
 │   │
-│   └── evidence/                 # مالک شواهد و منشأ تحلیل│       ├── __init__.py
+│   └── evidence/                 # مالک شواهد و منشأ تحلیل
+│       ├── __init__.py
 │       ├── registry.py
 │       ├── graph.py
 │       └── provenance.py
@@ -487,3 +490,65 @@ MetaTrader-5.1/
     │   └── test_migrations.py
     │
     ├── monitoring/
+    │   ├── __init__.py
+    │   ├── test_health.py
+    │   ├── test_heartbeat.py
+    │   ├── test_metrics.py
+    │   ├── test_alerting.py
+    │   └── test_watchdog.py
+    │
+    ├── backtesting/
+    │   ├── __init__.py
+    │   ├── test_data_source.py
+    │   ├── test_replay.py
+    │   ├── test_costs.py
+    │   ├── test_walk_forward.py
+    │   ├── test_metrics.py
+    │   ├── test_baseline_random.py
+    │   └── test_report.py
+    │
+    ├── integration/
+    │   ├── __init__.py
+    │   ├── test_mt5_pipeline.py
+    │   ├── test_analysis_pipeline.py
+    │   ├── test_signal_pipeline.py
+    │   ├── test_storage_pipeline.py
+    │   ├── test_telegram_pipeline.py
+    │   └── test_end_to_end.py
+    │
+    ├── regression/
+    │   ├── __init__.py
+    │   ├── test_known_bugs.py
+    │   ├── test_data_integrity.py
+    │   └── test_feature_preservation.py
+    │
+    └── property/
+        ├── __init__.py
+        ├── test_market_data_properties.py
+        ├── test_timeframe_properties.py
+        ├── test_analysis_properties.py
+        └── test_signal_properties.py
+```
+
+## تصمیم درباره ریسک‌های معماری پیشنهادی
+
+| موضوع | تصمیم فعلی | شرط بازنگری |
+|---|---|---|
+| تفکیک `mt5/` به `mt5_core/` و `mt5_advanced/` | فعلاً رد؛ ساختار فعلی `mt5/` حفظ می‌شود. | فقط با شواهد رشد مستقل، مرزهای مالکیت روشن و ADR مصوب. |
+| انتزاع وابستگی به بسته Python مربوط به MT5 | تأیید؛ قراردادهای کوچک و مبتنی بر قابلیت برای آداپتورها و mockهای تستی تعریف شوند، نه یک interface عمومی و مبهم. | هنگام طراحی/پیاده‌سازی آداپتورهای واقعی و تست‌های مستقل از ترمینال. |
+| مسیر مهاجرت SQLite به PostgreSQL | تأیید مشروط؛ صرفاً معیارهای تصمیم و مسیر احتمالی در Roadmap ثبت شود، نه تعهد قطعی مهاجرت. | وقتی محدودیت هم‌زمانی، حجم، عملیات، پشتیبان‌گیری یا دسترس‌پذیری SQLite با اندازه‌گیری اثبات شود. |
+| async در Bridge | فعلاً تعویق؛ ابتدا الگوی بار و گلوگاه Market Depth اندازه‌گیری شود. | اگر benchmark نشان دهد مدل همگام به SLA یا throughput هدف نمی‌رسد. |
+| لایه `strategies/` یا `plugins/` | فعلاً ایجاد نشود؛ در صورت نیاز واقعی به چند استراتژی مستقل، `strategies/` با قرارداد مشخص بررسی شود. `plugins/` بدون نیازمندی روشن بیش‌ازحد عمومی است. | وجود چند استراتژی مستقل، چرخه عمر جداگانه و نیاز مستند به توسعه/بارگذاری مستقل. |
+
+این تصمیم‌ها ساختار فعلی را به‌عنوان خط‌مبنای پیشنهادی ثبت می‌کنند؛ به‌تنهایی اثبات‌کننده وجود پیاده‌سازی، تست یا enforcement خودکار نیستند. هر تغییر ساختاری باید با حفظ قابلیت‌ها، بررسی وابستگی‌ها و ثبت ADR انجام شود.
+
+
+## تحلیلگر تصویری روی چارت
+
+هدف محصول، تحلیل تکنیکال قابل مشاهده روی چارت MT5 است: تشخیص و ترسیم روند، Swing High/Low، حمایت/مقاومت، BOS/CHoCH، نواحی ورود، حدضرر و اهداف خروج، همراه با درجه قدرت/ضعف و شواهد هر نتیجه. خروجی باید با ابزارهای بومی MT5 روی چارت دیده شود و با تغییر چارت/بازار به‌صورت idempotent و کنترل‌شده به‌روزرسانی شود. موتور تحلیل از عملیات ترسیم جداست؛ تحلیل تصمیم می‌گیرد و لایه chart نقشه ترسیم می‌سازد و آداپتور MT5 آن را اجرا می‌کند.
+
+- [سیاست منبع داده](docs/DATA_SOURCE_POLICY.md)
+- [پوشش ابزارهای تحلیل و ترسیم](docs/MT5_TOOL_COVERAGE.md)
+- [Manifest و بسته‌های ده‌فایلی](docs/FILE_MANIFEST.md)
+
+**Python target:** 3.13.17. سازگاری wheel رسمی MetaTrader5 روی Windows باید پیش از تثبیت وابستگی و اجرای Batch 01 عملاً آزمایش شود.
