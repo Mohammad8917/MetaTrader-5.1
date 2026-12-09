@@ -8,6 +8,8 @@ and explicit owner acceptance. Neither result replaces GitHub branch rules.
 from __future__ import annotations
 
 import re
+import subprocess
+from urllib.parse import urlsplit
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any, TypeGuard
@@ -23,8 +25,27 @@ def _nonempty_text(value: Any) -> TypeGuard[str]:
     return isinstance(value, str) and bool(value.strip())
 
 
-def _https_evidence_url(value: Any) -> TypeGuard[str]:
-    return isinstance(value, str) and value.startswith("https://")
+def _github_evidence_url(value: Any, expected_path: str) -> TypeGuard[str]:
+    """Accept only canonical GitHub evidence URLs for the expected resource path."""
+    if not isinstance(value, str):
+        return False
+    try:
+        parsed = urlsplit(value)
+        return (
+            parsed.scheme == "https"
+            and parsed.netloc == "github.com"
+            and parsed.username is None
+            and parsed.password is None
+            and parsed.port is None
+            and parsed.path == expected_path
+            and not parsed.query
+        )
+    except ValueError:
+        return False
+
+
+def _valid_sha(value: Any) -> TypeGuard[str]:
+    return isinstance(value, str) and _SHA.fullmatch(value) is not None
 
 
 def validate_finding_registry(findings: Sequence[Any]) -> list[str]:
@@ -88,8 +109,8 @@ def validate_finding_registry(findings: Sequence[Any]) -> list[str]:
                     errors.append(f"{test_prefix}: missing command")
                 if test.get("subject_sha") != commit:
                     errors.append(f"{test_prefix}: test evidence must target the resolving commit")
-                if not _https_evidence_url(test.get("evidence_url")):
-                    errors.append(f"{test_prefix}: missing HTTPS evidence URL")
+                if not isinstance(test.get("evidence_url"), str) or not test["evidence_url"].startswith("https://github.com/"):
+                    errors.append(f"{test_prefix}: evidence URL must be hosted on github.com")
                 if test.get("result") != "PASS" or test.get("executed") is not True:
                     errors.append(f"{test_prefix}: test must execute and PASS")
                 collected = test.get("collected")
@@ -118,14 +139,14 @@ def validate_finding_registry(findings: Sequence[Any]) -> list[str]:
                 errors.append(f"{prefix}: verifier must be independent of owner")
             if verification_type != required_verification:
                 errors.append(f"{prefix}: verification type does not match required_verification")
-            if not _https_evidence_url(evidence_url):
-                errors.append(f"{prefix}: independent verification requires an HTTPS evidence URL")
+            if not isinstance(evidence_url, str) or not evidence_url.startswith("https://github.com/"):
+                errors.append(f"{prefix}: independent verification URL must be hosted on github.com")
             elif verification_type == "AUTOMATED_CI" and "/actions/runs/" not in evidence_url:
                 errors.append(f"{prefix}: automated verification URL must identify an Actions run")
             elif verification_type == "HUMAN_REVIEW" and not any(
-                marker in evidence_url for marker in ("/pull/", "/pulls/", "/reviews/")
+                marker in evidence_url for marker in ("/pull/", "/pulls/")
             ):
-                errors.append(f"{prefix}: human verification URL must identify a PR or review")
+                errors.append(f"{prefix}: human verification URL must identify a PR review")
             if verified_commit != commit or verification.get("result") != "PASS":
                 errors.append(f"{prefix}: independent verification must PASS same commit")
     return errors
@@ -213,11 +234,58 @@ def validate_status_document(document: Mapping[str, Any]) -> list[str]:
                     + ", ".join(sorted(REQUIRED_CHECKS))
                 )
             for name in sorted(REQUIRED_CHECKS & names):
-                result = checks.get(name)
-                if not isinstance(result, str) or result not in {"PASS", "FAIL", "NOT_RUN"}:
-                    errors.append(
-                        f"phase_acceptance_evidence.required_checks.{name}: invalid result"
-                    )
+                item = checks.get(name)
+                prefix = f"phase_acceptance_evidence.required_checks.{name}"
+                if not isinstance(item, Mapping):
+                    errors.append(f"{prefix}: must be an evidence object")
+                    continue
+                if item.get("status") not in {"PASS", "FAIL", "NOT_RUN"}:
+                    errors.append(f"{prefix}.status: invalid result")
+                if not _valid_sha(item.get("subject_sha")):
+                    errors.append(f"{prefix}.subject_sha: invalid commit SHA")
+                if type(item.get("run_id")) is not int or item["run_id"] < 1:
+                    errors.append(f"{prefix}.run_id: must be a positive integer")
+                run_id = item.get("run_id")
+                expected_url = (
+                    f"https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/{run_id}"
+                    if type(run_id) is int and run_id > 0 else ""
+                )
+                if item.get("run_url") != expected_url:
+                    errors.append(f"{prefix}.run_url: must identify the matching repository Actions run")
+
+        review = evidence.get("independent_review")
+        if not isinstance(review, Mapping):
+            errors.append("phase_acceptance_evidence.independent_review: must be an evidence object")
+        elif review.get("state") not in {"APPROVED", "NOT_RECORDED"}:
+            errors.append("phase_acceptance_evidence.independent_review.state: invalid state")
+        elif review.get("state") == "APPROVED":
+            if not _nonempty_text(review.get("reviewer_login")) or review.get("reviewer_login") == review.get("author_login"):
+                errors.append("phase_acceptance_evidence.independent_review: reviewer must differ from author")
+            if not _valid_sha(review.get("reviewed_sha")):
+                errors.append("phase_acceptance_evidence.independent_review.reviewed_sha: invalid SHA")
+            review_id = review.get("review_id")
+            if type(review_id) is not int or review_id < 1:
+                errors.append("phase_acceptance_evidence.independent_review.review_id: invalid ID")
+            expected_url = f"https://github.com/Mohammad8917/MetaTrader-5.1/pull/3#pullrequestreview-{review_id}" if type(review_id) is int and review_id > 0 else ""
+            if review.get("evidence_url") != expected_url:
+                errors.append("phase_acceptance_evidence.independent_review.evidence_url: invalid PR review URL")
+
+        owner = evidence.get("owner_acceptance")
+        if not isinstance(owner, Mapping):
+            errors.append("phase_acceptance_evidence.owner_acceptance: must be an evidence object")
+        elif type(owner.get("accepted")) is not bool:
+            errors.append("phase_acceptance_evidence.owner_acceptance.accepted: must be boolean")
+        elif owner.get("accepted") is True:
+            if not _nonempty_text(owner.get("owner_login")) or owner.get("owner_login") != owner.get("repository_owner"):
+                errors.append("phase_acceptance_evidence.owner_acceptance: acceptance must come from repository owner")
+            if not _valid_sha(owner.get("accepted_sha")):
+                errors.append("phase_acceptance_evidence.owner_acceptance.accepted_sha: invalid SHA")
+            comment_id = owner.get("comment_id")
+            if type(comment_id) is not int or comment_id < 1:
+                errors.append("phase_acceptance_evidence.owner_acceptance.comment_id: invalid ID")
+            expected_url = f"https://github.com/Mohammad8917/MetaTrader-5.1/pull/3#issuecomment-{comment_id}" if type(comment_id) is int and comment_id > 0 else ""
+            if owner.get("evidence_url") != expected_url:
+                errors.append("phase_acceptance_evidence.owner_acceptance.evidence_url: invalid PR comment URL")
 
     blockers = document.get("open_blockers")
     if not isinstance(blockers, list) or any(not _nonempty_text(item) for item in blockers):
@@ -231,15 +299,19 @@ def validate_status_document(document: Mapping[str, Any]) -> list[str]:
 
 def evaluate_phase_acceptance(
     findings: Sequence[Mapping[str, Any]],
-    required_checks: Mapping[str, str],
+    required_checks: Mapping[str, Any],
     *,
-    independent_review: str,
-    owner_acceptance: bool,
+    candidate_sha: str,
+    independent_review: Mapping[str, Any],
+    owner_acceptance: Mapping[str, Any],
 ) -> tuple[str, list[str]]:
-    """Return BLOCKED or ELIGIBLE; eligibility is not automatic phase approval."""
+    """Evaluate structured, candidate-bound evidence; this does not authenticate GitHub records."""
     errors = validate_finding_registry(findings)
     if errors:
         return "BLOCKED", errors
+
+    if not _valid_sha(candidate_sha):
+        errors.append("candidate SHA is missing or invalid")
 
     open_findings = [str(item.get("id")) for item in findings if item.get("status") != "CLOSED"]
     if open_findings:
@@ -255,16 +327,53 @@ def evaluate_phase_acceptance(
             errors.append("mandatory checks missing: " + ", ".join(sorted(missing)))
         if unexpected:
             errors.append("unexpected checks supplied: " + ", ".join(sorted(unexpected)))
-        failed = sorted(
-            name for name in REQUIRED_CHECKS & names if required_checks.get(name) != "PASS"
-        )
-        if failed:
-            errors.append("mandatory checks not PASS: " + ", ".join(failed))
+        for name in sorted(REQUIRED_CHECKS & names):
+            item = required_checks.get(name)
+            if not isinstance(item, Mapping):
+                errors.append(f"{name}: structured GitHub Actions evidence is required")
+                continue
+            if item.get("status") != "PASS":
+                errors.append(f"{name}: mandatory check is not PASS")
+            if item.get("subject_sha") != candidate_sha:
+                errors.append(f"{name}: check evidence does not target the candidate SHA")
+            run_id = item.get("run_id")
+            expected_url = (
+                f"https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/{run_id}"
+                if type(run_id) is int and run_id > 0 else ""
+            )
+            if item.get("run_url") != expected_url:
+                errors.append(f"{name}: Actions URL does not identify the recorded run")
 
-    if independent_review != "APPROVED":
-        errors.append("independent review is not APPROVED")
-    if owner_acceptance is not True:
+    if not isinstance(independent_review, Mapping) or independent_review.get("state") != "APPROVED":
+        errors.append("independent GitHub PR approval is not recorded")
+    else:
+        if independent_review.get("reviewer_login") == independent_review.get("author_login"):
+            errors.append("independent reviewer must differ from PR author")
+        if independent_review.get("reviewed_sha") != candidate_sha:
+            errors.append("independent review does not target the exact candidate SHA")
+        review_id = independent_review.get("review_id")
+        expected_url = (
+            f"https://github.com/Mohammad8917/MetaTrader-5.1/pull/3#pullrequestreview-{review_id}"
+            if type(review_id) is int and review_id > 0 else ""
+        )
+        if independent_review.get("evidence_url") != expected_url:
+            errors.append("independent review URL does not identify the recorded GitHub review")
+
+    if not isinstance(owner_acceptance, Mapping) or owner_acceptance.get("accepted") is not True:
         errors.append("explicit owner acceptance is missing")
+    else:
+        if owner_acceptance.get("owner_login") != owner_acceptance.get("repository_owner"):
+            errors.append("owner acceptance must be authored by the repository owner")
+        if owner_acceptance.get("accepted_sha") != candidate_sha:
+            errors.append("owner acceptance does not target the exact candidate SHA")
+        comment_id = owner_acceptance.get("comment_id")
+        expected_url = (
+            f"https://github.com/Mohammad8917/MetaTrader-5.1/pull/3#issuecomment-{comment_id}"
+            if type(comment_id) is int and comment_id > 0 else ""
+        )
+        if owner_acceptance.get("evidence_url") != expected_url:
+            errors.append("owner acceptance URL does not identify the recorded GitHub comment")
+
     return ("BLOCKED", errors) if errors else ("ELIGIBLE", [])
 
 
@@ -295,11 +404,23 @@ def main() -> int:
         return 2
 
     evidence = document["phase_acceptance_evidence"]
+    try:
+        candidate_sha = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError) as exc:
+        print(f"Unable to determine candidate SHA: {exc}")
+        return 2
+
     result, reasons = evaluate_phase_acceptance(
         document["active_findings"],
         evidence["required_checks"],
-        independent_review=evidence.get("independent_review", "NOT_RECORDED"),
-        owner_acceptance=evidence.get("owner_acceptance", False),
+        candidate_sha=candidate_sha,
+        independent_review=evidence.get("independent_review", {}),
+        owner_acceptance=evidence.get("owner_acceptance", {}),
     )
     print(f"Phase acceptance: {result}")
     for reason in reasons:
