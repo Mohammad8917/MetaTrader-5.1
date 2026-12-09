@@ -81,6 +81,7 @@ class DrawingErrorCode(StrEnum):
     ADAPTER_FAILURE = "ADAPTER_FAILURE"
 
 
+
 @dataclass(frozen=True, slots=True)
 class ChartScope:
     """Identity of the chart context to which an object belongs."""
@@ -92,6 +93,7 @@ class ChartScope:
     def __post_init__(self) -> None:
         if not all(_nonempty_text(value) for value in (self.chart_id, self.symbol, self.timeframe)):
             raise ValueError("chart_id, symbol and timeframe must be non-empty strings")
+
 
 @dataclass(frozen=True, slots=True)
 class DrawingPoint:
@@ -119,6 +121,7 @@ class DrawingPoint:
         if has_x and (type(self.x_pixel) is not int or type(self.y_pixel) is not int):
             raise ValueError("pixel coordinates must be integers")
 
+
 @dataclass(frozen=True, slots=True)
 class DrawingStyle:
     """Small vendor-neutral style vocabulary; native property mapping stays in adapter."""
@@ -143,6 +146,7 @@ class DrawingStyle:
             raise ValueError("text must be a string when supplied")
         if self.font_size_px is not None and not _positive_int(self.font_size_px):
             raise ValueError("font_size_px must be a positive integer")
+
 
 @dataclass(frozen=True, slots=True)
 class DrawingObjectSpec:
@@ -179,6 +183,7 @@ class DrawingObjectSpec:
         if self.schema_version != "1.0":
             raise ValueError("unsupported drawing contract schema_version")
 
+
 @dataclass(frozen=True, slots=True)
 class DrawingObject:
     """Adapter readback of an application-owned native drawing object."""
@@ -200,12 +205,12 @@ class DrawingObject:
         if self.updated_at_unix_ms < self.created_at_unix_ms:
             raise ValueError("updated_at_unix_ms must not precede created_at_unix_ms")
 
+
 @dataclass(frozen=True, slots=True)
 class DrawingError:
     code: DrawingErrorCode
     message: str
     retryable: bool = False
-
 
     def __post_init__(self) -> None:
         if not isinstance(self.code, DrawingErrorCode):
@@ -214,6 +219,7 @@ class DrawingError:
             raise ValueError("message must be a non-empty string")
         if type(self.retryable) is not bool:
             raise ValueError("retryable must be a boolean")
+
 
 @dataclass(frozen=True, slots=True)
 class DrawingResult:
@@ -244,6 +250,7 @@ class DrawingResult:
         if self.error.code is not expected_codes[self.status]:
             raise ValueError(f"{self.status.value} status requires its matching error code")
 
+
 @dataclass(frozen=True, slots=True)
 class CreateDrawingRequest:
     drawing: DrawingObjectSpec
@@ -254,6 +261,7 @@ class CreateDrawingRequest:
             raise ValueError("drawing must be a DrawingObjectSpec")
         if not _nonempty_text(self.idempotency_key):
             raise ValueError("idempotency_key must be a non-empty string")
+
 
 @dataclass(frozen=True, slots=True)
 class UpdateDrawingRequest:
@@ -268,6 +276,7 @@ class UpdateDrawingRequest:
             raise ValueError("expected_revision must be a positive integer")
         if not _nonempty_text(self.idempotency_key):
             raise ValueError("idempotency_key must be a non-empty string")
+
 
 @dataclass(frozen=True, slots=True)
 class DeleteDrawingRequest:
@@ -286,6 +295,7 @@ class DeleteDrawingRequest:
             raise ValueError("expected_revision must be a positive integer when supplied")
         if not _nonempty_text(self.idempotency_key):
             raise ValueError("idempotency_key must be a non-empty string")
+
 
 @dataclass(frozen=True, slots=True)
 class GetDrawingRequest:
