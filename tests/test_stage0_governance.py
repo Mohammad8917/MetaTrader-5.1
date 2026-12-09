@@ -340,14 +340,45 @@ def _mandatory_checks() -> dict[str, str]:
     }
 
 
+def _phase_checks(candidate_sha: str = "a" * 40) -> dict[str, dict[str, object]]:
+    run_url = "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/1"
+    return {
+        name: {"status": "PASS", "subject_sha": candidate_sha, "run_id": 1, "run_url": run_url}
+        for name in ("quality", "windows_mt5_wheel", "secret_scan")
+    }
+
+
+def _phase_review(candidate_sha: str = "a" * 40) -> dict[str, object]:
+    return {
+        "state": "APPROVED",
+        "reviewer_login": "independent-reviewer",
+        "author_login": "project-owner",
+        "reviewed_sha": candidate_sha,
+        "review_id": 7,
+        "evidence_url": "https://github.com/Mohammad8917/MetaTrader-5.1/pull/3#pullrequestreview-7",
+    }
+
+
+def _phase_owner_acceptance(candidate_sha: str = "a" * 40) -> dict[str, object]:
+    return {
+        "accepted": True,
+        "owner_login": "project-owner",
+        "repository_owner": "project-owner",
+        "accepted_sha": candidate_sha,
+        "comment_id": 8,
+        "evidence_url": "https://github.com/Mohammad8917/MetaTrader-5.1/pull/3#issuecomment-8",
+    }
+
+
 def test_zero_carryover_blocks_open_finding() -> None:
     from tools.governance import evaluate_phase_acceptance
 
     state, reasons = evaluate_phase_acceptance(
         [_finding()],
-        _mandatory_checks(),
-        independent_review="APPROVED",
-        owner_acceptance=True,
+        _phase_checks(),
+        candidate_sha="a" * 40,
+        independent_review=_phase_review(),
+        owner_acceptance=_phase_owner_acceptance(),
     )
     assert state == "BLOCKED"
     assert any("TEST-001" in reason for reason in reasons)
@@ -465,9 +496,10 @@ def test_zero_carryover_requires_exact_mandatory_checks() -> None:
 
     state, reasons = evaluate_phase_acceptance(
         [_finding("CLOSED")],
-        {"quality": "PASS", "security": "PASS"},
-        independent_review="APPROVED",
-        owner_acceptance=True,
+        {"quality": _phase_checks()["quality"], "security": _phase_checks()["quality"]},
+        candidate_sha="a" * 40,
+        independent_review=_phase_review(),
+        owner_acceptance=_phase_owner_acceptance(),
     )
     assert state == "BLOCKED"
     assert any("mandatory checks missing" in reason for reason in reasons)
@@ -476,8 +508,9 @@ def test_zero_carryover_requires_exact_mandatory_checks() -> None:
     state, reasons = evaluate_phase_acceptance(
         [_finding("CLOSED")],
         {},
-        independent_review="APPROVED",
-        owner_acceptance=True,
+        candidate_sha="a" * 40,
+        independent_review=_phase_review(),
+        owner_acceptance=_phase_owner_acceptance(),
     )
     assert state == "BLOCKED"
     assert any("mandatory checks missing" in reason for reason in reasons)
@@ -486,13 +519,14 @@ def test_zero_carryover_requires_exact_mandatory_checks() -> None:
 def test_zero_carryover_rejects_failed_mandatory_check() -> None:
     from tools.governance import evaluate_phase_acceptance
 
-    checks = _mandatory_checks()
-    checks["secret_scan"] = "FAIL"
+    checks = _phase_checks()
+    checks["secret_scan"]["status"] = "FAIL"
     state, reasons = evaluate_phase_acceptance(
         [_finding("CLOSED")],
         checks,
-        independent_review="APPROVED",
-        owner_acceptance=True,
+        candidate_sha="a" * 40,
+        independent_review=_phase_review(),
+        owner_acceptance=_phase_owner_acceptance(),
     )
     assert state == "BLOCKED"
     assert any("secret_scan" in reason for reason in reasons)
@@ -503,9 +537,10 @@ def test_zero_carryover_requires_independent_review_and_owner_acceptance() -> No
 
     state, reasons = evaluate_phase_acceptance(
         [_finding("CLOSED")],
-        _mandatory_checks(),
-        independent_review="NOT_RECORDED",
-        owner_acceptance=False,
+        _phase_checks(),
+        candidate_sha="a" * 40,
+        independent_review={"state": "NOT_RECORDED"},
+        owner_acceptance={"accepted": False},
     )
     assert state == "BLOCKED"
     assert any("independent review" in reason for reason in reasons)
@@ -517,9 +552,10 @@ def test_zero_carryover_allows_eligible_only_with_complete_evidence() -> None:
 
     state, reasons = evaluate_phase_acceptance(
         [_finding("CLOSED")],
-        _mandatory_checks(),
-        independent_review="APPROVED",
-        owner_acceptance=True,
+        _phase_checks(),
+        candidate_sha="a" * 40,
+        independent_review=_phase_review(),
+        owner_acceptance=_phase_owner_acceptance(),
     )
     assert state == "ELIGIBLE"
     assert reasons == []
