@@ -602,6 +602,28 @@ def test_phase_acceptance_rejects_author_review_and_wrong_owner_identity() -> No
     assert any("repository owner" in reason for reason in reasons)
 
 
+def test_phase_acceptance_rejects_missing_review_owner_and_run_identifiers() -> None:
+    from tools.governance import evaluate_phase_acceptance
+
+    checks = _phase_checks()
+    checks["quality"]["run_id"] = 0
+    review = _phase_review()
+    review["reviewer_login"] = ""
+    owner = _phase_owner_acceptance()
+    owner["owner_login"] = ""
+    state, reasons = evaluate_phase_acceptance(
+        [_finding("CLOSED")],
+        checks,
+        candidate_sha="a" * 40,
+        independent_review=review,
+        owner_acceptance=owner,
+    )
+    assert state == "BLOCKED"
+    assert any("Actions run ID must be a positive integer" in reason for reason in reasons)
+    assert any("identify reviewer and PR author" in reason for reason in reasons)
+    assert any("identify its author and repository owner" in reason for reason in reasons)
+
+
 def test_status_register_rejects_phase_checks_from_different_runs_or_commits() -> None:
     from tools.governance import validate_status_document
 
