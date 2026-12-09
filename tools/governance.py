@@ -111,7 +111,7 @@ def validate_finding_registry(findings: Sequence[Any]) -> list[str]:
                 if test.get("subject_sha") != commit:
                     errors.append(f"{test_prefix}: test evidence must target the resolving commit")
                 if not _github_evidence_url(
-                    test.get("evidence_url"), r"/[^/]+/[^/]+/actions/runs/[1-9][0-9]*"
+                    test.get("evidence_url"), r"/Mohammad8917/MetaTrader-5\.1/actions/runs/[1-9][0-9]*"
                 ):
                     errors.append(f"{test_prefix}: evidence URL must identify a GitHub Actions run")
                 if test.get("result") != "PASS" or test.get("executed") is not True:
@@ -149,7 +149,7 @@ def validate_finding_registry(findings: Sequence[Any]) -> list[str]:
                     f"{prefix}: automated verification URL must identify a GitHub Actions run"
                 )
             elif verification_type == "HUMAN_REVIEW" and not _github_evidence_url(
-                evidence_url, r"/[^/]+/[^/]+/pulls?/[1-9][0-9]*"
+                evidence_url, r"/Mohammad8917/MetaTrader-5\.1/pulls?/[1-9][0-9]*"
             ):
                 errors.append(f"{prefix}: human verification URL must identify a GitHub PR")
             if verified_commit != commit or verification.get("result") != "PASS":
