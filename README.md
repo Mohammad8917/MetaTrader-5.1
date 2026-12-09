@@ -12,8 +12,9 @@
 4. بعد از ادغام، شاخه مرحله باید با main مقایسه شود و فقط در صورت 0 ahead / 0 behind، برابری SHAها، نبود PR بازِ متعلق به همان Batch و ثبت شواهد، مرحله بسته محسوب می‌شود.
 5. اگر حتی 1 commit جلوتر یا 1 commit عقب‌تر باشد، اختلاف فایل/درخت وجود داشته باشد، CI ناموفق/درحال اجرا باشد یا PR باز بماند، وضعیت مرحله «متوقف» است و آغاز Batch بعدی ممنوع است.
 6. اصلاح اختلاف باید با بررسی commitها و علت واگرایی انجام شود؛ حذف commit، force-push، بستن صوری PR یا نادیده‌گرفتن اختلاف راه‌حل قابل‌قبول نیست.
-7. در هر انتقال مرحله، README.md، درخت واقعی Git، FILE_MANIFEST.md و شماره Batch باید 100٪ از نظر مسیرهای تولیدی و تخصیص بسته‌ها منطبق باشند. هر اختلاف، حتی یک مسیر، Gate را می‌بندد.
+7. موجودی هدف تولیدی در README و FILE_MANIFEST باید دقیقاً ۱۸۹ مسیر یکتا و تخصیص یکسان داشته باشد. درخت واقعی Git در هر مرز مرحله باید دقیقاً با مجموع Batchهای پذیرفته‌شده در docs/IMPLEMENTATION_STATUS.json برابر باشد؛ فایل‌های برنامه‌ریزی‌شده آینده نباید به‌اشتباه به‌عنوان فایل پیاده‌سازی‌شده شمرده شوند. هر مسیر تولیدی خارج از Batchهای پذیرفته‌شده یا هر مسیر پذیرفته‌شده مفقود، Gate را می‌بندد.
 8. شمارش ahead/behind فقط تعداد commitهای متمایز در مقایسه دو ref است، نه تعداد فایل یا نقص. معیار نهایی، همسانی refها و شواهد Git است.
+9. فهرست Batchهای پذیرفته‌شده فقط پس از CI سبز روی SHA دقیق، تست کامل، بازبینی مستقل و ادغام به‌روزرسانی می‌شود. هیچ وضعیت دستی یا ادعای متنی جای شواهد را نمی‌گیرد.
 
 **قاعده قطعی:** هیچ مرحله‌ای به دلیل فشار زمانی، آماده‌بودن بخشی از کد یا وجود فایل در درخت، حق عبور از این قفل را ندارد.
 
@@ -23,15 +24,21 @@
 - [Manifest کامل فایل‌ها و شماره بسته‌های ده‌فایلی](docs/FILE_MANIFEST.md)
 - هر بسته شامل ۱۰ فایل تولیدی است، به‌جز بسته پایانی؛ موجودی بازنگری‌شده ۱۸۹ فایل در ۱۹ بسته است. تست‌ها و تنظیمات پشتیبان جداگانه شمرده می‌شوند.
 
+## قرارداد خنثی Drawing Port
+
+مالک یگانه قرارداد رسم `contracts.drawing_port` است. هر دو مصرف‌کننده آینده (`chart` و `mt5.graphical_objects`) فقط به این قرارداد وابسته می‌شوند؛ هیچ‌کدام مجاز به import مستقیم دیگری نیستند. این بسته صرفاً قرارداد و DTO است و وجود Adapter یا عملکرد واقعی رسم MT5 را اثبات نمی‌کند. جزئیات و معیارهای پذیرش در [سند معماری](docs/ARCHITECTURE.md) و [قواعد وابستگی](docs/DEPENDENCY_RULES.md) ثبت شده‌اند.
+
 ## ساختار مخزن
 
 ```text
 MetaTrader-5.1/
 │
 ├── README.md
+├── .python-version
 ├── LICENSE
 ├── pyproject.toml
 ├── .gitignore
+├── .gitleaksignore
 ├── .env.example
 │
 ├── .github/
@@ -59,8 +66,22 @@ MetaTrader-5.1/
 │   ├── MODULE_RESPONSIBILITY_MATRIX.md
 │   ├── DEPENDENCY_RULES.md
 │   ├── IMPLEMENTATION_ROADMAP.md
+│   ├── ENGINEERING_REMEDIATION_PLAN.md
+│   ├── SECURITY_SCAN_ALLOWLIST.md
+│   ├── BRANCH_PROTECTION_POLICY.md
+│   ├── LEGACY_INVENTORY.md
 │   ├── DATA_SOURCE_POLICY.md
-│   └── FILE_MANIFEST.md
+│   ├── FILE_MANIFEST.md
+│   └── IMPLEMENTATION_STATUS.json
+│
+├── contracts/                     # قرارداد خنثی Drawing Port؛ بدون Adapter یا I/O
+│   ├── __init__.py
+│   └── drawing_port.py
+│
+├── schemas/
+│   └── bridge/
+│       ├── command_payload.schema.json
+│       └── envelope.schema.json
 │
 ├── scripts/
 │   ├── probe_mt5.py
@@ -70,6 +91,12 @@ MetaTrader-5.1/
 │   ├── probe_orders.py
 │   ├── run_live.py
 │   └── run_backtest.py
+│
+├── tools/
+│   ├── __init__.py
+│   ├── check_architecture.py
+│   ├── governance.py
+│   └── validate_manifest.py
 │
 ├── core/                         # هسته قراردادها و ارتباطات
 │   ├── __init__.py
@@ -344,6 +371,8 @@ MetaTrader-5.1/
 └── tests/
     ├── __init__.py
     ├── conftest.py
+    ├── test_stage0_governance.py
+    ├── test_bridge_schema.py
     │
     ├── fixtures/
     │   ├── __init__.py

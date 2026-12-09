@@ -1,0 +1,761 @@
+{
+  "schema_version": "1.0",
+  "project": "MetaTrader-5.1",
+  "stage": "STAGE_0_ENGINEERING_FOUNDATION",
+  "status": "IN_PROGRESS",
+  "main_baseline_sha": "7dbd78d19e6418d692f8de6bfbf290ed9de8138e",
+  "planned_production_files": 189,
+  "planned_batches": 19,
+  "accepted_batches": [],
+  "active_production_batch": null,
+  "production_implementation_started": false,
+  "stage_0_gates": {
+    "python_3_13_17_environment": "PASS",
+    "metatrader5_windows_wheel_install_and_import": "PASS",
+    "ci_on_exact_branch_head": "PASS_ON_SHA_45b2089804eaac6aeb95bac0fb04b51513b13be9_RUN_48250837894; STATUS_REGISTER_UPDATE_REQUIRES_ITS_OWN_EXACT_HEAD_CI",
+    "secret_scan": "PASS_FULL_HISTORY_ALL_FETCHED_REFS",
+    "python_dependency_boundary_check": "PASS_ON_SHA_8d5446d_NEUTRAL_CONTRACT_ROOT_SCANNED",
+    "manifest_readme_target_inventory": "PASS_189_UNIQUE_PATHS_19_BATCHES",
+    "actual_git_tree_matches_accepted_batches": "PASS_EMPTY_BASELINE",
+    "branch_protection_and_required_checks": "NOT_CONFIGURED_OWNER_ACTION_REQUIRED",
+    "legacy_regression_suite": "NO_EXECUTABLE_LEGACY_TESTS_FOUND",
+    "legacy_cleanup": "PENDING_FINAL_OWNER_APPROVAL",
+    "independent_pr_3_review": "NOT_RECORDED_REVIEWER_ACTION_REQUIRED",
+    "final_legacy_regression_and_cleanup": "BLOCKED_PENDING_RULESET_AND_INDEPENDENT_PR_3_REVIEW",
+    "drawing_port_contract_and_static_boundary": "PASS_ON_SHA_8d5446d_CONTRACT_TESTS_AND_STATIC_RULES",
+    "governance_registry_validation": "PASS_ON_EXACT_SHA_45b2089804eaac6aeb95bac0fb04b51513b13be9; 66_PYTEST_PASSED; CANDIDATE_BOUND_REVIEW_OWNER_AND_SINGLE_RUN_CHECK_VALIDATION"
+  },
+  "open_blockers": [
+    "main is not protected and the repository has no active ruleset; Owner/Admin must configure and verify the required PR, independent review, required status checks, no-force-push and no-delete rules.",
+    "PR #3 requires approval from an independent reviewer who did not author the changes; no such approval is recorded.",
+    "Final legacy regression review and cleanup are blocked until the main ruleset and independent PR #3 review are verified. No legacy branch/test/artifact cleanup is authorized before then.",
+    "Bridge transport ADR and Windows proof of concept are required before the concrete bridge batch.",
+    "A real MT5 terminal is not available in generic CI; native chart behavior requires separate Windows terminal evidence.",
+    "The legacy governance branch has two unique documentation commits and is 28 commits behind main; preserve it until final owner review and cleanup disposition.",
+    "GOV-FIX-002: candidate-bound independent-review and owner-acceptance SHA checks, single-run mandatory-check consistency, adversarial tests and exact-head CI are implemented. The validator remains structural only; live GitHub API reconciliation, independent final-diff review and explicit owner acceptance remain open.",
+    "GOV-FIX-003: main protection/rulesets remain unconfigured; independent review remains unrecorded.",
+    "ARCH-FIX-001: Option B is owner-approved and the neutral contract baseline is being implemented under contracts/drawing_port.py; chart and mt5.graphical_objects packages are absent, so concrete DI, adapter lifecycle/integration tests, and real Windows MT5 user-object-preservation evidence remain required before affected production batches.",
+    "GOV-FIX-002: structured evidence now cross-binds all mandatory checks to one exact candidate SHA and one Actions run, and binds review/owner acceptance to that SHA. The validator does not authenticate GitHub records; live API reconciliation and human approvals remain external acceptance requirements.",
+    "ARCH-FIX-001 acceptance-boundary conflict: Stage 0 prohibits production Batch implementation, while the finding acceptance text requires a concrete chart/MT5 adapter and live Windows terminal evidence. Owner must explicitly decide whether these are Stage 0 exit prerequisites or gated prerequisites before the affected future Batch; do not silently reclassify or transfer this debt."
+  ],
+  "last_verified_commit": "45b2089804eaac6aeb95bac0fb04b51513b13be9",
+  "evidence": [
+    {
+      "gate": "pr_ci_on_exact_candidate_sha",
+      "result": "SUCCESS",
+      "subject_sha": "adc8b0b57fb581e15ff39c3ebc3a8d487085b0b4",
+      "pull_request": 3,
+      "run_id": 47860469993,
+      "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47860469993",
+      "jobs": [
+        "Python 3.13.17 quality (Ubuntu)",
+        "MetaTrader5 CPython 3.13 Windows wheel",
+        "Secret scanning"
+      ],
+      "pytest": "48 passed"
+    },
+    {
+      "gate": "pr_ci_on_exact_candidate_sha",
+      "result": "SUCCESS",
+      "subject_sha": "adc8b0b57fb581e15ff39c3ebc3a8d487085b0b4",
+      "pull_request": 3,
+      "run_id": 47860453061,
+      "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47860453061",
+      "jobs": [
+        "Python 3.13.17 quality (Ubuntu)",
+        "MetaTrader5 CPython 3.13 Windows wheel",
+        "Secret scanning"
+      ],
+      "pytest": "48 passed"
+    },
+    {
+      "gate": "pr_ci_on_exact_candidate_sha",
+      "result": "SUCCESS",
+      "subject_sha": "8d5446d7915478deec7c0e5719c9e271e56b6934",
+      "pull_request": 3,
+      "run_id": 47860011569,
+      "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47860011569",
+      "jobs": [
+        "Python 3.13.17 quality (Ubuntu)",
+        "MetaTrader5 CPython 3.13 Windows wheel",
+        "Secret scanning"
+      ],
+      "pytest": "48 passed"
+    },
+    {
+      "gate": "drawing_port_contract_and_static_boundary",
+      "result": "SUCCESS",
+      "subject_sha": "9428571cef0d8c852661c461c50581c0b7f2afbc",
+      "pull_request": 3,
+      "run_id": 47859642580,
+      "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47859642580",
+      "jobs": [
+        "Python 3.13.17 quality (Ubuntu)",
+        "MetaTrader5 CPython 3.13 Windows wheel",
+        "Secret scanning"
+      ],
+      "pytest": "48 passed"
+    },
+    {
+      "gate": "pr_ci_on_exact_candidate_sha",
+      "result": "SUCCESS",
+      "subject_sha": "ccedd7e38d58f2422b571bbd4c6271f2444ad7fd",
+      "pull_request": 3,
+      "run_id": 47852783601,
+      "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47852783601",
+      "jobs": [
+        "Python 3.13.17 quality (Ubuntu)",
+        "MetaTrader5 CPython 3.13 Windows wheel",
+        "Secret scanning"
+      ]
+    },
+    {
+      "gate": "pr_ci_on_exact_candidate_sha",
+      "result": "SUCCESS",
+      "subject_sha": "181265e2d1d6ccc808f690948930e31236271177",
+      "pull_request": 3,
+      "run_id": 47825412325,
+      "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47825412325",
+      "jobs": [
+        "Python 3.13.17 quality (Ubuntu)",
+        "MetaTrader5 CPython 3.13 Windows wheel",
+        "Secret scanning"
+      ],
+      "pytest": "34 passed"
+    },
+    {
+      "gate": "pr_ci_on_exact_candidate_sha",
+      "result": "SUCCESS",
+      "subject_sha": "658a3f202742880fc3ad77c20cb1983d9ba97ede",
+      "pull_request": 3,
+      "run_id": 47821262401,
+      "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47821262401",
+      "jobs": [
+        "Python 3.13.17 quality (Ubuntu)",
+        "MetaTrader5 CPython 3.13 Windows wheel",
+        "Secret scanning"
+      ],
+      "pytest": "34 passed"
+    },
+    {
+      "gate": "pr_ci_on_exact_candidate_sha",
+      "result": "SUCCESS",
+      "subject_sha": "4d619e3f9204de3593dfb174cae363f99429b718",
+      "pull_request": 3,
+      "run_id": 47820556125,
+      "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47820556125",
+      "jobs": [
+        "Python 3.13.17 quality (Ubuntu)",
+        "MetaTrader5 CPython 3.13 Windows wheel",
+        "Secret scanning"
+      ],
+      "pytest": "34 passed"
+    },
+    {
+      "gate": "pr_ci_on_exact_candidate_sha",
+      "result": "SUCCESS",
+      "subject_sha": "cb99285852d4be137a1d17afdd597de0cd623ae3",
+      "pull_request": 3,
+      "run_id": 47820358279,
+      "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47820358279",
+      "jobs": [
+        "Python 3.13.17 quality (Ubuntu)",
+        "MetaTrader5 CPython 3.13 Windows wheel",
+        "Secret scanning"
+      ],
+      "pytest": "34 passed"
+    },
+    {
+      "gate": "pr_ci_on_exact_candidate_sha",
+      "result": "SUCCESS",
+      "subject_sha": "5f6c04a7feda6c3d8c8db4757b93af75e368977a",
+      "pull_request": 3,
+      "run_id": 47819368998,
+      "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47819368998",
+      "jobs": [
+        "Python 3.13.17 quality (Ubuntu)",
+        "MetaTrader5 CPython 3.13 Windows wheel",
+        "Secret scanning"
+      ],
+      "pytest": "33 passed"
+    },
+    {
+      "gate": "draft_pr_ci_on_exact_candidate_sha",
+      "result": "SUCCESS",
+      "subject_sha": "2bb33f41fe50d0ebb7c720307e45f30020098533",
+      "pull_request": 3,
+      "run_id": 47812716204,
+      "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47812716204",
+      "jobs": [
+        "Python 3.13.17 quality (Ubuntu)",
+        "MetaTrader5 CPython 3.13 Windows wheel",
+        "Secret scanning"
+      ],
+      "pytest": "29 passed"
+    },
+    {
+      "gate": "ci_on_exact_branch_head",
+      "result": "SUCCESS",
+      "subject_sha": "72bef1e780eb94dcad26e43f8e8efb859ddd85dc",
+      "run_id": 47811463741,
+      "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47811463741",
+      "jobs": [
+        "Python 3.13.17 quality (Ubuntu)",
+        "MetaTrader5 CPython 3.13 Windows wheel",
+        "Secret scanning"
+      ],
+      "pytest": "29 passed"
+    },
+    {
+      "gate": "secret_scan",
+      "result": "SUCCESS_FULL_HISTORY_ALL_FETCHED_REFS",
+      "subject_sha": "72bef1e780eb94dcad26e43f8e8efb859ddd85dc",
+      "scanner": "Gitleaks action plus gitleaks git --log-opts=--all",
+      "allowlist": "one exact documented synthetic UUID fingerprint"
+    },
+    {
+      "gate": "manifest_readme_target_inventory",
+      "result": "PASS",
+      "target_production_paths": 189,
+      "batches": 19,
+      "batch_sizes": "18x10 + 1x9"
+    },
+    {
+      "gate": "actual_git_tree_matches_accepted_batches",
+      "result": "PASS_EMPTY_BASELINE",
+      "tracked_production_paths": 0,
+      "accepted_batches": []
+    },
+    {
+      "gate": "legacy_inventory",
+      "result": "NO_EXECUTABLE_LEGACY_TESTS_FOUND",
+      "main_sha": "7dbd78d19e6418d692f8de6bfbf290ed9de8138e",
+      "governance_unique_commits": 2,
+      "planning_branch_identical_to_main": true
+    },
+    {
+      "gate": "branch_protection",
+      "result": "NOT_CONFIGURED",
+      "main_protected": false,
+      "active_rulesets": 0
+    },
+    {
+      "gate": "build_fix_001_clean_locked_install",
+      "result": "SUCCESS",
+      "subject_sha": "5ec36ca8b0ced05d14627f2f7a81bdb9ba099f60",
+      "pull_request": 3,
+      "run_id": 48246045056,
+      "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/48246045056",
+      "jobs": [
+        "Python 3.13.17 quality (Ubuntu)",
+        "MetaTrader5 CPython 3.13 Windows wheel",
+        "Secret scanning"
+      ],
+      "pytest": "55 passed"
+    },
+    {
+      "gate": "build_fix_001_repeated_clean_locked_install",
+      "result": "SUCCESS",
+      "subject_sha": "5ec36ca8b0ced05d14627f2f7a81bdb9ba099f60",
+      "pull_request": 3,
+      "run_id": 48246053873,
+      "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/48246053873",
+      "jobs": [
+        "Python 3.13.17 quality (Ubuntu)",
+        "MetaTrader5 CPython 3.13 Windows wheel",
+        "Secret scanning"
+      ],
+      "pytest": "55 passed"
+    },
+    {
+      "gate": "governance_hardening_exact_head_push_ci",
+      "result": "SUCCESS",
+      "subject_sha": "fcd4da035058bad07f5a732e04f0a86d886c06a4",
+      "pull_request": 3,
+      "run_id": 48250498779,
+      "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/48250498779",
+      "jobs": [
+        "Python 3.13.17 quality (Ubuntu)",
+        "MetaTrader5 CPython 3.13 Windows wheel",
+        "Secret scanning"
+      ],
+      "pytest": "66 passed"
+    },
+    {
+      "gate": "governance_hardening_exact_head_pr_ci",
+      "result": "SUCCESS",
+      "subject_sha": "fcd4da035058bad07f5a732e04f0a86d886c06a4",
+      "pull_request": 3,
+      "run_id": 48250507229,
+      "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/48250507229",
+      "jobs": [
+        "Python 3.13.17 quality (Ubuntu)",
+        "MetaTrader5 CPython 3.13 Windows wheel",
+        "Secret scanning"
+      ],
+      "pytest": "66 passed"
+    },
+    {
+      "gate": "stage0_exact_head_push_ci",
+      "result": "SUCCESS",
+      "subject_sha": "619b605bf68e1d79090d02f0d6640eb34568d0c3",
+      "pull_request": 3,
+      "run_id": 48250685039,
+      "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/48250685039",
+      "jobs": [
+        "Python 3.13.17 quality (Ubuntu)",
+        "MetaTrader5 CPython 3.13 Windows wheel",
+        "Secret scanning"
+      ],
+      "pytest": "66 passed"
+    },
+    {
+      "gate": "stage0_exact_head_pr_ci",
+      "result": "SUCCESS",
+      "subject_sha": "619b605bf68e1d79090d02f0d6640eb34568d0c3",
+      "pull_request": 3,
+      "run_id": 48250692578,
+      "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/48250692578",
+      "jobs": [
+        "Python 3.13.17 quality (Ubuntu)",
+        "MetaTrader5 CPython 3.13 Windows wheel",
+        "Secret scanning"
+      ],
+      "pytest": "66 passed"
+    },
+    {
+      "gate": "stage0_exact_head_push_ci",
+      "result": "SUCCESS",
+      "subject_sha": "45b2089804eaac6aeb95bac0fb04b51513b13be9",
+      "pull_request": 3,
+      "run_id": 48250828515,
+      "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/48250828515",
+      "jobs": [
+        "Python 3.13.17 quality (Ubuntu)",
+        "MetaTrader5 CPython 3.13 Windows wheel",
+        "Secret scanning"
+      ],
+      "pytest": "66 passed"
+    },
+    {
+      "gate": "stage0_exact_head_pr_ci",
+      "result": "SUCCESS",
+      "subject_sha": "45b2089804eaac6aeb95bac0fb04b51513b13be9",
+      "pull_request": 3,
+      "run_id": 48250837894,
+      "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/48250837894",
+      "jobs": [
+        "Python 3.13.17 quality (Ubuntu)",
+        "MetaTrader5 CPython 3.13 Windows wheel",
+        "Secret scanning"
+      ],
+      "pytest": "66 passed"
+    }
+  ],
+  "review_candidate": {
+    "branch": "engineering/stage0-review-candidate-20261207",
+    "commit": "72f228e5b090c4d2b80d77452512aab54ce73916",
+    "pull_request": 3,
+    "draft": true,
+    "ci_run_id": 47880488758,
+    "ci_result": "SUCCESS",
+    "pytest": "48 passed"
+  },
+  "per_batch_windows_tool_gate": {
+    "policy": "MANDATORY_AFTER_EACH_COMPLETED_TEN_FILE_PRODUCTION_BATCH",
+    "execution_environment": "REAL_WINDOWS_HOST",
+    "python_target": "3.13.17",
+    "required_tools": [
+      {
+        "name": "python-checkup",
+        "package": "python-checkup",
+        "purpose": "Python project health checks orchestrating Ruff, mypy, Bandit, Radon, Vulture and deptry",
+        "identity": "VERIFIED_PYTHON_TOOL",
+        "version": "PIN_REQUIRED_AT_BATCH_GATE",
+        "windows_execution": "NOT_RUN",
+        "result": "BLOCKED_PENDING_WINDOWS_VERIFICATION"
+      },
+      {
+        "name": "harrow-code",
+        "package": "harrow-code",
+        "command": "harrow",
+        "purpose": "Python-only static analysis for dead code, dependencies, cycles, duplication and complexity",
+        "identity": "VERIFIED_PYTHON_TOOL",
+        "version": "0.4.1_DISCOVERED_PIN_AT_BATCH_GATE",
+        "windows_execution": "NOT_RUN",
+        "result": "BLOCKED_PENDING_WINDOWS_VERIFICATION"
+      },
+      {
+        "name": "pyscn",
+        "package": "pyscn",
+        "command": "pyscn",
+        "purpose": "Structural static analysis of Python source",
+        "identity": "VERIFIED_PYTHON_TOOL",
+        "version": "1.33.4_DISCOVERED_PIN_AT_BATCH_GATE",
+        "windows_execution": "NOT_RUN",
+        "result": "BLOCKED_PENDING_WINDOWS_VERIFICATION"
+      },
+      {
+        "name": "Ruff",
+        "package": "ruff",
+        "command": "ruff",
+        "purpose": "Python linting and formatting",
+        "identity": "VERIFIED_PYTHON_TOOL",
+        "version": "PIN_REQUIRED_AT_BATCH_GATE",
+        "windows_execution": "NOT_RUN",
+        "result": "BLOCKED_PENDING_WINDOWS_VERIFICATION"
+      }
+    ],
+    "excluded_tools": [
+      {
+        "name": "polyscan",
+        "reason": "NOT_PYTHON_SPECIFIC_OR_IDENTITY_PURPOSE_AMBIGUOUS",
+        "required_gate": false
+      },
+      {
+        "name": "omen",
+        "reason": "NOT_PYTHON_SPECIFIC_OR_IDENTITY_PURPOSE_AMBIGUOUS",
+        "required_gate": false
+      },
+      {
+        "name": "mehen",
+        "reason": "NOT_PYTHON_SPECIFIC_OR_IDENTITY_PURPOSE_AMBIGUOUS",
+        "required_gate": false
+      },
+      {
+        "name": "neuroverse",
+        "reason": "NOT_PYTHON_SPECIFIC_OR_IDENTITY_PURPOSE_AMBIGUOUS",
+        "required_gate": false
+      },
+      {
+        "name": "fallow",
+        "reason": "NOT_PYTHON_SPECIFIC_OR_IDENTITY_PURPOSE_AMBIGUOUS",
+        "required_gate": false
+      }
+    ],
+    "acceptance_rule": "ALL_FOUR_RETAINED_TOOLS_MUST_PASS_ON_THE_SAME_BATCH_SHA_AND_OWNER_MUST_ACCEPT_THE_COMPLETE_EVIDENCE_BEFORE_THE_NEXT_BATCH",
+    "evidence_required": [
+      "batch_number",
+      "branch",
+      "exact_commit_sha",
+      "windows_host_and_os_version",
+      "python_version",
+      "dependency_lock_or_environment_fingerprint",
+      "tool_publisher_and_project_url",
+      "exact_package_or_executable_identity",
+      "pinned_tool_version",
+      "verified_windows_installation_source",
+      "exact_command",
+      "exit_code",
+      "relevant_full_output_or_artifact",
+      "owner_acceptance"
+    ],
+    "current_state": "NOT_YET_RUN_NO_PRODUCTION_BATCH_EXISTS",
+    "failure_policy": "ANY_MISSING_UNSUPPORTED_UNPINNED_UNAVAILABLE_OR_FAILING_RETAINED_TOOL_BLOCKS_BATCH_ACCEPTANCE_AND_NEXT_BATCH"
+  },
+  "stage_0_closure_order": [
+    "OWNER_ADMIN_CONFIGURES_AND_VERIFIES_MAIN_RULESET",
+    "INDEPENDENT_REVIEWER_APPROVES_PR_3_EXACT_DIFF",
+    "FINAL_LEGACY_REGRESSION_REVIEW_AND_OWNER_APPROVED_CLEANUP",
+    "RERUN_COMPLETE_SUITES_AND_VERIFY_FINAL_EXACT_SHA",
+    "OWNER_ACCEPTS_FINAL_EVIDENCE_AND_AUTHORIZES_BATCH_01"
+  ],
+  "latest_exact_head_ci": {
+    "subject_sha": "45b2089804eaac6aeb95bac0fb04b51513b13be9",
+    "run_id": 48250837894,
+    "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/48250837894",
+    "result": "SUCCESS",
+    "jobs": [
+      "Python 3.13.17 quality (Ubuntu)",
+      "MetaTrader5 CPython 3.13 Windows wheel",
+      "Secret scanning"
+    ],
+    "pytest": "66 passed"
+  },
+  "open_architecture_decisions": [],
+  "non_transferable_phase_debt_gate": {
+    "policy_id": "GOV-ZERO-CARRYOVER-001",
+    "policy": "NON_TRANSFERABLE_PHASE_DEBT",
+    "normative": true,
+    "applies_to": [
+      "STAGE_0",
+      "ALL_PRODUCTION_BATCHES",
+      "ALL_MODULE_HANDOFFS",
+      "ALL_PHASE_TRANSITIONS",
+      "ALL_PULL_REQUEST_ACCEPTANCE"
+    ],
+    "rule": "ANY_UNRESOLVED_IN_SCOPE_DEBT_BLOCKS_PHASE_ACCEPTANCE_AND_PROHIBITS_STARTING_THE_NEXT_PHASE",
+    "required_debt_categories": [
+      "implementation_and_feature_preservation",
+      "unit_contract_integration_regression_and_security_tests",
+      "architecture_dependency_and_ownership",
+      "security_privacy_and_secret_handling",
+      "data_schema_protocol_and_compatibility",
+      "documentation_traceability_and_governance",
+      "build_tooling_ci_and_platform_verification",
+      "runtime_operational_and_environment_evidence",
+      "repository_inventory_branch_and_pr_consistency",
+      "reproducible_exact_sha_evidence"
+    ],
+    "acceptance_conditions": [
+      "all_in_scope_requirements_and_deliverables_trace_to_verified_evidence",
+      "all_required_tests_and_tools_pass_on_the_exact_candidate_sha",
+      "no_required_test_is_skipped_xfailed_disabled_flaky_or_vacuous",
+      "all_affected_contracts_architecture_decisions_and_ownership_are_resolved",
+      "all_review_findings_are_resolved_or_formally_proven_not_applicable",
+      "readme_manifest_git_tree_batch_register_and_status_register_are_consistent",
+      "zero_unresolved_in_scope_findings",
+      "required_independent_review_and_owner_acceptance_are_recorded",
+      "phase_closure_record_contains_exact_sha_commands_environment_results_and_artifacts"
+    ],
+    "exceptions": "No waiver for failed mandatory tests, unresolved security defects, broken or ambiguous contracts, unowned responsibilities, missing required evidence, or in-scope defects. Truly independent out-of-scope backlog items require written impact analysis, named owner, and proof of no effect on current acceptance or downstream consumers.",
+    "later_discovery_policy": "REOPEN_EARLIEST_AFFECTED_PHASE_STOP_DEPENDENT_WORK_FIX_ROOT_CAUSE_AND_RERUN_AFFECTED_DOWNSTREAM_TESTS",
+    "current_enforcement_state": "CANONICAL_VALIDATOR_AND_STRUCTURAL_REGISTRY_CHECK_WIRED_IN_CI_ON_REVIEW_BRANCH; EXACT_HEAD_RESULTS_ARE_EXTERNAL_AND_MUST_BE_VERIFIED_FOR_EACH_CANDIDATE; NOT_MERGED_OR_ENFORCED_ON_MAIN",
+    "current_phase_exit_state": "STAGE_0_STILL_IN_PROGRESS_EXISTING_GATES_AND_OWNER_ACTIONS_REMAIN_OPEN",
+    "next_phase_authorization": "PROHIBITED_UNTIL_STAGE_0_AND_FINAL_OWNER_ACCEPTANCE_GATES_PASS"
+  },
+  "remediation_plan": {
+    "plan": "docs/ENGINEERING_REMEDIATION_PLAN.md",
+    "findings": [
+      {
+        "id": "GOV-FIX-001",
+        "status": "CLOSED",
+        "note": "RESOLVED: PR #3 HEAD 72f228e5b090c4d2b80d77452512aab54ce73916 exactly matches successful GitHub Actions run 47880488758 (all three required jobs passed). The prior checkpoint 68563e71dfed7f6797c9b2f37038e71926ecbde1 is the candidate's direct parent; the relationship and anti-self-certification rule are documented in the GOV-FIX-001 clarification and PR #3 narrative.",
+        "resolution_evidence": {
+          "resolved_on": "2026-12-07",
+          "verified_pr_head_sha": "72f228e5b090c4d2b80d77452512aab54ce73916",
+          "ci_run_id": 47880488758,
+          "ci_run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47880488758",
+          "ci_head_sha": "72f228e5b090c4d2b80d77452512aab54ce73916",
+          "ci_result": "SUCCESS",
+          "required_jobs": [
+            "Python 3.13.17 quality (Ubuntu)",
+            "MetaTrader5 CPython 3.13 Windows wheel",
+            "Secret scanning"
+          ],
+          "prior_status_checkpoint_sha": "68563e71dfed7f6797c9b2f37038e71926ecbde1",
+          "checkpoint_is_direct_parent_of_verified_candidate": true,
+          "checkpoint_candidate_relationship": "GitHub commit metadata confirms that the verified PR candidate 72f228e5b090c4d2b80d77452512aab54ce73916 is a direct child of the previously recorded checkpoint 68563e71dfed7f6797c9b2f37038e71926ecbde1. The relationship is explicitly described in the PR #3 narrative and in the GOV-FIX-001 clarification.",
+          "resolution_basis": "The live PR HEAD equals the GitHub Actions run head_sha; all three required jobs succeeded on that exact SHA; the checkpoint/candidate relationship is externally verifiable and documented."
+        }
+      },
+      {
+        "id": "GOV-FIX-002",
+        "status": "IN_PROGRESS",
+        "note": "Candidate-bound phase evidence hardened: mandatory checks share one exact candidate SHA and one Actions run; independent review and owner acceptance must bind to that same SHA. Adversarial tests and exact-head CI passed on 45b2089804eaac6aeb95bac0fb04b51513b13be9 (66 tests). Structural validation does not authenticate GitHub records; live reconciliation, independent final-diff review and owner acceptance remain open."
+      },
+      {
+        "id": "ARCH-FIX-001",
+        "status": "IN_PROGRESS",
+        "note": "Option B owner-approved; neutral DTOs/Protocol and static boundary tests passed exact-head CI on SHA 9428571cef0d8c852661c461c50581c0b7f2afbc (run 47859642580; 48 tests). Concrete chart/MT5 adapter, DI, native integration and user-object-preservation evidence remain open."
+      },
+      {
+        "id": "BUILD-FIX-001",
+        "status": "CLOSED",
+        "note": "CLOSED on exact candidate SHA 5ec36ca8b0ced05d14627f2f7a81bdb9ba099f60: uv.lock contains the resolved third-party graph with SHA-256 hashes; setuptools/wheel build constraints and pip/uv tooling are pinned; two fresh-runner exact-head CI runs successfully installed locked dev dependencies on Ubuntu and MT5 dependencies on Windows with uv cache disabled. See resolution evidence."
+      },
+      {
+        "id": "GOV-FIX-003",
+        "status": "OPEN",
+        "note": "Ruleset write API unavailable in this connection; independent reviewer must be a different GitHub identity."
+      }
+    ]
+  },
+  "active_findings": [
+    {
+      "id": "GOV-FIX-001",
+      "status": "CLOSED",
+      "severity": "HIGH",
+      "owner": "project-owner",
+      "scope": "Stage 0 candidate evidence register and PR #3",
+      "description": "Historical status and PR description referenced stale candidate SHAs; evidence must bind successful CI to the exact tested head.",
+      "acceptance": "Exact tested SHA and successful jobs are externally verified; subsequent candidate changes are explicitly UNVERIFIED until rerun.",
+      "resolution_evidence": {
+        "resolved_on": "2026-12-07",
+        "verified_pr_head_sha": "72f228e5b090c4d2b80d77452512aab54ce73916",
+        "ci_run_id": 47880488758,
+        "ci_run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47880488758",
+        "ci_head_sha": "72f228e5b090c4d2b80d77452512aab54ce73916",
+        "ci_result": "SUCCESS",
+        "required_jobs": [
+          "Python 3.13.17 quality (Ubuntu)",
+          "MetaTrader5 CPython 3.13 Windows wheel",
+          "Secret scanning"
+        ],
+        "prior_status_checkpoint_sha": "68563e71dfed7f6797c9b2f37038e71926ecbde1",
+        "checkpoint_is_direct_parent_of_verified_candidate": true,
+        "checkpoint_candidate_relationship": "GitHub commit metadata confirms that the verified PR candidate 72f228e5b090c4d2b80d77452512aab54ce73916 is a direct child of the previously recorded checkpoint 68563e71dfed7f6797c9b2f37038e71926ecbde1. The relationship is explicitly described in the PR #3 narrative and in the GOV-FIX-001 clarification.",
+        "resolution_basis": "The live PR HEAD equals the GitHub Actions run head_sha; all three required jobs succeeded on that exact SHA; the checkpoint/candidate relationship is externally verifiable and documented."
+      },
+      "resolution": {
+        "commit": "72f228e5b090c4d2b80d77452512aab54ce73916",
+        "tests": [
+          {
+            "command": "GitHub Actions run 47880488758: Python 3.13.17 quality job and pytest suite",
+            "result": "PASS",
+            "executed": true,
+            "collected": 48,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "flaky": 0,
+            "subject_sha": "72f228e5b090c4d2b80d77452512aab54ce73916",
+            "evidence_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47880488758"
+          }
+        ],
+        "independent_verification": {
+          "verifier": "GitHub Actions run 47880488758 (automated CI evidence)",
+          "commit": "72f228e5b090c4d2b80d77452512aab54ce73916",
+          "result": "PASS",
+          "type": "AUTOMATED_CI",
+          "evidence_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/47880488758"
+        }
+      },
+      "required_verification": "AUTOMATED_CI"
+    },
+    {
+      "id": "GOV-FIX-002",
+      "status": "IN_PROGRESS",
+      "severity": "CRITICAL",
+      "owner": "project-owner",
+      "scope": "All phase, Batch, module and PR hand-offs",
+      "description": "Zero-carryover lifecycle enforcement now requires structured, exact-candidate-SHA check, independent PR review, and owner-acceptance evidence. The validator checks structure and identity consistency only; live GitHub API authentication and final independent review remain separate requirements.",
+      "acceptance": "All findings CLOSED with valid evidence; all required checks PASS on the exact candidate SHA; an independently authored GitHub APPROVED review targets that SHA; repository-owner acceptance targets that SHA; live GitHub records independently verified; no unresolved in-scope debt."
+    },
+    {
+      "id": "ARCH-FIX-001",
+      "status": "IN_PROGRESS",
+      "severity": "HIGH",
+      "owner": "project-owner",
+      "scope": "Chart drawing and graphical-object integration batches",
+      "description": "Option B is approved. The neutral shared Drawing Port DTOs/Protocol are being implemented in contracts.drawing_port.py; chart and mt5.graphical_objects production packages are not yet present, so concrete adapter/DI/native integration obligations remain open.",
+      "acceptance": "Exact-head CI and static/contract tests pass; planned chart consumer and MT5 adapter implement the same contract through composition-root injection; idempotency, revision, namespace isolation, failure and real Windows user-object-preservation evidence pass."
+    },
+    {
+      "id": "BUILD-FIX-001",
+      "status": "CLOSED",
+      "severity": "HIGH",
+      "owner": "project-owner",
+      "scope": "Python 3.13.17 build and CI dependency resolution",
+      "description": "The original direct-pin-only state was insufficient. A complete uv.lock now records the resolved third-party dependency graph with SHA-256 artifact hashes; setuptools and wheel build constraints are pinned with hashes; Python, pip and uv versions are pinned. Two exact-head CI runs on fresh GitHub-hosted Ubuntu and Windows runners, with uv cache disabled, successfully installed from the lock.",
+      "acceptance": "Complete transitive lock with hashes and pinned lock tooling; repeated clean reproducible Ubuntu and Windows installs.",
+      "resolution": {
+        "commit": "5ec36ca8b0ced05d14627f2f7a81bdb9ba099f60",
+        "tests": [
+          {
+            "command": "GitHub Actions run 48246045056: uv sync --locked --extra dev (Ubuntu), uv sync --locked --extra mt5 (Windows), and uv run --locked pytest",
+            "result": "PASS",
+            "executed": true,
+            "collected": 55,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "flaky": 0,
+            "subject_sha": "5ec36ca8b0ced05d14627f2f7a81bdb9ba099f60",
+            "evidence_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/48246045056"
+          },
+          {
+            "command": "GitHub Actions run 48246053873: repeat clean uv sync --locked --extra dev (Ubuntu) and uv sync --locked --extra mt5 (Windows); Python quality suite",
+            "result": "PASS",
+            "executed": true,
+            "collected": 55,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "flaky": 0,
+            "subject_sha": "5ec36ca8b0ced05d14627f2f7a81bdb9ba099f60",
+            "evidence_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/48246053873"
+          }
+        ],
+        "independent_verification": {
+          "verifier": "GitHub Actions runs 48246045056 and 48246053873 (separate fresh Ubuntu and Windows runners; uv cache disabled)",
+          "commit": "5ec36ca8b0ced05d14627f2f7a81bdb9ba099f60",
+          "result": "PASS",
+          "type": "AUTOMATED_CI",
+          "evidence_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/48246053873"
+        }
+      },
+      "required_verification": "AUTOMATED_CI"
+    },
+    {
+      "id": "GOV-FIX-003",
+      "status": "OPEN",
+      "severity": "CRITICAL",
+      "owner": "repository-owner-admin",
+      "scope": "GitHub main branch protection and PR #3 review",
+      "description": "main is unprotected, no active ruleset is configured, and no independent review is recorded.",
+      "acceptance": "Effective ruleset, negative enforcement test and independent approval of final exact diff."
+    }
+  ],
+  "phase_acceptance_evidence": {
+    "required_checks": {
+      "quality": {
+        "status": "PASS",
+        "subject_sha": "45b2089804eaac6aeb95bac0fb04b51513b13be9",
+        "run_id": 48250837894,
+        "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/48250837894"
+      },
+      "windows_mt5_wheel": {
+        "status": "PASS",
+        "subject_sha": "45b2089804eaac6aeb95bac0fb04b51513b13be9",
+        "run_id": 48250837894,
+        "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/48250837894"
+      },
+      "secret_scan": {
+        "status": "PASS",
+        "subject_sha": "45b2089804eaac6aeb95bac0fb04b51513b13be9",
+        "run_id": 48250837894,
+        "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/48250837894"
+      }
+    },
+    "independent_review": {
+      "state": "NOT_RECORDED"
+    },
+    "owner_acceptance": {
+      "accepted": false
+    }
+  },
+  "evidence_semantics": {
+    "last_verified_commit": "SHA of the most recent candidate for which all three required CI jobs were observed successful.",
+    "current_head_rule": "Any descendant commit is UNVERIFIED until a workflow run on that exact head SHA completes successfully. The live PR head and Actions run are the source of truth for the current candidate.",
+    "self_reference_rule": "Do not claim that a commit is verified by a CI run whose result was written into that same commit; record the prior last-verified SHA and keep current-head verification in GitHub PR/Actions metadata.",
+    "drawing_port_scope": "contracts/drawing_port.py is a Stage 0 supporting architecture contract, not an accepted production Batch and not evidence of native MT5 drawing.",
+    "closure_verification_semantics": "A CLOSED finding requires a resolving commit, executed non-vacuous test evidence, and a distinct verifier identity. Automated CI verification is evidence of code/test execution only; it is not a substitute for the independent human PR approval required by GOV-FIX-003."
+  },
+  "stage0_contract_artifacts": [
+    {
+      "path": "contracts/drawing_port.py",
+      "purpose": "Neutral shared Drawing Port DTOs and Protocol",
+      "classification": "STAGE_0_SUPPORTING_ARCHITECTURE_CONTRACT_NOT_PRODUCTION_BATCH",
+      "production_manifest_counted": false,
+      "adapter_implemented": false
+    }
+  ],
+  "candidate_verification_status": "The status register records the latest verified parent SHA and does not self-certify its containing commit. Compare the live PR head SHA with GitHub Actions head_sha; a newer status-only commit remains UNVERIFIED until its own exact-head workflow succeeds.",
+  "approved_architecture_decisions": [
+    {
+      "topic": "chart_drawing_port_ownership",
+      "status": "OPTION_B_APPROVED_CONTRACT_BASELINE_IN_PROGRESS",
+      "decision_date": "2026-12-07",
+      "canonical_contract_owner": "contracts.drawing_port",
+      "permitted_dependencies": [
+        "chart -> contracts.drawing_port",
+        "mt5.graphical_objects -> contracts.drawing_port",
+        "composition_root -> chart + concrete adapter"
+      ],
+      "forbidden_dependencies": [
+        "chart -> mt5",
+        "mt5.graphical_objects -> chart",
+        "contracts.drawing_port -> product modules or I/O"
+      ],
+      "implementation_state": "Neutral DTOs and DrawingPort Protocol added as Stage 0 supporting architecture artifact; static boundary enforcement and tests added.",
+      "remaining_requirements": [
+        "Exact-head CI success for final PR candidate.",
+        "Concrete chart consumer and mt5.graphical_objects adapter in planned production batches.",
+        "Composition-root dependency injection with fail-closed UNAVAILABLE when no adapter exists.",
+        "Adapter tests for create/update/delete/readback, idempotent retries, expected-revision conflicts, namespace scoping and user-object preservation.",
+        "Real Windows MT5 terminal integration evidence; wheel import or fake adapter is insufficient."
+      ]
+    }
+  ]
+}

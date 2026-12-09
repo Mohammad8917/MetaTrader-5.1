@@ -10,11 +10,11 @@
 
 - The production inventory contains 189 unique planned files.
 - Each batch contains exactly 10 production files, except the final batch which contains the remaining files.
-- Tests, fixtures, configuration, CI, documentation and generated artifacts are supporting files and are not counted.
-- Batch order is dependency-oriented: core contracts, MT5 access and chart context, native chart/bridge adapters, pure analysis, decision/risk, chart rendering, then supporting runtime subsystems.
+- Tests, fixtures, configuration, CI, documentation and generated artifacts are supporting files and are not counted. Stage 0 security exceptions are restricted to exact fingerprints in `.gitleaksignore` and explained in `docs/SECURITY_SCAN_ALLOWLIST.md`; broad detector suppression is prohibited. Repository merge enforcement is specified in `docs/BRANCH_PROTECTION_POLICY.md`; legacy refs and regression findings are recorded in `docs/LEGACY_INVENTORY.md`.
+- Batch order is dependency-oriented: core contracts and MT5 access first; chart-context and native-object packages then implement complete typed ports with injected adapters; the concrete Python/MQL5 bridge transport is delivered only after the protocol and transport ADR gates; pure analysis, decisions, chart presentation and supporting runtime subsystems follow.
 - No production file is considered implemented because it appears in this manifest.
 - Existing capabilities and paths are preserved. Additions do not authorize deletion, merging, renaming or relocation.
-- Any future README tree change must be reconciled against this manifest before implementation. At every batch boundary, the README production tree, this manifest and the Git tree must match exactly; otherwise the next batch is blocked.
+- The README production target tree and this manifest must always match exactly. The actual Git production tree must equal the union of batches marked accepted in docs/IMPLEMENTATION_STATUS.json; planned future files are not expected in Git. Any missing accepted file or unapproved production path blocks the next batch.
 
 ## قانون توقف و همسانی اجباری شاخه‌ها (قفل بین‌مرحله‌ای)
 
@@ -26,8 +26,9 @@
 4. بعد از ادغام، شاخه مرحله باید با main مقایسه شود و فقط در صورت 0 ahead / 0 behind، برابری SHAها، نبود PR بازِ متعلق به همان Batch و ثبت شواهد، مرحله بسته محسوب می‌شود.
 5. اگر حتی 1 commit جلوتر یا 1 commit عقب‌تر باشد، اختلاف فایل/درخت وجود داشته باشد، CI ناموفق/درحال اجرا باشد یا PR باز بماند، وضعیت مرحله «متوقف» است و آغاز Batch بعدی ممنوع است.
 6. اصلاح اختلاف باید با بررسی commitها و علت واگرایی انجام شود؛ حذف commit، force-push، بستن صوری PR یا نادیده‌گرفتن اختلاف راه‌حل قابل‌قبول نیست.
-7. در هر انتقال مرحله، README.md، درخت واقعی Git، FILE_MANIFEST.md و شماره Batch باید 100٪ از نظر مسیرهای تولیدی و تخصیص بسته‌ها منطبق باشند. هر اختلاف، حتی یک مسیر، Gate را می‌بندد.
+7. موجودی هدف تولیدی در README و FILE_MANIFEST باید دقیقاً ۱۸۹ مسیر یکتا و تخصیص یکسان داشته باشد. درخت واقعی Git در هر مرز مرحله باید دقیقاً با مجموع Batchهای پذیرفته‌شده در docs/IMPLEMENTATION_STATUS.json برابر باشد؛ فایل‌های برنامه‌ریزی‌شده آینده نباید به‌اشتباه به‌عنوان فایل پیاده‌سازی‌شده شمرده شوند. هر مسیر تولیدی خارج از Batchهای پذیرفته‌شده یا هر مسیر پذیرفته‌شده مفقود، Gate را می‌بندد.
 8. شمارش ahead/behind فقط تعداد commitهای متمایز در مقایسه دو ref است، نه تعداد فایل یا نقص. معیار نهایی، همسانی refها و شواهد Git است.
+9. فهرست Batchهای پذیرفته‌شده فقط پس از CI سبز روی SHA دقیق، تست کامل، بازبینی مستقل و ادغام به‌روزرسانی می‌شود. هیچ وضعیت دستی یا ادعای متنی جای شواهد را نمی‌گیرد.
 
 **قاعده قطعی:** هیچ مرحله‌ای به دلیل فشار زمانی، آماده‌بودن بخشی از کد یا وجود فایل در درخت، حق عبور از این قفل را ندارد.
 
@@ -337,8 +338,11 @@
 ## Required supporting files before Batch 01
 
 These are not production-count files. They must be added to the tree and verified before Batch 01:
-- `pyproject.toml` — Python `==3.13.17` target, dependency groups, lint/type/test settings; pin the MetaTrader5 wheel only after Windows compatibility is proven.
+- `.python-version` — exact interpreter patch shared by local tooling and CI.
+- `pyproject.toml` — Python `==3.13.17` target, dependency groups, lint/type/test settings; pin the MetaTrader5 wheel only after Windows install/import evidence.
 - `.gitignore`, `.env.example`, `.github/workflows/ci.yml`.
+- `docs/BRIDGE_PROTOCOL.md`, the Bridge envelope and command-payload schemas under `schemas/bridge/`, `docs/TEST_STRATEGY.md`, and machine-readable `docs/IMPLEMENTATION_STATUS.json`.
+- `tools/check_architecture.py` and `tools/validate_manifest.py` as executable repository gates; `tests/test_bridge_schema.py` provides envelope conformance coverage.
 - Test roots, contract/core/connection tests, file-header validation, dependency-boundary checks, and secret scanning.
 - Chart-context contract tests: active chart identity, symbol/timeframe changes, visible range, stale/incomplete snapshots, and chart event ordering.
 - Drawing contract tests: stable object identity, idempotent reconciliation, update/delete ownership, and no duplicate objects.
@@ -420,3 +424,20 @@ The live technical-analysis input is the selected MT5 chart as the primary visua
 ## Inventory and acceptance state
 
 The inventory has 189 unique planned production files in 19 batches (18 full batches and a final batch of 9). The first ten remain the fixed Batch 01 listed above. All paths are planned, not implemented. A file becomes implemented only with non-placeholder code; tested only after focused tests pass; verified only after CI, dependency checks, contract tests and review evidence; merged only after the PR merge and post-merge main verification.
+
+
+## Port and bridge sequencing decisions
+
+- `mt5.chart_context` must declare a complete public ChartContextPort and its DTOs. It must not import `mt5.terminal_bridge`; concrete adapters are injected by the composition root. The module must fail closed with typed UNAVAILABLE when no live adapter is configured.
+- `mt5.graphical_objects` must declare a complete native-object operation port and must never import chart presentation or analysis internals. Test fakes are test-only and cannot be registered as live adapters.
+- `chart/object_ids.py` owns namespace, syntax, parsing and validation. `chart/object_identity.py` owns deterministic derivation from typed chart/symbol/timeframe/evidence/object-role inputs. Both remain separate and have separate tests.
+- `docs/BRIDGE_PROTOCOL.md` defines the logical message contract. Before the concrete bridge batch, an owner-approved transport ADR and Windows proof of concept must specify transport, framing, peer authentication, key handling, endpoint lifecycle, timeout/backpressure and terminal allow-list configuration.
+- MQL5 native socket support is restricted to Expert Advisors/scripts and requires explicit terminal allow-list configuration; therefore no transport is assumed merely because socket functions exist. The transport decision must be threat-modelled and tested.
+
+## Actual Git inventory gate
+
+The 189-path Manifest is the target inventory, not the current implementation tree. The accepted-batch register in `docs/IMPLEMENTATION_STATUS.json` is the authoritative cumulative implementation ledger. At every batch boundary, the production paths tracked by Git must equal exactly the union of all accepted batches. A future planned path being absent is normal; an unaccepted path being present is a failure. The README and Manifest target inventories must remain identical throughout.
+
+## Final legacy regression and cleanup gate
+
+Before final Stage 0 approval, inventory and execute all relevant legacy tests and review old scripts, docs, branches and PRs. Record purpose, SHA/ref, command, environment and result. Only after regression results are classified and all replacement coverage passes may confirmed obsolete temporary branches/artifacts be retired. Preserve main history, unique work, source evidence and audit records. Never delete a failing legacy test without first understanding and dispositioning its failure.

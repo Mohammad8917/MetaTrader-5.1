@@ -16,7 +16,8 @@
 
 | Path | Sole primary responsibility | Owns | Explicitly does not own |
 |---|---|---|---|
-| `core/contracts.py` | Shared type and interface contracts | Stable cross-module DTOs/protocols | Domain decisions or concrete adapters |
+| `core/contracts.py` | Shared foundational type and interface contracts | Stable core DTOs/protocols | Domain decisions or concrete adapters |
+| `contracts.drawing_port` | Canonical neutral Drawing Port contract | Drawing DTOs, lifecycle requests/results, typed errors and DrawingPort Protocol | Native MT5 execution, chart planning, transport, I/O or business decisions |
 | `core/errors.py` | Common error taxonomy | Error categories and safe metadata shape | Recovery policy of individual modules |
 | `core/status.py` | Common operation status vocabulary | Status definitions and mapping contract | Domain lifecycle transitions |
 | `core/events.py` | Canonical event envelope | Event metadata, version and envelope rules | Terminal-specific event detection or transport |
@@ -137,7 +138,7 @@ Every new module/file must be added to this matrix before implementation. Every 
 
 | Path | Sole primary responsibility | Owns | Explicitly does not own |
 |---|---|---|---|
-| `mt5/chart_context` | Acquire selected chart context | Chart identity, symbol/timeframe, visible range, snapshots, chart lifecycle events | Price-action interpretation, signal decisions, drawing plans |
+| `mt5/chart_context` | Acquire selected chart context through an injected port | Chart identity, symbol/timeframe, visible range, snapshots, chart lifecycle events and public `ChartContextPort` | Price-action interpretation, signal decisions, drawing plans and concrete transport ownership |
 | `analysis/trend_strength` | Assess trend strength/weakness | Measurable evidence and explainable classification | MT5 access, drawing, order execution |
 | `analysis/entry_exit` | Produce analytical scenario levels | Candidate entry, invalidation, stop reference and targets | Signal lifecycle, order placement |
 | `signals/risk_levels.py` | Aggregate risk levels for a validated signal | Signal-scoped stop/risk references | Native chart rendering or order execution |
@@ -146,8 +147,9 @@ Every new module/file must be added to this matrix before implementation. Every 
 | `chart/drawing_executor.py` | Coordinate drawing-port execution | Ordered application of drawing commands and result collection | Native MT5 implementation details or analysis |
 | `chart/annotation_manager.py` | Manage explanatory annotations | Annotation lifecycle and evidence labels | Authoritative analysis decisions |
 | `chart/chart_reconciliation.py` | Reconcile desired vs owned chart objects | Idempotent update/delete plan and drift reporting | Deleting user-owned objects |
-| `chart/object_identity.py` | Generate stable drawing identities | Namespaced deterministic object keys | Market semantics or object execution |
-| `mt5.graphical_objects` | Execute native chart object lifecycle | Create/update/read/delete of app-owned MT5 objects | Analysis decisions and signal policy |
+| `chart/object_ids.py` | Define and validate the application object-ID namespace and syntax | Namespace constants, format version, parsing and validation | Identity derivation, market semantics or native object execution |
+| `chart/object_identity.py` | Derive deterministic drawing identities from typed scope/evidence inputs | Canonical identity tuple and deterministic key derivation | Namespace policy ownership, market semantics or native object execution |
+| `mt5.graphical_objects` | Adapt native chart-object lifecycle behind a typed port | Create/update/read/delete requests and readback for app-owned objects; public object-operation port | Analysis decisions, signal policy, chart presentation composition and transport protocol ownership |
 | `mt5.chart_tools` | Control chart presentation | Chart properties, templates and profiles | Technical interpretation |
 
 ### 10.1 Analysis-to-chart responsibility chain
@@ -155,3 +157,12 @@ Every new module/file must be added to this matrix before implementation. Every 
 `mt5.chart_context` provides immutable chart context -> `analysis` produces typed findings and evidence -> `signals` validates signal/risk lifecycle where applicable -> `chart` builds a stable drawing plan -> `mt5.graphical_objects` executes native chart operations. The chain is one-way. A rendering failure must not mutate or invalidate the underlying analysis result.
 
 Every new file above must receive the mandatory per-file header and focused tests before its batch is accepted.
+
+
+## 11. Object identity split (mandatory)
+
+`chart/object_ids.py` owns namespace and syntax only: prefix, supported identity-format version, parsing, and validation. `chart/object_identity.py` owns deterministic derivation from typed inputs (application namespace, terminal/chart scope, symbol, timeframe, analytical finding/evidence identity, and object role). It consumes the format contract but must not redefine its constants. Both files are retained because their responsibilities are distinct; neither may be deleted or merged based on name similarity. Acceptance tests must prove deterministic output, namespace isolation, version parsing, collision-resistant input composition, and rejection of malformed identifiers.
+
+## 12. Port-first integration rule
+
+`mt5.chart_context` defines its own acquisition port and DTOs; `mt5.graphical_objects` defines its own native-object operation port and DTOs. Concrete implementations are injected by the composition root. The modules may be unit/contract tested with deterministic fakes, but fake adapters are test-only and cannot be registered as live production adapters. The later `mt5.terminal_bridge` implementation must conform to these ports without introducing reverse imports or changing their semantics.
