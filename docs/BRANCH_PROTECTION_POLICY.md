@@ -4,10 +4,11 @@
 **Scope:** `main` only  
 **Status:** Required configuration; not currently enforced
 
-## 1. Observed state — 2026-12-07
+## 1. Observed state — 2026-12-09
 
 - GitHub reports `main.protected = false`.
-- The repository has no active rulesets.
+- The repository has no active rulesets (live rulesets listing returned an empty array).
+- The current inventory contains five branches; all five report `protected = false`.
 - CI runs on the engineering branch, but the repository currently does not enforce those checks as merge requirements.
 - Therefore, the zero-divergence and evidence gates are documented and tested in CI, but a repository administrator can still bypass them by pushing or merging without the required controls.
 
