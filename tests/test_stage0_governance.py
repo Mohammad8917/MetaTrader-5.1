@@ -763,6 +763,93 @@ def test_drawing_request_rejects_missing_idempotency_and_identity() -> None:
         )
 
 
+def test_drawing_contract_rejects_wrong_runtime_types_and_mutable_points() -> None:
+    from decimal import Decimal
+    from typing import Any, cast
+
+    from contracts.drawing_port import DrawingPoint, DrawingStyle
+
+    with pytest.raises(ValueError, match="non-empty strings"):
+        ChartScope(chart_id=cast(Any, None), symbol="EURUSD", timeframe="M5")
+    with pytest.raises(ValueError, match="non-negative integer"):
+        DrawingPoint(time_unix_ms=True, price=Decimal("1.2"))
+    with pytest.raises(ValueError, match="finite Decimal"):
+        DrawingPoint(time_unix_ms=100, price=cast(Any, 1.2))
+    with pytest.raises(ValueError, match="pixel coordinates must be integers"):
+        DrawingPoint(x_pixel=cast(Any, 1.5), y_pixel=20)
+    with pytest.raises(ValueError, match="positive integer"):
+        DrawingStyle(width_px=True)
+    with pytest.raises(ValueError, match="boolean"):
+        DrawingStyle(fill=cast(Any, 1))
+    with pytest.raises(ValueError, match="DrawingLinePattern"):
+        DrawingStyle(line_pattern=cast(Any, "DASH"))
+
+    spec = _drawing_spec()
+    with pytest.raises(ValueError, match="immutable tuple"):
+        DrawingObjectSpec(
+            scope=spec.scope,
+            owner_namespace=spec.owner_namespace,
+            object_key=spec.object_key,
+            kind=spec.kind,
+            points=cast(Any, list(spec.points)),
+            style=spec.style,
+            lifecycle=spec.lifecycle,
+            source_evidence_id=spec.source_evidence_id,
+            change_reason=spec.change_reason,
+        )
+
+
+def test_drawing_contract_rejects_invalid_revisions_timestamps_and_error_mapping() -> None:
+    from typing import Any, cast
+
+    from contracts.drawing_port import (
+        DrawingError,
+        DrawingErrorCode,
+        DrawingObject,
+        DrawingResult,
+        DrawingStatus,
+    )
+
+    spec = _drawing_spec()
+    with pytest.raises(ValueError, match="positive integer"):
+        DrawingObject(
+            spec=spec,
+            revision=cast(Any, True),
+            created_at_unix_ms=10,
+            updated_at_unix_ms=10,
+        )
+    with pytest.raises(ValueError, match="non-negative integers"):
+        DrawingObject(
+            spec=spec,
+            revision=1,
+            created_at_unix_ms=cast(Any, 1.5),
+            updated_at_unix_ms=2,
+        )
+    with pytest.raises(ValueError, match="non-empty string"):
+        DrawingError(code=DrawingErrorCode.ADAPTER_FAILURE, message=" ")
+    with pytest.raises(ValueError, match="matching error code"):
+        DrawingResult(
+            status=DrawingStatus.NOT_FOUND,
+            error=DrawingError(code=DrawingErrorCode.CONFLICT, message="conflict"),
+        )
+
+
+def test_drawing_requests_reject_boolean_revisions_and_wrong_payloads() -> None:
+    from typing import Any, cast
+
+    from contracts.drawing_port import UpdateDrawingRequest
+
+    spec = _drawing_spec()
+    with pytest.raises(ValueError, match="positive integer"):
+        UpdateDrawingRequest(
+            drawing=spec,
+            expected_revision=cast(Any, True),
+            idempotency_key="update-1",
+        )
+    with pytest.raises(ValueError, match="DrawingObjectSpec"):
+        CreateDrawingRequest(drawing=cast(Any, None), idempotency_key="create-1")
+
+
 def test_drawing_port_dependency_direction_is_allowed_and_reverse_edges_are_rejected(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
