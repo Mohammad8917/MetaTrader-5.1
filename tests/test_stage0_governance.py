@@ -612,6 +612,33 @@ def test_status_register_rejects_phase_checks_from_different_runs_or_commits() -
     assert any("one common Actions run" in error for error in errors)
 
 
+def test_status_register_rejects_malformed_nested_evidence_types_without_crashing() -> None:
+    from tools.governance import validate_status_document
+
+    status = json.loads((ROOT / "docs/IMPLEMENTATION_STATUS.json").read_text(encoding="utf-8"))
+    status["phase_acceptance_evidence"]["required_checks"]["quality"]["status"] = ["PASS"]
+    errors = validate_status_document(status)
+    assert any("quality.status: invalid result" in error for error in errors)
+
+    status = json.loads((ROOT / "docs/IMPLEMENTATION_STATUS.json").read_text(encoding="utf-8"))
+    status["phase_acceptance_evidence"]["independent_review"]["state"] = ["APPROVED"]
+    errors = validate_status_document(status)
+    assert any("independent_review.state: invalid state" in error for error in errors)
+
+
+def test_closed_evidence_rejects_actions_url_from_another_repository() -> None:
+    from tools.governance import validate_finding_registry
+
+    finding = _finding("CLOSED")
+    resolution = finding["resolution"]
+    assert isinstance(resolution, dict)
+    test_evidence = resolution["tests"]
+    assert isinstance(test_evidence, list)
+    test_evidence[0]["evidence_url"] = "https://github.com/other-owner/other-repo/actions/runs/1"
+    errors = validate_finding_registry([finding])
+    assert any("evidence URL must identify a GitHub Actions run" in error for error in errors)
+
+
 def test_status_register_rejects_missing_or_mismatched_finding_ids() -> None:
     from tools.governance import validate_status_document
 
