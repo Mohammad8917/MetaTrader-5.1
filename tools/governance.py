@@ -248,7 +248,12 @@ def validate_status_document(document: Mapping[str, Any]) -> list[str]:
                 if not isinstance(item, Mapping):
                     errors.append(f"{prefix}: must be an evidence object")
                     continue
-                if item.get("status") not in {"PASS", "FAIL", "NOT_RUN"}:
+                check_status = item.get("status")
+                if not isinstance(check_status, str) or check_status not in {
+                    "PASS",
+                    "FAIL",
+                    "NOT_RUN",
+                }:
                     errors.append(f"{prefix}.status: invalid result")
                 subject_sha = item.get("subject_sha")
                 if not _valid_sha(subject_sha):
@@ -280,7 +285,10 @@ def validate_status_document(document: Mapping[str, Any]) -> list[str]:
             errors.append(
                 "phase_acceptance_evidence.independent_review: must be an evidence object"
             )
-        elif review.get("state") not in {"APPROVED", "NOT_RECORDED"}:
+        elif not isinstance(review.get("state"), str) or review.get("state") not in {
+            "APPROVED",
+            "NOT_RECORDED",
+        }:
             errors.append("phase_acceptance_evidence.independent_review.state: invalid state")
         elif review.get("state") == "APPROVED":
             if (
