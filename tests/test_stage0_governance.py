@@ -311,7 +311,7 @@ def _finding(status: str = "OPEN") -> dict[str, object]:
                 {
                     "command": "pytest tests/test_stage0_governance.py",
                     "subject_sha": "a" * 40,
-                    "evidence_url": "https://github.com/example/repo/actions/runs/1",
+                    "evidence_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/1",
                     "result": "PASS",
                     "executed": True,
                     "collected": 8,
@@ -325,7 +325,7 @@ def _finding(status: str = "OPEN") -> dict[str, object]:
                 "verifier": "independent-reviewer",
                 "type": "HUMAN_REVIEW",
                 "commit": "a" * 40,
-                "evidence_url": "https://github.com/example/repo/pull/1",
+                "evidence_url": "https://github.com/Mohammad8917/MetaTrader-5.1/pull/1",
                 "result": "PASS",
             },
         }
@@ -440,7 +440,7 @@ def test_zero_carryover_binds_closure_evidence_to_commit_and_source() -> None:
     errors = validate_finding_registry([finding])
     assert any("evidence URL must identify a GitHub Actions run" in error for error in errors)
 
-    tests[0]["evidence_url"] = "https://github.com/example/repo/actions/runs/1"
+    tests[0]["evidence_url"] = "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/1"
     verification = resolution["independent_verification"]
     assert isinstance(verification, dict)
     verification["type"] = "AUTOMATED_CI"
