@@ -238,6 +238,8 @@ def validate_status_document(document: Mapping[str, Any]) -> list[str]:
                     "phase_acceptance_evidence.required_checks must contain exactly: "
                     + ", ".join(sorted(REQUIRED_CHECKS))
                 )
+            check_shas: set[str] = set()
+            check_run_ids: set[int] = set()
             for name in sorted(REQUIRED_CHECKS & names):
                 item = checks.get(name)
                 prefix = f"phase_acceptance_evidence.required_checks.{name}"
@@ -246,19 +248,30 @@ def validate_status_document(document: Mapping[str, Any]) -> list[str]:
                     continue
                 if item.get("status") not in {"PASS", "FAIL", "NOT_RUN"}:
                     errors.append(f"{prefix}.status: invalid result")
-                if not _valid_sha(item.get("subject_sha")):
+                subject_sha = item.get("subject_sha")
+                if not _valid_sha(subject_sha):
                     errors.append(f"{prefix}.subject_sha: invalid commit SHA")
+                else:
+                    check_shas.add(subject_sha)
                 if type(item.get("run_id")) is not int or item["run_id"] < 1:
                     errors.append(f"{prefix}.run_id: must be a positive integer")
                 run_id = item.get("run_id")
+                if type(run_id) is int and run_id > 0:
+                    check_run_ids.add(run_id)
                 expected_url = (
-                    f"https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/{run_id}"
+                    f"{_REPOSITORY_URL}/actions/runs/{run_id}"
                     if type(run_id) is int and run_id > 0 else ""
                 )
                 if item.get("run_url") != expected_url:
                     errors.append(
                         f"{prefix}.run_url: must identify the matching repository Actions run"
                     )
+            if len(check_shas) > 1:
+                errors.append("phase acceptance check evidence must target one common commit SHA")
+            if len(check_run_ids) > 1:
+                errors.append(
+                    "phase acceptance check evidence must identify one common Actions run"
+                )
 
         review = evidence.get("independent_review")
         if not isinstance(review, Mapping):
