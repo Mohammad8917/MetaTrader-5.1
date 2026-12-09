@@ -438,7 +438,7 @@ def test_zero_carryover_binds_closure_evidence_to_commit_and_source() -> None:
     tests[0]["subject_sha"] = "a" * 40
     tests[0]["evidence_url"] = "file:///tmp/test.log"
     errors = validate_finding_registry([finding])
-    assert any("evidence URL must be hosted on github.com" in error for error in errors)
+    assert any("evidence URL must identify a GitHub Actions run" in error for error in errors)
 
     tests[0]["evidence_url"] = "https://github.com/example/repo/actions/runs/1"
     verification = resolution["independent_verification"]
