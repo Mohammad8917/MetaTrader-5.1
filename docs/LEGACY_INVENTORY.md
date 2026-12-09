@@ -46,3 +46,47 @@ The governance branch's README still identifies the project as `MT5-INTELLIGENCE
 6. Re-run the branch/PR/tree inventory immediately before final cleanup. A later branch or PR can change this record.
 
 No branch, commit, test, source file, or historical evidence was deleted or rewritten during this inventory.
+
+
+## 5. Live reference refresh — 2026-12-09
+
+**Snapshot commit:** `f4a4183fd36071dffe9e41406510f255962fda80`  
+**Main baseline:** `7dbd78d19e6418d692f8de6bfbf290ed9de8138e`
+
+The live GitHub inventory was refreshed. It supersedes the 2026-12-07 branch-count and PR-state observations above; it does not authorize cleanup.
+
+### 5.1 Current branches
+
+Exactly five branch refs were returned:
+
+| Branch | Snapshot SHA | Compare to main | Disposition |
+|---|---|---:|---|
+| `main` | `7dbd78d19e6418d692f8de6bfbf290ed9de8138e` | baseline | Unchanged; unprotected |
+| `planning/ten-file-implementation-roadmap` | same as main | 0 ahead / 0 behind | Exact duplicate of main; deletion still requires owner approval |
+| `governance/modular-single-responsibility` | `70c2d869afa17010f635190d922e1af6823fc4f3` | 2 ahead / 28 behind | Divergent historical governance branch; preserve |
+| `engineering/stage0-architecture-gates-20261207` | `72bef1e780eb94dcad26e43f8e8efb859ddd85dc` | 68 ahead / 0 behind | Historical Stage 0 branch; preserve |
+| `engineering/stage0-review-candidate-20261207` | `f4a4183fd36071dffe9e41406510f255962fda80` | 116 ahead / 0 behind | Current PR #3 candidate |
+
+The current review candidate and the historical architecture-gates branch are **diverged**, not a simple fast-forward relationship: comparing the review candidate against the architecture-gates branch reports 116 commits ahead and 68 behind. Do not delete, merge, or rewrite either branch as a cleanup shortcut.
+
+### 5.2 Current pull requests
+
+- PR #3 is Open, Draft, Unmerged, targets `main`, and has `mergeable=true`. No PR review is recorded.
+- PR #2 is merged; PR #1 is merged.
+- No other pull request was returned by the all-state PR listing.
+
+### 5.3 Enforcement state
+
+- GitHub reports `main.protected=false`.
+- All five branch objects report `protected=false`.
+- The repository rulesets endpoint returns an empty list.
+- Therefore, the required review/check enforcement is still not active. The policy document is not a substitute for an effective ruleset.
+
+### 5.4 Legacy regression and cleanup conclusion
+
+- No executable legacy test suite was found in the baseline main, planning, or governance branch inventories. This remains `NO_EXECUTABLE_LEGACY_TESTS_FOUND`, not a passing regression suite.
+- The planning branch is the only exact-main duplicate. It remains a deletion candidate only after explicit owner approval.
+- The governance and architecture-gates branches contain unique/divergent history and remain preserved.
+- No branch, PR, commit, test, source file, or historical artifact was deleted, force-pushed, merged, or rewritten during this refresh.
+
+**Stop rule:** refresh this inventory again immediately before any eventual cleanup. Any new ref or PR invalidates the snapshot.
