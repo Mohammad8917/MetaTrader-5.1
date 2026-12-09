@@ -279,6 +279,23 @@ def validate_status_document(document: Mapping[str, Any]) -> list[str]:
                     "phase acceptance check evidence must identify one common Actions run"
                 )
 
+            # Once checks establish a candidate, every external acceptance record
+            # must refer to that same candidate. Shape-valid but stale evidence blocks.
+            if len(check_shas) == 1:
+                candidate_sha = next(iter(check_shas))
+                review_record = evidence.get("independent_review")
+                if isinstance(review_record, Mapping) and review_record.get("state") == "APPROVED":
+                    if review_record.get("reviewed_sha") != candidate_sha:
+                        errors.append(
+                            "phase acceptance independent review must target the checks' candidate SHA"
+                        )
+                owner_record = evidence.get("owner_acceptance")
+                if isinstance(owner_record, Mapping) and owner_record.get("accepted") is True:
+                    if owner_record.get("accepted_sha") != candidate_sha:
+                        errors.append(
+                            "phase acceptance owner acceptance must target the checks' candidate SHA"
+                        )
+
         review = evidence.get("independent_review")
         if not isinstance(review, Mapping):
             errors.append(
@@ -375,6 +392,7 @@ def evaluate_phase_acceptance(
     if open_findings:
         errors.append("unresolved in-scope findings: " + ", ".join(open_findings))
 
+    check_run_ids: set[int] = set()
     if not isinstance(required_checks, Mapping):
         errors.append("required check evidence must be an object")
     else:
@@ -404,6 +422,11 @@ def evaluate_phase_acceptance(
                 errors.append(f"{name}: Actions run ID must be a positive integer")
             if item.get("run_url") != expected_url:
                 errors.append(f"{name}: Actions URL does not identify the recorded run")
+            if type(run_id) is int and run_id > 0:
+                check_run_ids.add(run_id)
+
+        if len(check_run_ids) > 1:
+            errors.append("mandatory checks must come from one common GitHub Actions run")
 
     if not isinstance(independent_review, Mapping) or independent_review.get("state") != "APPROVED":
         errors.append("independent GitHub PR approval is not recorded")

@@ -638,6 +638,48 @@ def test_status_register_rejects_phase_checks_from_different_runs_or_commits() -
     assert any("one common Actions run" in error for error in errors)
 
 
+def test_status_register_binds_review_and_owner_acceptance_to_check_candidate() -> None:
+    from tools.governance import validate_status_document
+
+    status = json.loads((ROOT / "docs/IMPLEMENTATION_STATUS.json").read_text(encoding="utf-8"))
+    evidence = status["phase_acceptance_evidence"]
+    candidate_sha = "a" * 40
+    for item in evidence["required_checks"].values():
+        item["subject_sha"] = candidate_sha
+        item["status"] = "PASS"
+    evidence["independent_review"] = _phase_review(candidate_sha)
+    evidence["owner_acceptance"] = _phase_owner_acceptance(candidate_sha)
+    assert validate_status_document(status) == []
+
+    evidence["independent_review"]["reviewed_sha"] = "b" * 40
+    errors = validate_status_document(status)
+    assert any("independent review must target the checks' candidate SHA" in error for error in errors)
+
+    evidence["independent_review"] = _phase_review(candidate_sha)
+    evidence["owner_acceptance"]["accepted_sha"] = "c" * 40
+    errors = validate_status_document(status)
+    assert any("owner acceptance must target the checks' candidate SHA" in error for error in errors)
+
+
+def test_phase_acceptance_requires_all_mandatory_checks_from_one_run() -> None:
+    from tools.governance import evaluate_phase_acceptance
+
+    checks = _phase_checks()
+    checks["secret_scan"]["run_id"] = 2
+    checks["secret_scan"]["run_url"] = (
+        "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/2"
+    )
+    state, reasons = evaluate_phase_acceptance(
+        [_finding("CLOSED")],
+        checks,
+        candidate_sha="a" * 40,
+        independent_review=_phase_review(),
+        owner_acceptance=_phase_owner_acceptance(),
+    )
+    assert state == "BLOCKED"
+    assert any("one common GitHub Actions run" in reason for reason in reasons)
+
+
 def test_status_register_rejects_malformed_nested_evidence_types_without_crashing() -> None:
     from tools.governance import validate_status_document
 
