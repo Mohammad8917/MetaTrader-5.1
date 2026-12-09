@@ -23,6 +23,18 @@ from enum import StrEnum
 from typing import Protocol, runtime_checkable
 
 
+def _nonempty_text(value: object) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _positive_int(value: object) -> bool:
+    return type(value) is int and value > 0
+
+
+def _nonnegative_int(value: object) -> bool:
+    return type(value) is int and value >= 0
+
+
 class DrawingObjectKind(StrEnum):
     """Vendor-neutral semantic kinds mapped to native types by the adapter."""
 
@@ -78,9 +90,8 @@ class ChartScope:
     timeframe: str
 
     def __post_init__(self) -> None:
-        if not self.chart_id.strip() or not self.symbol.strip() or not self.timeframe.strip():
-            raise ValueError("chart_id, symbol and timeframe must be non-empty")
-
+        if not all(_nonempty_text(value) for value in (self.chart_id, self.symbol, self.timeframe)):
+            raise ValueError("chart_id, symbol and timeframe must be non-empty strings")
 
 @dataclass(frozen=True, slots=True)
 class DrawingPoint:
@@ -100,11 +111,13 @@ class DrawingPoint:
             raise ValueError(
                 "a point must contain exactly one complete pair: time/price or pixel x/y"
             )
-        if self.time_unix_ms is not None and self.time_unix_ms < 0:
-            raise ValueError("time_unix_ms must be non-negative")
-        if self.price is not None and not self.price.is_finite():
-            raise ValueError("price must be finite")
-
+        if has_time:
+            if not _nonnegative_int(self.time_unix_ms):
+                raise ValueError("time_unix_ms must be a non-negative integer")
+            if not isinstance(self.price, Decimal) or not self.price.is_finite():
+                raise ValueError("price must be a finite Decimal")
+        if has_x and (type(self.x_pixel) is not int or type(self.y_pixel) is not int):
+            raise ValueError("pixel coordinates must be integers")
 
 @dataclass(frozen=True, slots=True)
 class DrawingStyle:
@@ -118,13 +131,18 @@ class DrawingStyle:
     font_size_px: int | None = None
 
     def __post_init__(self) -> None:
-        if self.color is not None and not self.color.strip():
-            raise ValueError("color must be non-empty when supplied")
-        if self.width_px is not None and self.width_px < 1:
-            raise ValueError("width_px must be positive")
-        if self.font_size_px is not None and self.font_size_px < 1:
-            raise ValueError("font_size_px must be positive")
-
+        if self.color is not None and not _nonempty_text(self.color):
+            raise ValueError("color must be a non-empty string when supplied")
+        if self.width_px is not None and not _positive_int(self.width_px):
+            raise ValueError("width_px must be a positive integer")
+        if not isinstance(self.line_pattern, DrawingLinePattern):
+            raise ValueError("line_pattern must be a DrawingLinePattern")
+        if self.fill is not None and type(self.fill) is not bool:
+            raise ValueError("fill must be a boolean when supplied")
+        if self.text is not None and not isinstance(self.text, str):
+            raise ValueError("text must be a string when supplied")
+        if self.font_size_px is not None and not _positive_int(self.font_size_px):
+            raise ValueError("font_size_px must be a positive integer")
 
 @dataclass(frozen=True, slots=True)
 class DrawingObjectSpec:
@@ -142,15 +160,24 @@ class DrawingObjectSpec:
     schema_version: str = "1.0"
 
     def __post_init__(self) -> None:
-        if not self.owner_namespace.strip() or not self.object_key.strip():
-            raise ValueError("owner_namespace and object_key must be non-empty")
-        if not self.points:
-            raise ValueError("at least one drawing point is required")
-        if not self.source_evidence_id.strip() or not self.change_reason.strip():
-            raise ValueError("source_evidence_id and change_reason must be non-empty")
+        if not isinstance(self.scope, ChartScope):
+            raise ValueError("scope must be a ChartScope")
+        if not _nonempty_text(self.owner_namespace) or not _nonempty_text(self.object_key):
+            raise ValueError("owner_namespace and object_key must be non-empty strings")
+        if not isinstance(self.kind, DrawingObjectKind):
+            raise ValueError("kind must be a DrawingObjectKind")
+        if not isinstance(self.points, tuple) or not self.points:
+            raise ValueError("points must be a non-empty immutable tuple")
+        if any(not isinstance(point, DrawingPoint) for point in self.points):
+            raise ValueError("points must contain only DrawingPoint values")
+        if not isinstance(self.style, DrawingStyle):
+            raise ValueError("style must be a DrawingStyle")
+        if not isinstance(self.lifecycle, DrawingLifecycle):
+            raise ValueError("lifecycle must be a DrawingLifecycle")
+        if not _nonempty_text(self.source_evidence_id) or not _nonempty_text(self.change_reason):
+            raise ValueError("source_evidence_id and change_reason must be non-empty strings")
         if self.schema_version != "1.0":
             raise ValueError("unsupported drawing contract schema_version")
-
 
 @dataclass(frozen=True, slots=True)
 class DrawingObject:
@@ -162,11 +189,16 @@ class DrawingObject:
     updated_at_unix_ms: int
 
     def __post_init__(self) -> None:
-        if self.revision < 1:
-            raise ValueError("revision must be positive")
-        if self.created_at_unix_ms < 0 or self.updated_at_unix_ms < self.created_at_unix_ms:
-            raise ValueError("drawing timestamps are invalid")
-
+        if not isinstance(self.spec, DrawingObjectSpec):
+            raise ValueError("spec must be a DrawingObjectSpec")
+        if not _positive_int(self.revision):
+            raise ValueError("revision must be a positive integer")
+        if not _nonnegative_int(self.created_at_unix_ms) or not _nonnegative_int(
+            self.updated_at_unix_ms
+        ):
+            raise ValueError("drawing timestamps must be non-negative integers")
+        if self.updated_at_unix_ms < self.created_at_unix_ms:
+            raise ValueError("updated_at_unix_ms must not precede created_at_unix_ms")
 
 @dataclass(frozen=True, slots=True)
 class DrawingError:
@@ -175,6 +207,14 @@ class DrawingError:
     retryable: bool = False
 
 
+    def __post_init__(self) -> None:
+        if not isinstance(self.code, DrawingErrorCode):
+            raise ValueError("code must be a DrawingErrorCode")
+        if not _nonempty_text(self.message):
+            raise ValueError("message must be a non-empty string")
+        if type(self.retryable) is not bool:
+            raise ValueError("retryable must be a boolean")
+
 @dataclass(frozen=True, slots=True)
 class DrawingResult:
     status: DrawingStatus
@@ -182,20 +222,27 @@ class DrawingResult:
     error: DrawingError | None = None
 
     def __post_init__(self) -> None:
-        if self.status is DrawingStatus.SUCCESS and self.error is not None:
-            raise ValueError("SUCCESS result must not contain an error")
-        if self.status is not DrawingStatus.SUCCESS and self.error is None:
+        if not isinstance(self.status, DrawingStatus):
+            raise ValueError("status must be a DrawingStatus")
+        if self.drawing is not None and not isinstance(self.drawing, DrawingObject):
+            raise ValueError("drawing must be a DrawingObject when supplied")
+        if self.error is not None and not isinstance(self.error, DrawingError):
+            raise ValueError("error must be a DrawingError when supplied")
+        if self.status is DrawingStatus.SUCCESS:
+            if self.error is not None:
+                raise ValueError("SUCCESS result must not contain an error")
+            return
+        if self.error is None:
             raise ValueError("non-success result requires a typed error")
-        if self.status is DrawingStatus.NOT_FOUND and self.error is not None:
-            if self.error.code is not DrawingErrorCode.NOT_FOUND:
-                raise ValueError("NOT_FOUND status requires NOT_FOUND error code")
-        if self.status is DrawingStatus.CONFLICT and self.error is not None:
-            if self.error.code is not DrawingErrorCode.CONFLICT:
-                raise ValueError("CONFLICT status requires CONFLICT error code")
-        if self.status is DrawingStatus.UNAVAILABLE and self.error is not None:
-            if self.error.code is not DrawingErrorCode.UNAVAILABLE:
-                raise ValueError("UNAVAILABLE status requires UNAVAILABLE error code")
-
+        expected_codes = {
+            DrawingStatus.NOT_FOUND: DrawingErrorCode.NOT_FOUND,
+            DrawingStatus.CONFLICT: DrawingErrorCode.CONFLICT,
+            DrawingStatus.INVALID_REQUEST: DrawingErrorCode.INVALID_REQUEST,
+            DrawingStatus.UNAVAILABLE: DrawingErrorCode.UNAVAILABLE,
+            DrawingStatus.FAILED: DrawingErrorCode.ADAPTER_FAILURE,
+        }
+        if self.error.code is not expected_codes[self.status]:
+            raise ValueError(f"{self.status.value} status requires its matching error code")
 
 @dataclass(frozen=True, slots=True)
 class CreateDrawingRequest:
@@ -203,9 +250,10 @@ class CreateDrawingRequest:
     idempotency_key: str
 
     def __post_init__(self) -> None:
-        if not self.idempotency_key.strip():
-            raise ValueError("idempotency_key must be non-empty")
-
+        if not isinstance(self.drawing, DrawingObjectSpec):
+            raise ValueError("drawing must be a DrawingObjectSpec")
+        if not _nonempty_text(self.idempotency_key):
+            raise ValueError("idempotency_key must be a non-empty string")
 
 @dataclass(frozen=True, slots=True)
 class UpdateDrawingRequest:
@@ -214,9 +262,12 @@ class UpdateDrawingRequest:
     idempotency_key: str
 
     def __post_init__(self) -> None:
-        if self.expected_revision < 1 or not self.idempotency_key.strip():
-            raise ValueError("expected_revision and idempotency_key must be valid")
-
+        if not isinstance(self.drawing, DrawingObjectSpec):
+            raise ValueError("drawing must be a DrawingObjectSpec")
+        if not _positive_int(self.expected_revision):
+            raise ValueError("expected_revision must be a positive integer")
+        if not _nonempty_text(self.idempotency_key):
+            raise ValueError("idempotency_key must be a non-empty string")
 
 @dataclass(frozen=True, slots=True)
 class DeleteDrawingRequest:
@@ -227,13 +278,14 @@ class DeleteDrawingRequest:
     idempotency_key: str
 
     def __post_init__(self) -> None:
-        if not self.owner_namespace.strip() or not self.object_key.strip():
-            raise ValueError("owner_namespace and object_key must be non-empty")
-        if self.expected_revision is not None and self.expected_revision < 1:
-            raise ValueError("expected_revision must be positive when supplied")
-        if not self.idempotency_key.strip():
-            raise ValueError("idempotency_key must be non-empty")
-
+        if not isinstance(self.scope, ChartScope):
+            raise ValueError("scope must be a ChartScope")
+        if not _nonempty_text(self.owner_namespace) or not _nonempty_text(self.object_key):
+            raise ValueError("owner_namespace and object_key must be non-empty strings")
+        if self.expected_revision is not None and not _positive_int(self.expected_revision):
+            raise ValueError("expected_revision must be a positive integer when supplied")
+        if not _nonempty_text(self.idempotency_key):
+            raise ValueError("idempotency_key must be a non-empty string")
 
 @dataclass(frozen=True, slots=True)
 class GetDrawingRequest:
@@ -242,9 +294,10 @@ class GetDrawingRequest:
     object_key: str
 
     def __post_init__(self) -> None:
-        if not self.owner_namespace.strip() or not self.object_key.strip():
-            raise ValueError("owner_namespace and object_key must be non-empty")
-
+        if not isinstance(self.scope, ChartScope):
+            raise ValueError("scope must be a ChartScope")
+        if not _nonempty_text(self.owner_namespace) or not _nonempty_text(self.object_key):
+            raise ValueError("owner_namespace and object_key must be non-empty strings")
 
 @runtime_checkable
 class DrawingPort(Protocol):
