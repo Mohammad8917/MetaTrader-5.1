@@ -9,10 +9,10 @@ from __future__ import annotations
 
 import re
 import subprocess
-from urllib.parse import urlsplit
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any, TypeGuard
+from urllib.parse import urlsplit
 
 _SHA = re.compile(r"^[0-9a-f]{40}$")
 _FINDING_ID = re.compile(r"^[A-Z][A-Z0-9-]+$")
@@ -20,6 +20,8 @@ _REQUIRED = ("id", "status", "severity", "owner", "scope", "description")
 ALLOWED_STATUSES = frozenset({"OPEN", "IN_PROGRESS", "BLOCKED", "CLOSED"})
 REQUIRED_CHECKS = frozenset({"quality", "windows_mt5_wheel", "secret_scan"})
 _REPOSITORY_URL = "https://github.com/Mohammad8917/MetaTrader-5.1"
+_ACTIONS_RUN_PATH = r"/Mohammad8917/MetaTrader-5\.1/actions/runs/[1-9][0-9]*"
+_PULL_REQUEST_PATH = r"/Mohammad8917/MetaTrader-5\.1/pulls?/[1-9][0-9]*"
 
 
 def _nonempty_text(value: Any) -> TypeGuard[str]:
@@ -111,7 +113,7 @@ def validate_finding_registry(findings: Sequence[Any]) -> list[str]:
                 if test.get("subject_sha") != commit:
                     errors.append(f"{test_prefix}: test evidence must target the resolving commit")
                 if not _github_evidence_url(
-                    test.get("evidence_url"), r"/Mohammad8917/MetaTrader-5\.1/actions/runs/[1-9][0-9]*"
+                    test.get("evidence_url"), _ACTIONS_RUN_PATH
                 ):
                     errors.append(f"{test_prefix}: evidence URL must identify a GitHub Actions run")
                 if test.get("result") != "PASS" or test.get("executed") is not True:
@@ -149,7 +151,7 @@ def validate_finding_registry(findings: Sequence[Any]) -> list[str]:
                     f"{prefix}: automated verification URL must identify a GitHub Actions run"
                 )
             elif verification_type == "HUMAN_REVIEW" and not _github_evidence_url(
-                evidence_url, r"/Mohammad8917/MetaTrader-5\.1/pulls?/[1-9][0-9]*"
+                evidence_url, _PULL_REQUEST_PATH
             ):
                 errors.append(f"{prefix}: human verification URL must identify a GitHub PR")
             if verified_commit != commit or verification.get("result") != "PASS":
