@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -27,7 +27,7 @@ def _mask_login(value: object) -> str | None:
 def main() -> int:
     report: dict[str, Any] = {
         "probe": "windows_mt5_live_read_only",
-        "started_utc": datetime.now(timezone.utc).isoformat(),
+        "started_utc": datetime.now(UTC).isoformat(),
         "python_version": sys.version.split()[0],
         "platform": sys.platform,
         "checks": {},
@@ -60,7 +60,9 @@ def main() -> int:
         report["checks"]["terminal_initialize"] = {"passed": initialized}
         if not initialized:
             # Do not print mt5.last_error(): keep diagnostics free of environment details.
-            report["checks"]["terminal_initialize"]["error"] = "initialize_failed; inspect local MT5 terminal state"
+            report["checks"]["terminal_initialize"]["error"] = (
+                "initialize_failed; inspect local MT5 terminal state"
+            )
             exit_code = 3
         else:
             terminal = mt5.terminal_info()
@@ -74,13 +76,25 @@ def main() -> int:
             report["checks"]["terminal_info"] = {
                 "passed": terminal_ok,
                 "connected": connected,
-                "trade_allowed": bool(getattr(terminal, "trade_allowed", False)) if terminal_ok else None,
+                "trade_allowed": (
+                    bool(getattr(terminal, "trade_allowed", False))
+                    if terminal_ok
+                    else None
+                ),
             }
             report["checks"]["account_info"] = {
                 "passed": account_ok,
-                "login_masked": _mask_login(getattr(account, "login", None)) if account_ok else None,
-                "trade_mode_code": int(getattr(account, "trade_mode", -1)) if account_ok else None,
-                "currency_code": str(getattr(account, "currency", "")) if account_ok else None,
+                "login_masked": (
+                    _mask_login(getattr(account, "login", None))
+                    if account_ok
+                    else None
+                ),
+                "trade_mode_code": (
+                    int(getattr(account, "trade_mode", -1)) if account_ok else None
+                ),
+                "currency_code": (
+                    str(getattr(account, "currency", "")) if account_ok else None
+                ),
             }
             report["checks"]["terminal_version"] = {
                 "passed": version is not None,
@@ -111,7 +125,12 @@ def main() -> int:
                     "symbol_info_found": symbol_info is not None,
                     "tick_found": tick is not None,
                     "m1_bars_returned": int(len(rates)) if rates is not None else 0,
-                    "passed": symbol_info is not None and tick is not None and rates is not None and len(rates) > 0,
+                    "passed": (
+                        symbol_info is not None
+                        and tick is not None
+                        and rates is not None
+                        and len(rates) > 0
+                    ),
                 }
             else:
                 report["checks"]["optional_symbol_read"] = {"skipped": True}
@@ -134,18 +153,19 @@ def main() -> int:
             except Exception:
                 report["safety"]["terminal_shutdown_requested"] = False
 
-    report["finished_utc"] = datetime.now(timezone.utc).isoformat()
+    report["finished_utc"] = datetime.now(UTC).isoformat()
     return _write_report(report, exit_code)
 
 
 def _write_report(report: dict[str, Any], exit_code: int) -> int:
-    report["finished_utc"] = report.get("finished_utc") or datetime.now(timezone.utc).isoformat()
+    report["finished_utc"] = report.get("finished_utc") or datetime.now(UTC).isoformat()
     desktop = Path.home() / "Desktop"
     destination_dir = desktop if desktop.is_dir() else Path.cwd()
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     destination = destination_dir / f"mt5_live_probe_{stamp}.json"
     try:
-        destination.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        payload = json.dumps(report, indent=2, ensure_ascii=False) + "\n"
+        destination.write_text(payload, encoding="utf-8")
         print(f"Report saved: {destination}")
     except OSError as exc:
         print(f"Could not save report ({type(exc).__name__}); sanitized report follows:")
