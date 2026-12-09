@@ -767,7 +767,7 @@ def test_drawing_contract_rejects_wrong_runtime_types_and_mutable_points() -> No
     from decimal import Decimal
     from typing import Any, cast
 
-    from contracts.drawing_port import DrawingPoint, DrawingStyle
+    from contracts.drawing_port import ChartScope, DrawingPoint, DrawingStyle
 
     with pytest.raises(ValueError, match="non-empty strings"):
         ChartScope(chart_id=cast(Any, None), symbol="EURUSD", timeframe="M5")
@@ -837,7 +837,7 @@ def test_drawing_contract_rejects_invalid_revisions_timestamps_and_error_mapping
 def test_drawing_requests_reject_boolean_revisions_and_wrong_payloads() -> None:
     from typing import Any, cast
 
-    from contracts.drawing_port import UpdateDrawingRequest
+    from contracts.drawing_port import CreateDrawingRequest, UpdateDrawingRequest
 
     spec = _drawing_spec()
     with pytest.raises(ValueError, match="positive integer"):
