@@ -12,7 +12,7 @@
   "stage_0_gates": {
     "python_3_13_17_environment": "PASS",
     "metatrader5_windows_wheel_install_and_import": "PASS",
-    "ci_on_exact_branch_head": "PASS_ON_SHA_fcd4da035058bad07f5a732e04f0a86d886c06a4_RUN_48250507229; STATUS_REGISTER_UPDATE_REQUIRES_ITS_OWN_EXACT_HEAD_CI",
+    "ci_on_exact_branch_head": "PASS_ON_SHA_619b605bf68e1d79090d02f0d6640eb34568d0c3_RUN_48250692578; STATUS_REGISTER_UPDATE_REQUIRES_ITS_OWN_EXACT_HEAD_CI",
     "secret_scan": "PASS_FULL_HISTORY_ALL_FETCHED_REFS",
     "python_dependency_boundary_check": "PASS_ON_SHA_8d5446d_NEUTRAL_CONTRACT_ROOT_SCANNED",
     "manifest_readme_target_inventory": "PASS_189_UNIQUE_PATHS_19_BATCHES",
@@ -23,7 +23,7 @@
     "independent_pr_3_review": "NOT_RECORDED_REVIEWER_ACTION_REQUIRED",
     "final_legacy_regression_and_cleanup": "BLOCKED_PENDING_RULESET_AND_INDEPENDENT_PR_3_REVIEW",
     "drawing_port_contract_and_static_boundary": "PASS_ON_SHA_8d5446d_CONTRACT_TESTS_AND_STATIC_RULES",
-    "governance_registry_validation": "PASS_ON_EXACT_SHA_fcd4da035058bad07f5a732e04f0a86d886c06a4; 66_PYTEST_PASSED; CANDIDATE_BOUND_REVIEW_OWNER_AND_SINGLE_RUN_CHECK_VALIDATION"
+    "governance_registry_validation": "PASS_ON_EXACT_SHA_619b605bf68e1d79090d02f0d6640eb34568d0c3; 66_PYTEST_PASSED; CANDIDATE_BOUND_REVIEW_OWNER_AND_SINGLE_RUN_CHECK_VALIDATION"
   },
   "open_blockers": [
     "main is not protected and the repository has no active ruleset; Owner/Admin must configure and verify the required PR, independent review, required status checks, no-force-push and no-delete rules.",
@@ -37,7 +37,7 @@
     "ARCH-FIX-001: Option B is owner-approved and the neutral contract baseline is being implemented under contracts/drawing_port.py; chart and mt5.graphical_objects packages are absent, so concrete DI, adapter lifecycle/integration tests, and real Windows MT5 user-object-preservation evidence remain required before affected production batches.",
     "GOV-FIX-002: structured evidence now cross-binds all mandatory checks to one exact candidate SHA and one Actions run, and binds review/owner acceptance to that SHA. The validator does not authenticate GitHub records; live API reconciliation and human approvals remain external acceptance requirements."
   ],
-  "last_verified_commit": "fcd4da035058bad07f5a732e04f0a86d886c06a4",
+  "last_verified_commit": "619b605bf68e1d79090d02f0d6640eb34568d0c3",
   "evidence": [
     {
       "gate": "pr_ci_on_exact_candidate_sha",
@@ -293,6 +293,34 @@
         "Secret scanning"
       ],
       "pytest": "66 passed"
+    },
+    {
+      "gate": "stage0_exact_head_push_ci",
+      "result": "SUCCESS",
+      "subject_sha": "619b605bf68e1d79090d02f0d6640eb34568d0c3",
+      "pull_request": 3,
+      "run_id": 48250685039,
+      "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/48250685039",
+      "jobs": [
+        "Python 3.13.17 quality (Ubuntu)",
+        "MetaTrader5 CPython 3.13 Windows wheel",
+        "Secret scanning"
+      ],
+      "pytest": "66 passed"
+    },
+    {
+      "gate": "stage0_exact_head_pr_ci",
+      "result": "SUCCESS",
+      "subject_sha": "619b605bf68e1d79090d02f0d6640eb34568d0c3",
+      "pull_request": 3,
+      "run_id": 48250692578,
+      "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/48250692578",
+      "jobs": [
+        "Python 3.13.17 quality (Ubuntu)",
+        "MetaTrader5 CPython 3.13 Windows wheel",
+        "Secret scanning"
+      ],
+      "pytest": "66 passed"
     }
   ],
   "review_candidate": {
@@ -404,9 +432,9 @@
     "OWNER_ACCEPTS_FINAL_EVIDENCE_AND_AUTHORIZES_BATCH_01"
   ],
   "latest_exact_head_ci": {
-    "subject_sha": "fcd4da035058bad07f5a732e04f0a86d886c06a4",
-    "run_id": 48250507229,
-    "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/48250507229",
+    "subject_sha": "619b605bf68e1d79090d02f0d6640eb34568d0c3",
+    "run_id": 48250692578,
+    "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/48250692578",
     "result": "SUCCESS",
     "jobs": [
       "Python 3.13.17 quality (Ubuntu)",
@@ -485,7 +513,7 @@
       {
         "id": "GOV-FIX-002",
         "status": "IN_PROGRESS",
-        "note": "Candidate-bound phase evidence hardened: mandatory checks must share one exact candidate SHA and one Actions run; independent review and owner acceptance must bind to that same SHA. Adversarial tests and exact-head CI passed on fcd4da035058bad07f5a732e04f0a86d886c06a4 (66 tests). Structural validation does not authenticate GitHub records; live reconciliation, independent final-diff review and owner acceptance remain open."
+        "note": "Candidate-bound phase evidence hardened: mandatory checks must share one exact candidate SHA and one Actions run; independent review and owner acceptance must bind to that same SHA. Adversarial tests and exact-head CI passed on 619b605bf68e1d79090d02f0d6640eb34568d0c3 (66 tests). Structural validation does not authenticate GitHub records; live reconciliation, independent final-diff review and owner acceptance remain open."
       },
       {
         "id": "ARCH-FIX-001",
@@ -634,21 +662,21 @@
     "required_checks": {
       "quality": {
         "status": "PASS",
-        "subject_sha": "fcd4da035058bad07f5a732e04f0a86d886c06a4",
-        "run_id": 48250507229,
-        "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/48250507229"
+        "subject_sha": "619b605bf68e1d79090d02f0d6640eb34568d0c3",
+        "run_id": 48250692578,
+        "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/48250692578"
       },
       "windows_mt5_wheel": {
         "status": "PASS",
-        "subject_sha": "fcd4da035058bad07f5a732e04f0a86d886c06a4",
-        "run_id": 48250507229,
-        "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/48250507229"
+        "subject_sha": "619b605bf68e1d79090d02f0d6640eb34568d0c3",
+        "run_id": 48250692578,
+        "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/48250692578"
       },
       "secret_scan": {
         "status": "PASS",
-        "subject_sha": "fcd4da035058bad07f5a732e04f0a86d886c06a4",
-        "run_id": 48250507229,
-        "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/48250507229"
+        "subject_sha": "619b605bf68e1d79090d02f0d6640eb34568d0c3",
+        "run_id": 48250692578,
+        "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/48250692578"
       }
     },
     "independent_review": {
