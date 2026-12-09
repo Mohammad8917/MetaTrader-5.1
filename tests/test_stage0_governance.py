@@ -653,12 +653,16 @@ def test_status_register_binds_review_and_owner_acceptance_to_check_candidate() 
 
     evidence["independent_review"]["reviewed_sha"] = "b" * 40
     errors = validate_status_document(status)
-    assert any("independent review must target the checks' candidate SHA" in error for error in errors)
+    assert any(
+        "independent review must target the checks' candidate SHA" in error for error in errors
+    )
 
     evidence["independent_review"] = _phase_review(candidate_sha)
     evidence["owner_acceptance"]["accepted_sha"] = "c" * 40
     errors = validate_status_document(status)
-    assert any("owner acceptance must target the checks' candidate SHA" in error for error in errors)
+    assert any(
+        "owner acceptance must target the checks' candidate SHA" in error for error in errors
+    )
 
 
 def test_phase_acceptance_requires_all_mandatory_checks_from_one_run() -> None:

@@ -287,13 +287,15 @@ def validate_status_document(document: Mapping[str, Any]) -> list[str]:
                 if isinstance(review_record, Mapping) and review_record.get("state") == "APPROVED":
                     if review_record.get("reviewed_sha") != candidate_sha:
                         errors.append(
-                            "phase acceptance independent review must target the checks' candidate SHA"
+                            "phase acceptance independent review must target the "
+                            "checks' candidate SHA"
                         )
                 owner_record = evidence.get("owner_acceptance")
                 if isinstance(owner_record, Mapping) and owner_record.get("accepted") is True:
                     if owner_record.get("accepted_sha") != candidate_sha:
                         errors.append(
-                            "phase acceptance owner acceptance must target the checks' candidate SHA"
+                            "phase acceptance owner acceptance must target the "
+                            "checks' candidate SHA"
                         )
 
         review = evidence.get("independent_review")
