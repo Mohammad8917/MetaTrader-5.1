@@ -34,7 +34,8 @@
     "The legacy governance branch has two unique documentation commits and is 28 commits behind main; preserve it until final owner review and cleanup disposition.",
     "GOV-FIX-002: canonical lifecycle validation, cross-registry consistency checks, mandatory-check enforcement, commit-bound closure evidence, adversarial tests and CI structural validation are implemented. Formal closure still requires independent final-diff review and explicit owner evidence; exact-head CI must be checked against the live PR/Actions SHA after each candidate change.",
     "GOV-FIX-003: main protection/rulesets remain unconfigured; independent review remains unrecorded.",
-    "ARCH-FIX-001: Option B is owner-approved and the neutral contract baseline is being implemented under contracts/drawing_port.py; chart and mt5.graphical_objects packages are absent, so concrete DI, adapter lifecycle/integration tests, and real Windows MT5 user-object-preservation evidence remain required before affected production batches."
+    "ARCH-FIX-001: Option B is owner-approved and the neutral contract baseline is being implemented under contracts/drawing_port.py; chart and mt5.graphical_objects packages are absent, so concrete DI, adapter lifecycle/integration tests, and real Windows MT5 user-object-preservation evidence remain required before affected production batches.",
+    "GOV-FIX-002: structured phase evidence is validated for shape and exact-SHA consistency, but the validator does not authenticate GitHub Actions, review, or owner-comment records against the live API; independent final review and owner acceptance remain outstanding."
   ],
   "last_verified_commit": "5ec36ca8b0ced05d14627f2f7a81bdb9ba099f60",
   "evidence": [
@@ -456,7 +457,7 @@
       {
         "id": "GOV-FIX-002",
         "status": "IN_PROGRESS",
-        "note": "Machine-readable finding lifecycle validator and adversarial tests added; phase acceptance still requires explicit invocation and independent evidence."
+        "note": "Structured candidate-bound check/review/owner evidence and adversarial tests added. The validator is structural only and does not authenticate GitHub records; exact-head CI, live GitHub evidence reconciliation, independent final-diff review, and explicit owner acceptance remain open."
       },
       {
         "id": "ARCH-FIX-001",
@@ -533,8 +534,8 @@
       "severity": "CRITICAL",
       "owner": "project-owner",
       "scope": "All phase, Batch, module and PR hand-offs",
-      "description": "Zero-carryover policy was normative in docs but lacked a machine-checkable finding lifecycle evaluator.",
-      "acceptance": "Evaluator and adversarial tests reject open debt, missing owner/scope, invalid resolving SHA, missing tests, failed checks, non-independent verifier, missing review and owner acceptance."
+      "description": "Zero-carryover lifecycle enforcement now requires structured, exact-candidate-SHA check, independent PR review, and owner-acceptance evidence. The validator checks structure and identity consistency only; live GitHub API authentication and final independent review remain separate requirements.",
+      "acceptance": "All findings CLOSED with valid evidence; all required checks PASS on the exact candidate SHA; an independently authored GitHub APPROVED review targets that SHA; repository-owner acceptance targets that SHA; live GitHub records independently verified; no unresolved in-scope debt."
     },
     {
       "id": "ARCH-FIX-001",
