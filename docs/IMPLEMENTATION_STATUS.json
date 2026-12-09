@@ -603,12 +603,31 @@
   ],
   "phase_acceptance_evidence": {
     "required_checks": {
-      "quality": "PASS",
-      "windows_mt5_wheel": "PASS",
-      "secret_scan": "PASS"
+      "quality": {
+        "status": "PASS",
+        "subject_sha": "ee13bd3761fcb344d043a40a9d412d4294687850",
+        "run_id": 48246486242,
+        "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/48246486242"
+      },
+      "windows_mt5_wheel": {
+        "status": "PASS",
+        "subject_sha": "ee13bd3761fcb344d043a40a9d412d4294687850",
+        "run_id": 48246486242,
+        "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/48246486242"
+      },
+      "secret_scan": {
+        "status": "PASS",
+        "subject_sha": "ee13bd3761fcb344d043a40a9d412d4294687850",
+        "run_id": 48246486242,
+        "run_url": "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/48246486242"
+      }
     },
-    "independent_review": "NOT_RECORDED",
-    "owner_acceptance": false
+    "independent_review": {
+      "state": "NOT_RECORDED"
+    },
+    "owner_acceptance": {
+      "accepted": false
+    }
   },
   "evidence_semantics": {
     "last_verified_commit": "SHA of the most recent candidate for which all three required CI jobs were observed successful.",
