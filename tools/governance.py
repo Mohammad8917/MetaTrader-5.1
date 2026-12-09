@@ -19,6 +19,7 @@ _FINDING_ID = re.compile(r"^[A-Z][A-Z0-9-]+$")
 _REQUIRED = ("id", "status", "severity", "owner", "scope", "description")
 ALLOWED_STATUSES = frozenset({"OPEN", "IN_PROGRESS", "BLOCKED", "CLOSED"})
 REQUIRED_CHECKS = frozenset({"quality", "windows_mt5_wheel", "secret_scan"})
+_REPOSITORY_URL = "https://github.com/Mohammad8917/MetaTrader-5.1"
 
 
 def _nonempty_text(value: Any) -> TypeGuard[str]:
@@ -144,7 +145,9 @@ def validate_finding_registry(findings: Sequence[Any]) -> list[str]:
             elif verification_type == "AUTOMATED_CI" and not _github_evidence_url(
                 evidence_url, r"/[^/]+/[^/]+/actions/runs/[1-9][0-9]*"
             ):
-                errors.append(f"{prefix}: automated verification URL must identify a GitHub Actions run")
+                errors.append(
+                    f"{prefix}: automated verification URL must identify a GitHub Actions run"
+                )
             elif verification_type == "HUMAN_REVIEW" and not _github_evidence_url(
                 evidence_url, r"/[^/]+/[^/]+/pulls?/[1-9][0-9]*"
             ):
@@ -253,24 +256,43 @@ def validate_status_document(document: Mapping[str, Any]) -> list[str]:
                     if type(run_id) is int and run_id > 0 else ""
                 )
                 if item.get("run_url") != expected_url:
-                    errors.append(f"{prefix}.run_url: must identify the matching repository Actions run")
+                    errors.append(
+                        f"{prefix}.run_url: must identify the matching repository Actions run"
+                    )
 
         review = evidence.get("independent_review")
         if not isinstance(review, Mapping):
-            errors.append("phase_acceptance_evidence.independent_review: must be an evidence object")
+            errors.append(
+                "phase_acceptance_evidence.independent_review: must be an evidence object"
+            )
         elif review.get("state") not in {"APPROVED", "NOT_RECORDED"}:
             errors.append("phase_acceptance_evidence.independent_review.state: invalid state")
         elif review.get("state") == "APPROVED":
-            if not _nonempty_text(review.get("reviewer_login")) or review.get("reviewer_login") == review.get("author_login"):
-                errors.append("phase_acceptance_evidence.independent_review: reviewer must differ from author")
+            if (
+                not _nonempty_text(review.get("reviewer_login"))
+                or review.get("reviewer_login") == review.get("author_login")
+            ):
+                errors.append(
+                    "phase_acceptance_evidence.independent_review: "
+                    "reviewer must differ from author"
+                )
             if not _valid_sha(review.get("reviewed_sha")):
-                errors.append("phase_acceptance_evidence.independent_review.reviewed_sha: invalid SHA")
+                errors.append(
+                    "phase_acceptance_evidence.independent_review.reviewed_sha: invalid SHA"
+                )
             review_id = review.get("review_id")
             if type(review_id) is not int or review_id < 1:
                 errors.append("phase_acceptance_evidence.independent_review.review_id: invalid ID")
-            expected_url = f"https://github.com/Mohammad8917/MetaTrader-5.1/pull/3#pullrequestreview-{review_id}" if type(review_id) is int and review_id > 0 else ""
+            expected_url = (
+                f"{_REPOSITORY_URL}/pull/3#pullrequestreview-{review_id}"
+                if type(review_id) is int and review_id > 0
+                else ""
+            )
             if review.get("evidence_url") != expected_url:
-                errors.append("phase_acceptance_evidence.independent_review.evidence_url: invalid PR review URL")
+                errors.append(
+                    "phase_acceptance_evidence.independent_review.evidence_url: "
+                    "invalid PR review URL"
+                )
 
         owner = evidence.get("owner_acceptance")
         if not isinstance(owner, Mapping):
@@ -278,16 +300,31 @@ def validate_status_document(document: Mapping[str, Any]) -> list[str]:
         elif type(owner.get("accepted")) is not bool:
             errors.append("phase_acceptance_evidence.owner_acceptance.accepted: must be boolean")
         elif owner.get("accepted") is True:
-            if not _nonempty_text(owner.get("owner_login")) or owner.get("owner_login") != owner.get("repository_owner"):
-                errors.append("phase_acceptance_evidence.owner_acceptance: acceptance must come from repository owner")
+            if (
+                not _nonempty_text(owner.get("owner_login"))
+                or owner.get("owner_login") != owner.get("repository_owner")
+            ):
+                errors.append(
+                    "phase_acceptance_evidence.owner_acceptance: "
+                    "acceptance must come from repository owner"
+                )
             if not _valid_sha(owner.get("accepted_sha")):
-                errors.append("phase_acceptance_evidence.owner_acceptance.accepted_sha: invalid SHA")
+                errors.append(
+                    "phase_acceptance_evidence.owner_acceptance.accepted_sha: invalid SHA"
+                )
             comment_id = owner.get("comment_id")
             if type(comment_id) is not int or comment_id < 1:
                 errors.append("phase_acceptance_evidence.owner_acceptance.comment_id: invalid ID")
-            expected_url = f"https://github.com/Mohammad8917/MetaTrader-5.1/pull/3#issuecomment-{comment_id}" if type(comment_id) is int and comment_id > 0 else ""
+            expected_url = (
+                f"{_REPOSITORY_URL}/pull/3#issuecomment-{comment_id}"
+                if type(comment_id) is int and comment_id > 0
+                else ""
+            )
             if owner.get("evidence_url") != expected_url:
-                errors.append("phase_acceptance_evidence.owner_acceptance.evidence_url: invalid PR comment URL")
+                errors.append(
+                    "phase_acceptance_evidence.owner_acceptance.evidence_url: "
+                    "invalid PR comment URL"
+                )
 
     blockers = document.get("open_blockers")
     if not isinstance(blockers, list) or any(not _nonempty_text(item) for item in blockers):
