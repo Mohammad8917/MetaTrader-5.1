@@ -25,8 +25,8 @@ def _nonempty_text(value: Any) -> TypeGuard[str]:
     return isinstance(value, str) and bool(value.strip())
 
 
-def _github_evidence_url(value: Any, expected_path: str) -> TypeGuard[str]:
-    """Accept only canonical GitHub evidence URLs for the expected resource path."""
+def _github_evidence_url(value: Any, path_pattern: str) -> TypeGuard[str]:
+    """Accept HTTPS GitHub evidence URLs whose path matches a narrow resource pattern."""
     if not isinstance(value, str):
         return False
     try:
@@ -37,7 +37,7 @@ def _github_evidence_url(value: Any, expected_path: str) -> TypeGuard[str]:
             and parsed.username is None
             and parsed.password is None
             and parsed.port is None
-            and parsed.path == expected_path
+            and re.fullmatch(path_pattern, parsed.path) is not None
             and not parsed.query
         )
     except ValueError:
@@ -109,8 +109,10 @@ def validate_finding_registry(findings: Sequence[Any]) -> list[str]:
                     errors.append(f"{test_prefix}: missing command")
                 if test.get("subject_sha") != commit:
                     errors.append(f"{test_prefix}: test evidence must target the resolving commit")
-                if not isinstance(test.get("evidence_url"), str) or not test["evidence_url"].startswith("https://github.com/"):
-                    errors.append(f"{test_prefix}: evidence URL must be hosted on github.com")
+                if not _github_evidence_url(
+                    test.get("evidence_url"), r"/[^/]+/[^/]+/actions/runs/[1-9][0-9]*"
+                ):
+                    errors.append(f"{test_prefix}: evidence URL must identify a GitHub Actions run")
                 if test.get("result") != "PASS" or test.get("executed") is not True:
                     errors.append(f"{test_prefix}: test must execute and PASS")
                 collected = test.get("collected")
@@ -139,14 +141,14 @@ def validate_finding_registry(findings: Sequence[Any]) -> list[str]:
                 errors.append(f"{prefix}: verifier must be independent of owner")
             if verification_type != required_verification:
                 errors.append(f"{prefix}: verification type does not match required_verification")
-            if not isinstance(evidence_url, str) or not evidence_url.startswith("https://github.com/"):
-                errors.append(f"{prefix}: independent verification URL must be hosted on github.com")
-            elif verification_type == "AUTOMATED_CI" and "/actions/runs/" not in evidence_url:
-                errors.append(f"{prefix}: automated verification URL must identify an Actions run")
-            elif verification_type == "HUMAN_REVIEW" and not any(
-                marker in evidence_url for marker in ("/pull/", "/pulls/")
+            elif verification_type == "AUTOMATED_CI" and not _github_evidence_url(
+                evidence_url, r"/[^/]+/[^/]+/actions/runs/[1-9][0-9]*"
             ):
-                errors.append(f"{prefix}: human verification URL must identify a PR review")
+                errors.append(f"{prefix}: automated verification URL must identify a GitHub Actions run")
+            elif verification_type == "HUMAN_REVIEW" and not _github_evidence_url(
+                evidence_url, r"/[^/]+/[^/]+/pulls?/[1-9][0-9]*"
+            ):
+                errors.append(f"{prefix}: human verification URL must identify a GitHub PR")
             if verified_commit != commit or verification.get("result") != "PASS":
                 errors.append(f"{prefix}: independent verification must PASS same commit")
     return errors
