@@ -81,7 +81,6 @@ class DrawingErrorCode(StrEnum):
     ADAPTER_FAILURE = "ADAPTER_FAILURE"
 
 
-
 @dataclass(frozen=True, slots=True)
 class ChartScope:
     """Identity of the chart context to which an object belongs."""
@@ -308,6 +307,7 @@ class GetDrawingRequest:
             raise ValueError("scope must be a ChartScope")
         if not _nonempty_text(self.owner_namespace) or not _nonempty_text(self.object_key):
             raise ValueError("owner_namespace and object_key must be non-empty strings")
+
 
 @runtime_checkable
 class DrawingPort(Protocol):
