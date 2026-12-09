@@ -332,14 +332,6 @@ def _finding(status: str = "OPEN") -> dict[str, object]:
     return item
 
 
-def _mandatory_checks() -> dict[str, str]:
-    return {
-        "quality": "PASS",
-        "windows_mt5_wheel": "PASS",
-        "secret_scan": "PASS",
-    }
-
-
 def _phase_checks(candidate_sha: str = "a" * 40) -> dict[str, dict[str, object]]:
     run_url = "https://github.com/Mohammad8917/MetaTrader-5.1/actions/runs/1"
     return {
@@ -418,7 +410,7 @@ def test_zero_carryover_rejects_malformed_status_types_without_crashing() -> Non
     status = json.loads((ROOT / "docs/IMPLEMENTATION_STATUS.json").read_text(encoding="utf-8"))
     status["phase_acceptance_evidence"]["required_checks"]["quality"] = ["PASS"]
     errors = validate_status_document(status)
-    assert any("quality: invalid result" in error for error in errors)
+    assert any("quality: must be evidence object" in error for error in errors)
 
 
 def test_zero_carryover_rejects_closed_without_resolution_commit() -> None:
@@ -446,7 +438,7 @@ def test_zero_carryover_binds_closure_evidence_to_commit_and_source() -> None:
     tests[0]["subject_sha"] = "a" * 40
     tests[0]["evidence_url"] = "file:///tmp/test.log"
     errors = validate_finding_registry([finding])
-    assert any("missing HTTPS evidence URL" in error for error in errors)
+    assert any("evidence URL must be hosted on github.com" in error for error in errors)
 
     tests[0]["evidence_url"] = "https://github.com/example/repo/actions/runs/1"
     verification = resolution["independent_verification"]
@@ -559,6 +551,51 @@ def test_zero_carryover_allows_eligible_only_with_complete_evidence() -> None:
     )
     assert state == "ELIGIBLE"
     assert reasons == []
+
+
+def test_phase_acceptance_rejects_stale_or_unstructured_github_evidence() -> None:
+    from tools.governance import evaluate_phase_acceptance
+
+    checks = _phase_checks()
+    checks["quality"]["subject_sha"] = "b" * 40
+    state, reasons = evaluate_phase_acceptance(
+        [_finding("CLOSED")],
+        checks,
+        candidate_sha="a" * 40,
+        independent_review=_phase_review(),
+        owner_acceptance=_phase_owner_acceptance(),
+    )
+    assert state == "BLOCKED"
+    assert any("quality: check evidence does not target" in reason for reason in reasons)
+
+    state, reasons = evaluate_phase_acceptance(
+        [_finding("CLOSED")],
+        {"quality": "PASS", "windows_mt5_wheel": "PASS", "secret_scan": "PASS"},
+        candidate_sha="a" * 40,
+        independent_review=_phase_review(),
+        owner_acceptance=_phase_owner_acceptance(),
+    )
+    assert state == "BLOCKED"
+    assert any("structured GitHub Actions evidence" in reason for reason in reasons)
+
+
+def test_phase_acceptance_rejects_author_review_and_wrong_owner_identity() -> None:
+    from tools.governance import evaluate_phase_acceptance
+
+    review = _phase_review()
+    review["reviewer_login"] = review["author_login"]
+    owner = _phase_owner_acceptance()
+    owner["owner_login"] = "unrelated-user"
+    state, reasons = evaluate_phase_acceptance(
+        [_finding("CLOSED")],
+        _phase_checks(),
+        candidate_sha="a" * 40,
+        independent_review=review,
+        owner_acceptance=owner,
+    )
+    assert state == "BLOCKED"
+    assert any("reviewer must differ" in reason for reason in reasons)
+    assert any("repository owner" in reason for reason in reasons)
 
 
 def test_status_register_rejects_missing_or_mismatched_finding_ids() -> None:
