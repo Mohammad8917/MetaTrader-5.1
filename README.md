@@ -6,6 +6,9 @@
 
 - [Python Engineering Standard](docs/PYTHON_ENGINEERING_STANDARD.md) — supported CPython range, canonical toolchain, typing and coding rules.
 - [Testing and Verification Standard](docs/TESTING_AND_VERIFICATION_STANDARD.md) — test layers, 100% line/branch coverage, controlled MT5 testing and evidence gates.
+- [Security and Software Supply Chain Standard](docs/SECURITY_AND_SUPPLY_CHAIN_STANDARD.md) — trust boundaries, secrets, injection, dependencies and security evidence.
+- [Reliability, Concurrency and Observability Standard](docs/RELIABILITY_AND_OBSERVABILITY_STANDARD.md) — timeouts, lifecycle, concurrency, idempotency, health and telemetry.
+- [Performance and Numerical Correctness Standard](docs/PERFORMANCE_AND_NUMERICAL_CORRECTNESS_STANDARD.md) — benchmarks, resource bounds, numeric precision, time and market-data integrity.
 
 ## قانون توقف و همسانی اجباری شاخه‌ها (قفل بین‌مرحله‌ای)
 

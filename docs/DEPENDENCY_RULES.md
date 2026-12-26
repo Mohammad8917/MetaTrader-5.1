@@ -92,27 +92,11 @@ A status report communicates an observation or operation outcome. It must not gr
 
 ## 6. Failure isolation and resilience
 
-Each module must define:
-- expected failure categories;
-- retryability and retry limits;
-- timeout behavior;
-- circuit-breaker or isolation behavior when justified;
-- partial-result semantics;
-- recovery and reconciliation behavior;
-- shutdown and resource cleanup;
-- observable status transitions.
+Detailed timeout, cancellation, retry, task lifecycle, concurrency, idempotency, recovery, health, and observability requirements are owned by the [Reliability, Concurrency and Observability Standard](RELIABILITY_AND_OBSERVABILITY_STANDARD.md). This document requires each cross-module dependency to declare its expected failure categories and to respect the provider's documented failure and recovery contract. Consumers MUST NOT invent retry, timeout, or recovery behavior that contradicts the owning provider's contract.
 
-Do not retry non-idempotent commands blindly. A failed downstream module must not leave the producer's state falsely marked as completed. Use outbox/inbox or reconciliation patterns where durable delivery guarantees are required.
+## 7. Security and observability boundary
 
-## 7. Security and observability
-
-- Secrets are injected through approved environment/secret mechanisms, never committed.
-- Logs must use structured fields and correlation IDs with centralized redaction.
-- Do not log passwords, tokens, full account identifiers, raw credentials, or unfiltered external objects/exceptions.
-- Module health reports must be minimal and sanitized.
-- Validate untrusted data at each external boundary.
-- Apply least privilege to files, processes, network endpoints, and credentials.
-- Security tests must include synthetic secret leakage and redaction cases.
+Detailed trust-boundary, authorization, secret-handling, injection, deserialization, filesystem, dependency-security, and security-testing requirements are owned by the [Security and Software Supply Chain Standard](SECURITY_AND_SUPPLY_CHAIN_STANDARD.md). Cross-module messages MUST be validated at the receiving boundary, and dependency integrations MUST NOT bypass the applicable security controls. Telemetry and redaction details are defined by the Reliability and Security standards; this document does not create a competing logging or security policy.
 
 ## 8. MQL5/Python contract rules
 
