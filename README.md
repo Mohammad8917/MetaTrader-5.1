@@ -527,4 +527,4 @@ MetaTrader-5.1/
 - [پوشش ابزارهای تحلیل و ترسیم](docs/MT5_TOOL_COVERAGE.md)
 - [Manifest و بسته‌های ده‌فایلی](docs/FILE_MANIFEST.md)
 
-**Python target:** 3.13.17. سازگاری wheel رسمی MetaTrader5 روی Windows باید پیش از تثبیت وابستگی و اجرای Batch 01 عملاً آزمایش شود.
+**Python support:** CPython 3.13، 3.14، 3.15 و نسخه‌های پایدار بعدی؛ پشتیبانی 3.15 الزامی است. سازگاری کامل wheel رسمی MetaTrader5 و تمام وابستگی‌های زمان اجرا روی Windows برای هر نسخه باید پیش از ادعای پشتیبانی عملاً اثبات شود.
