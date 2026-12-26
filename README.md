@@ -2,6 +2,11 @@
 
 این README نمای کلی ساختار پیشنهادی مخزن MetaTrader-5.1 را نشان می‌دهد. این درخت نقشه هدف است و وجود کد، تست یا CI را اثبات نمی‌کند. درخت داخل بلوک متنی قرار گرفته تا تورفتگی‌ها و شاخه‌های تو‌در‌تو در GitHub و سایر نمایشگرهای Markdown دقیقاً حفظ شوند.
 
+## Engineering standards
+
+- [Python Engineering Standard](docs/PYTHON_ENGINEERING_STANDARD.md) — supported CPython range, canonical toolchain, typing and coding rules.
+- [Testing and Verification Standard](docs/TESTING_AND_VERIFICATION_STANDARD.md) — test layers, 100% line/branch coverage, controlled MT5 testing and evidence gates.
+
 ## قانون توقف و همسانی اجباری شاخه‌ها (قفل بین‌مرحله‌ای)
 
 این قانون برای تمام مراحل، Batchها و PRها اجباری و غیرقابل‌چشم‌پوشی است:

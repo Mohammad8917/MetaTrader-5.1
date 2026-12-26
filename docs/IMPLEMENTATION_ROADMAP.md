@@ -4,7 +4,7 @@
 **Status:** Proposed execution baseline  
 **Owner metadata in source files:** hasanzadeh  
 **Project version baseline:** 0.1.0 (proposed)  
-**Python target:** 3.13.17 (owner-specified); Windows MetaTrader5 wheel compatibility remains a mandatory verification gate.
+**Python support:** CPython 3.13, 3.14, 3.15, and subsequent stable releases; 3.15 support is mandatory. The exact tested interpreter matrix and Windows MetaTrader5 compatibility remain mandatory verification gates. See [Python Engineering Standard](PYTHON_ENGINEERING_STANDARD.md).
 
 ## 1. Delivery contract
 
@@ -32,14 +32,14 @@ The revised production inventory is 189 files in 19 dependency-ordered batches (
 ## 2. Stage 0 — Engineering foundation (before production Batch 01)
 
 Create and verify the support layer:
-- `pyproject.toml`: package metadata, version 0.1.0, Python ==3.13.17 target constraint, dependency groups, lint/type/test settings.
+- `pyproject.toml`: package metadata, version 0.1.0, Python >=3.13 compatibility declaration, dependency groups, and lint/type/test settings consistent with the Python Engineering Standard.
 - `.gitignore`: generated files, caches, local terminal data and secret files.
 - `.env.example`: names and safe placeholders only.
 - `.github/workflows/ci.yml`: supported Python matrix, lint, type-check, tests, dependency-boundary check and secret scanning.
 - test package roots and `tests/conftest.py`.
 - architecture enforcement configuration (import-linter or equivalent) matching DEPENDENCY_RULES.
 - file-header validation test.
-- verify official MetaTrader5 package compatibility with Python 3.13.17 on the supported Windows runtime before pinning the chosen Python version.
+- verify the official MetaTrader5 package and complete runtime dependency compatibility on every supported Python series (3.13, 3.14, 3.15 and subsequent stable releases) on the supported Windows runtime; do not claim a version is supported until the full required path passes.
 
 **Gate 0:** CI runs on the branch; Python version and dependencies resolve; no secrets are present; import boundaries are executable; test discovery works. No claim of live MT5 verification at this gate.
 
@@ -71,7 +71,7 @@ Every production file must declare:
 - project and fully-qualified module name;
 - module version, aligned to project version 0.1.0;
 - author exactly `hasanzadeh`;
-- Python 3.13.17 target (subject to the Windows MetaTrader5 compatibility gate);
+- Python compatibility with every supported CPython series (3.13, 3.14, 3.15 and subsequent stable releases), subject to the mandatory Windows MetaTrader5 compatibility gate;
 - one responsibility and explicit non-goals;
 - public API;
 - allowed and forbidden dependencies;
@@ -104,7 +104,7 @@ A batch must provide all of the following before PR approval:
 4. Contract/conformance tests for every public boundary changed.
 5. Integration tests where an actual module boundary is crossed.
 6. Regression and feature-preservation evidence.
-7. Ruff (lint/format), static typing and pytest results.
+7. Ruff lint/format using the declared rule families, Mypy with `strict = true`, pytest, and the mandatory 100.0% executable-line plus 100.0% branch-coverage results on every supported Python interpreter.
 8. Import-cycle and forbidden-dependency checks.
 9. Secret scan and structured-log redaction tests where relevant.
 10. Review of full diff, dependency graph, file ownership and documentation.
