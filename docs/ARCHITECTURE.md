@@ -105,7 +105,10 @@ If orchestration grows beyond a small composition responsibility, propose a dedi
 
 ## 9. Architecture change control
 
+Every material architectural decision MUST have an Architecture Decision Record (ADR) containing: context and problem; constraints; considered options; decision; positive and negative consequences; security and reliability implications; migration plan; review trigger; status (proposed, accepted, superseded, or rejected); and decision owner. Rejected options SHOULD be recorded when their trade-offs materially inform the decision.
+
 Before adding or changing a module boundary:
+
 1. identify the requirement or approved decision;
 2. state why the existing owner cannot safely own the responsibility;
 3. define the proposed single responsibility and non-goals;

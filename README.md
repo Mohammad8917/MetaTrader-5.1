@@ -9,6 +9,7 @@
 - [Security and Software Supply Chain Standard](docs/SECURITY_AND_SUPPLY_CHAIN_STANDARD.md) — trust boundaries, secrets, injection, dependencies and security evidence.
 - [Reliability, Concurrency and Observability Standard](docs/RELIABILITY_AND_OBSERVABILITY_STANDARD.md) — timeouts, lifecycle, concurrency, idempotency, health and telemetry.
 - [Performance and Numerical Correctness Standard](docs/PERFORMANCE_AND_NUMERICAL_CORRECTNESS_STANDARD.md) — benchmarks, resource bounds, numeric precision, time and market-data integrity.
+- [Dependency, Build, Release and CI Standard](docs/DEPENDENCY_BUILD_RELEASE_CI_STANDARD.md) — uv lock discipline, compatibility matrix, mandatory CI gates, reproducible builds and release integrity.
 
 ## قانون توقف و همسانی اجباری شاخه‌ها (قفل بین‌مرحله‌ای)
 
